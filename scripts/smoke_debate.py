@@ -27,14 +27,14 @@ async def main(agent_ids: list[int]) -> None:
 
     # Small debate: 2 rounds, consensus = all selected agents agree.
     config = build_debate_config(
-        "S1",
+        "L1",
         configuration=Configuration.B_HETEROGENEOUS,
         max_rounds=2,
         convergence_threshold=len(agents),
         max_tokens=400,
     )
 
-    print(f"Debat S1 — {config.question}")
+    print(f"Debat L1 — {config.question}")
     print(f"Agents: {[f'{a.agent_id}:{a.archetype}' for a in agents]}\n")
 
     router = LiteLLMRouter()

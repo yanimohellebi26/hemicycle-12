@@ -1,6 +1,6 @@
 """Integration tests for the persistence layer (real PostgreSQL).
 
-Runs against a dedicated ``angry_agents_test`` database, created on the fly. If
+Runs against a dedicated ``hemicycle_12_test`` database, created on the fly. If
 no PostgreSQL is reachable (e.g. Docker not running), every test SKIPS so the
 suite stays green offline.
 """
@@ -19,7 +19,7 @@ from src.persistence import DebateRepository, make_session_factory
 from src.persistence.models import Base
 from src.settings import get_settings
 
-TEST_DB = "angry_agents_test"
+TEST_DB = "hemicycle_12_test"
 
 
 def _dsn(db: str) -> str:
@@ -38,20 +38,20 @@ def _response(agent_id, conviction, vote, *, round_num=0, targets=(), cite=False
         conviction_score=conviction,
         target_agents=list(targets),
         arguments=["because"],
-        rag_citations=[RagCitation(source="RAND", excerpt="x")] if cite else [],
+        rag_citations=[RagCitation(source="COR", excerpt="x")] if cite else [],
         vote=vote,
     )
 
 
 def _state(debate_id="persist_test") -> DebateState:
-    cfg = DebateConfig(topic_id="S1", question="q?")
+    cfg = DebateConfig(topic_id="L1", question="q?")
     state = DebateState(debate_id=debate_id, config=cfg)
     state = state.with_round(
         RoundState(
             round_num=0,
             responses=(
-                _response(1, 8, Vote.PROBABLE, targets=[3], cite=True),
-                _response(2, 3, Vote.IMPROBABLE, targets=[3]),
+                _response(1, 8, Vote.POUR, targets=[3], cite=True),
+                _response(2, 3, Vote.CONTRE, targets=[3]),
                 _response(3, 5, Vote.ABSTENTION),
             ),
         )
@@ -60,9 +60,9 @@ def _state(debate_id="persist_test") -> DebateState:
         RoundState(
             round_num=1,
             responses=(
-                _response(1, 7, Vote.PROBABLE, round_num=1),
-                _response(2, 6, Vote.PROBABLE, round_num=1),
-                _response(3, 6, Vote.PROBABLE, round_num=1),
+                _response(1, 7, Vote.POUR, round_num=1),
+                _response(2, 6, Vote.POUR, round_num=1),
+                _response(3, 6, Vote.POUR, round_num=1),
             ),
         ),
         converged=True,
@@ -111,7 +111,7 @@ async def test_save_and_reconstruct_roundtrip(repo):
     # First response kept its citation and target.
     r0 = stored.state.rounds[0].responses[0]
     assert r0.target_agents == [3]
-    assert r0.rag_citations[0].source == "RAND"
+    assert r0.rag_citations[0].source == "COR"
 
 
 async def test_metrics_persisted(repo):
@@ -184,7 +184,7 @@ class _FakeRouter:
                 "target_agents": [],
                 "arguments": ["a"],
                 "rag_citations": [],
-                "vote": "probable",
+                "vote": "pour",
                 "position_changed": False,
                 "change_reason": None,
             }
@@ -207,7 +207,7 @@ async def test_api_persists_run_and_serves_from_db(repo):
     # ASGITransport skips lifespan, so the injected test-DB repository stays wired.
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://t") as client:
         resp = await client.post(
-            "/debates", json={"topic_id": "S1", "agent_ids": [1, 2], "max_rounds": 1}
+            "/debates", json={"topic_id": "L1", "agent_ids": [1, 2], "max_rounds": 1}
         )
         debate_id = resp.json()["debate_id"]
         record = service.get(debate_id)

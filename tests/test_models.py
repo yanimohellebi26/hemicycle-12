@@ -6,11 +6,11 @@ from src.models.agent_response import AgentResponse, RagCitation, Vote
 from src.models.debate import DebateConfig, DebateState, RoundState
 
 
-def _resp(agent_id: int, conviction: int, vote: Vote = Vote.PROBABLE) -> AgentResponse:
+def _resp(agent_id: int, conviction: int, vote: Vote = Vote.POUR) -> AgentResponse:
     return AgentResponse(
         agent_id=agent_id,
         round=0,
-        position="WW3 unlikely",
+        position="Pour l'adoption du texte",
         conviction_score=conviction,
         vote=vote,
     )
@@ -21,17 +21,17 @@ class TestAgentResponse:
         resp = AgentResponse(
             agent_id=1,
             round=2,
-            position="Escalation likely",
+            position="Pour le retour a la retraite a 60 ans",
             conviction_score=7,
             target_agents=[2, 9],
-            arguments=["Alliance dynamics", "Deterrence failure"],
-            rag_citations=[RagCitation(source="RAND", excerpt="...")],
-            vote=Vote.PROBABLE,
+            arguments=["Justice sociale", "Penibilite"],
+            rag_citations=[RagCitation(source="COR", excerpt="...")],
+            vote=Vote.POUR,
             position_changed=True,
-            change_reason="New intel",
+            change_reason="Chiffrage COR actualise",
         )
         assert resp.conviction_score == 7
-        assert resp.vote is Vote.PROBABLE
+        assert resp.vote is Vote.POUR
 
     def test_is_immutable(self):
         resp = _resp(1, 5)
@@ -61,7 +61,7 @@ class TestAgentResponse:
                 round=1,
                 position="x",
                 conviction_score=5,
-                vote=Vote.PROBABLE,
+                vote=Vote.POUR,
                 position_changed=True,
             )
 
@@ -73,7 +73,7 @@ class TestAgentResponse:
                     "round": 0,
                     "position": "x",
                     "conviction_score": 5,
-                    "vote": "probable",
+                    "vote": "pour",
                     "unexpected": True,
                 }
             )
@@ -84,14 +84,14 @@ class TestRoundState:
         rs = RoundState(
             round_num=0,
             responses=(
-                _resp(1, 5, Vote.PROBABLE),
-                _resp(2, 6, Vote.IMPROBABLE),
-                _resp(3, 7, Vote.PROBABLE),
+                _resp(1, 5, Vote.POUR),
+                _resp(2, 6, Vote.CONTRE),
+                _resp(3, 7, Vote.POUR),
             ),
         )
         tally = rs.vote_tally()
-        assert tally[Vote.PROBABLE] == 2
-        assert tally[Vote.IMPROBABLE] == 1
+        assert tally[Vote.POUR] == 2
+        assert tally[Vote.CONTRE] == 1
         assert tally[Vote.ABSTENTION] == 0
 
     def test_conviction_vector_ordered_by_id(self):
@@ -104,7 +104,7 @@ class TestRoundState:
 
 class TestDebateState:
     def test_with_round_is_immutable_append(self):
-        cfg = DebateConfig(topic_id="S1", question="WW3?")
+        cfg = DebateConfig(topic_id="L1", question="Retraite a 60 ans ?")
         state = DebateState(debate_id="d1", config=cfg)
         rs = RoundState(round_num=0, responses=(_resp(1, 5),))
 

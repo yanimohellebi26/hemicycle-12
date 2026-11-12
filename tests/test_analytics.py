@@ -39,22 +39,22 @@ class TestBimodality:
 
 class TestInfluenceGraph:
     def test_edges_from_citations(self):
-        responses = [_r(1, 5, Vote.PROBABLE, targets=[2, 3]), _r(2, 5, Vote.PROBABLE, targets=[1])]
+        responses = [_r(1, 5, Vote.POUR, targets=[2, 3]), _r(2, 5, Vote.POUR, targets=[1])]
         g = build_influence_graph(responses, [1, 2, 3])
         assert g.number_of_nodes() == 3
         assert g.has_edge(1, 2) and g.has_edge(1, 3) and g.has_edge(2, 1)
 
     def test_self_citation_ignored(self):
-        g = build_influence_graph([_r(1, 5, Vote.PROBABLE, targets=[1, 2])], [1, 2])
+        g = build_influence_graph([_r(1, 5, Vote.POUR, targets=[1, 2])], [1, 2])
         assert not g.has_edge(1, 1)
         assert g.has_edge(1, 2)
 
     def test_most_cited_is_most_influential(self):
         # Everyone cites agent 3 -> agent 3 should top PageRank.
         responses = [
-            _r(1, 5, Vote.PROBABLE, targets=[3]),
-            _r(2, 5, Vote.PROBABLE, targets=[3]),
-            _r(3, 5, Vote.PROBABLE, targets=[1]),
+            _r(1, 5, Vote.POUR, targets=[3]),
+            _r(2, 5, Vote.POUR, targets=[3]),
+            _r(3, 5, Vote.POUR, targets=[1]),
         ]
         g = build_influence_graph(responses, [1, 2, 3])
         assert most_influential(g) == 3
@@ -67,18 +67,18 @@ class TestInfluenceGraph:
 
 class TestFlipRate:
     def test_flip_rate_counts_vote_changes(self):
-        cfg = DebateConfig(topic_id="S1", question="q")
+        cfg = DebateConfig(topic_id="L1", question="q")
         state = DebateState(debate_id="d", config=cfg)
         # Agent 1 flips every round, agent 2 stays put.
         state = state.with_round(
-            RoundState(round_num=0, responses=(_r(1, 5, Vote.PROBABLE), _r(2, 5, Vote.IMPROBABLE)))
+            RoundState(round_num=0, responses=(_r(1, 5, Vote.POUR), _r(2, 5, Vote.CONTRE)))
         )
         state = state.with_round(
             RoundState(
                 round_num=1,
                 responses=(
-                    _r(1, 5, Vote.IMPROBABLE, round_num=1),
-                    _r(2, 5, Vote.IMPROBABLE, round_num=1),
+                    _r(1, 5, Vote.CONTRE, round_num=1),
+                    _r(2, 5, Vote.CONTRE, round_num=1),
                 ),
             )
         )
@@ -86,8 +86,8 @@ class TestFlipRate:
             RoundState(
                 round_num=2,
                 responses=(
-                    _r(1, 5, Vote.PROBABLE, round_num=2),
-                    _r(2, 5, Vote.IMPROBABLE, round_num=2),
+                    _r(1, 5, Vote.POUR, round_num=2),
+                    _r(2, 5, Vote.CONTRE, round_num=2),
                 ),
             )
         )
@@ -98,13 +98,13 @@ class TestFlipRate:
 
 class TestComputeMetrics:
     def test_full_bundle(self):
-        cfg = DebateConfig(topic_id="S1", question="q")
+        cfg = DebateConfig(topic_id="L1", question="q")
         state = DebateState(debate_id="dbg", config=cfg)
         r0 = RoundState(
             round_num=0,
             responses=(
-                _r(1, 8, Vote.PROBABLE, targets=[3]),
-                _r(2, 3, Vote.IMPROBABLE, targets=[3]),
+                _r(1, 8, Vote.POUR, targets=[3]),
+                _r(2, 3, Vote.CONTRE, targets=[3]),
                 _r(3, 5, Vote.ABSTENTION),
             ),
         )
@@ -115,6 +115,6 @@ class TestComputeMetrics:
         assert m.debate_id == "dbg"
         assert m.n_rounds == 1
         assert len(m.rounds) == 1
-        assert m.rounds[0].votes == {"probable": 1, "improbable": 1, "abstention": 1}
+        assert m.rounds[0].votes == {"pour": 1, "contre": 1, "abstention": 1}
         assert m.most_influential_agent == 3  # cited by both 1 and 2
         assert set(m.centrality) == {1, 2, 3}

@@ -22,7 +22,7 @@ from src.persistence import ensure_event_loop_policy
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Serve the 12 Angry Agents API.")
+    parser = argparse.ArgumentParser(description="Serve the Hémicycle 12 API.")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--log-level", default="info")

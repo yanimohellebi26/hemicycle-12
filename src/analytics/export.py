@@ -25,8 +25,8 @@ ROUND_FIELDS = (
     "shannon_entropy",
     "polarization",
     "mean_conviction",
-    "votes_probable",
-    "votes_improbable",
+    "votes_pour",
+    "votes_contre",
     "votes_abstention",
 )
 
@@ -70,8 +70,8 @@ def metrics_round_rows(metrics: DebateMetrics) -> list[dict]:
             "shannon_entropy": round(r.shannon_entropy, 6),
             "polarization": round(r.polarization, 6),
             "mean_conviction": round(r.mean_conviction, 6),
-            "votes_probable": r.votes.get("probable", 0),
-            "votes_improbable": r.votes.get("improbable", 0),
+            "votes_pour": r.votes.get("pour", 0),
+            "votes_contre": r.votes.get("contre", 0),
             "votes_abstention": r.votes.get("abstention", 0),
         }
         for r in metrics.rounds

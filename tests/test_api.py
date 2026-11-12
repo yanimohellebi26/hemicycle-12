@@ -55,8 +55,8 @@ class FakeRouter:
 
 
 async def test_service_runs_and_stores_debate():
-    svc = DebateService(FakeRouter(_vote_content("probable")), _agents(2))
-    debate_id = await svc.start_debate(topic_id="S1", agent_ids=[1, 2], max_rounds=1)
+    svc = DebateService(FakeRouter(_vote_content("pour")), _agents(2))
+    debate_id = await svc.start_debate(topic_id="L1", agent_ids=[1, 2], max_rounds=1)
     await svc.get(debate_id).task
 
     rec = svc.get(debate_id)
@@ -66,8 +66,8 @@ async def test_service_runs_and_stores_debate():
 
 
 async def test_service_broadcasts_round_and_complete():
-    svc = DebateService(FakeRouter(_vote_content("improbable")), _agents(2))
-    debate_id = await svc.start_debate(topic_id="S1", agent_ids=[1, 2], max_rounds=1)
+    svc = DebateService(FakeRouter(_vote_content("contre")), _agents(2))
+    debate_id = await svc.start_debate(topic_id="L1", agent_ids=[1, 2], max_rounds=1)
     queue = svc.subscribe(debate_id)  # before the task runs
     await svc.get(debate_id).task
 
@@ -79,14 +79,14 @@ async def test_service_broadcasts_round_and_complete():
 
 
 async def test_service_rejects_unknown_agent():
-    svc = DebateService(FakeRouter(_vote_content("probable")), _agents(2))
+    svc = DebateService(FakeRouter(_vote_content("pour")), _agents(2))
     with pytest.raises(KeyError):
-        await svc.start_debate(topic_id="S1", agent_ids=[99], max_rounds=1)
+        await svc.start_debate(topic_id="L1", agent_ids=[99], max_rounds=1)
 
 
 def test_rest_health_and_404():
     client = TestClient(
-        create_app(DebateService(FakeRouter(_vote_content("probable")), _agents(2)))
+        create_app(DebateService(FakeRouter(_vote_content("pour")), _agents(2)))
     )
     assert client.get("/health").json() == {"status": "ok"}
     assert client.get("/debates/does-not-exist").status_code == 404
@@ -94,9 +94,9 @@ def test_rest_health_and_404():
 
 def test_rest_start_and_fetch_debate():
     client = TestClient(
-        create_app(DebateService(FakeRouter(_vote_content("probable")), _agents(2)))
+        create_app(DebateService(FakeRouter(_vote_content("pour")), _agents(2)))
     )
-    resp = client.post("/debates", json={"topic_id": "S1", "agent_ids": [1, 2], "max_rounds": 1})
+    resp = client.post("/debates", json={"topic_id": "L1", "agent_ids": [1, 2], "max_rounds": 1})
     assert resp.status_code == 200
     debate_id = resp.json()["debate_id"]
     assert resp.json()["status"] == "running"
@@ -108,18 +108,18 @@ def test_rest_start_and_fetch_debate():
 
 def test_rest_bad_agent_returns_400():
     client = TestClient(
-        create_app(DebateService(FakeRouter(_vote_content("probable")), _agents(2)))
+        create_app(DebateService(FakeRouter(_vote_content("pour")), _agents(2)))
     )
-    resp = client.post("/debates", json={"topic_id": "S1", "agent_ids": [99]})
+    resp = client.post("/debates", json={"topic_id": "L1", "agent_ids": [99]})
     assert resp.status_code == 400
 
 
 def _completed_client_and_id():
     client = TestClient(
-        create_app(DebateService(FakeRouter(_vote_content("probable")), _agents(2)))
+        create_app(DebateService(FakeRouter(_vote_content("pour")), _agents(2)))
     )
     debate_id = client.post(
-        "/debates", json={"topic_id": "S1", "agent_ids": [1, 2], "max_rounds": 1}
+        "/debates", json={"topic_id": "L1", "agent_ids": [1, 2], "max_rounds": 1}
     ).json()["debate_id"]
     # The debate runs as a background task; each TestClient request drives the loop.
     # Poll the status until it completes so the state is available for export.
@@ -164,18 +164,18 @@ def test_export_bad_kind_returns_400():
 
 def test_export_unknown_debate_404():
     client = TestClient(
-        create_app(DebateService(FakeRouter(_vote_content("probable")), _agents(2)))
+        create_app(DebateService(FakeRouter(_vote_content("pour")), _agents(2)))
     )
     assert client.get("/debates/nope/export.json").status_code == 404
 
 
 def test_rest_meta_endpoints():
     client = TestClient(
-        create_app(DebateService(FakeRouter(_vote_content("probable")), _agents(2)))
+        create_app(DebateService(FakeRouter(_vote_content("pour")), _agents(2)))
     )
-    assert "S1" in client.get("/topics").json()
+    assert "L1" in client.get("/topics").json()
     agents = client.get("/agents").json()
     assert {a["agent_id"] for a in agents} == {1, 2}
     root = client.get("/")
     assert root.status_code == 200
-    assert "12 Angry Agents" in root.text
+    assert "Hémicycle 12" in root.text

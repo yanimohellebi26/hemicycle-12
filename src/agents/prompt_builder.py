@@ -19,12 +19,12 @@ aucune balise <think>, aucun bloc markdown. Schema exact:
 {
   "agent_id": <int>,
   "round": <int>,
-  "position": "<ta position en 1-2 phrases>",
+  "position": "<ta position sur le texte de loi en 1-2 phrases>",
   "conviction_score": <entier de 1 a 10>,
   "target_agents": [<ids des agents auxquels tu reagis>],
   "arguments": ["<argument 1>", "<argument 2>"],
   "rag_citations": [],
-  "vote": "probable" | "improbable" | "abstention",
+  "vote": "pour" | "contre" | "abstention",
   "position_changed": true ou false,
   "change_reason": "<raison si tu as change d'avis, sinon null>"
 }"""
@@ -50,7 +50,7 @@ def build_sources_block(citations: Sequence[RagCitation]) -> str:
     """Format retrieved RAG citations as a numbered SOURCES block (Config C)."""
     if not citations:
         return ""
-    lines = ["SOURCES (extraits de medias a citer si pertinents):"]
+    lines = ["SOURCES (extraits de rapports institutionnels et medias a citer si pertinents):"]
     for i, c in enumerate(citations, start=1):
         lines.append(f"[{i}] {c.source}: \"{c.excerpt}\"")
     return "\n".join(lines)
@@ -69,19 +69,19 @@ def build_user_prompt(
     and the agent is asked to ground its arguments and populate `rag_citations`.
     """
     parts: list[str] = [
-        f"QUESTION DU DEBAT: {question}",
+        f"PROJET DE LOI / MESURE PRESIDENTIELLE SOUMISE AU VOTE: {question}",
         "",
-        f"Tu es l'agent {agent.agent_id} ({agent.archetype}). Nous sommes au tour {round_num}.",
+        f"Tu sieges a la Commission Speciale comme commissaire #{agent.agent_id} ({agent.archetype}). Nous sommes au tour {round_num}.",
     ]
     if round_num == 0:
         parts.append(
-            "Donne ta position initiale sur la question, ta conviction (1-10) et ton vote."
+            "Donne ta position initiale sur ce texte de loi, ta conviction (1-10) et ton vote legislatif (pour, contre, ou abstention)."
         )
     else:
         parts += [
-            "Voici le debat jusqu'ici. Cite et reagis a 1-2 autres agents "
-            "(mets leurs ids dans target_agents), maintiens ou ajuste ta position, "
-            "donne ta conviction et ton vote.",
+            "Voici les deliberations de la commission jusqu'ici. Cite et reagis a 1-2 autres commissaires "
+            "(mets leurs ids dans target_agents), maintiens ou amende ta position, "
+            "donne ta conviction et ton vote (pour, contre, ou abstention).",
             "",
             "TRANSCRIPT:",
             build_transcript(state),

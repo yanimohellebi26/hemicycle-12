@@ -1,44 +1,34 @@
-# 12 Angry Agents — Geopolitical Debate Simulation
+# Hémicycle 12 — Simulateur de Commission Présidentielle & Législative Française
 
 ## Tagline
-Multi-agent LLM debate system where 12 AI agents argue geopolitics, grounded by real-time media via RAG.
+Système multi-agents où 12 commissaires IA (partis politiques, partenaires sociaux et institutions françaises) débattent et votent les projets de loi phares de la présidentielle, ancrés par les rapports de la Cour des comptes, du COR, de l'INSEE et du Conseil constitutionnel via RAG.
 
 ## Description
-A research-grade multi-agent system where 12 heterogeneous LLM agents (GPT, Claude, Gemini, Grok, DeepSeek, Llama, Qwen…) debate geopolitical questions. Each agent is grounded by a 3-layer RAG pipeline pulling from 60+ multilingual media sources. The system measures opinion dynamics, convergence, and polarization using mathematical metrics (Shannon entropy, Granger causality, DTW).
+Un laboratoire computationnel de science politique et de dynamique d'opinion dans lequel 12 agents LLM hétérogènes (GPT, Claude, Gemini, Grok, DeepSeek, Mistral, Llama, Qwen, GLM) incarnent les grands courants politiques, syndicaux, patronaux et institutionnels français. Chaque commissaire s'appuie sur un pipeline RAG à 3 couches (corpus institutionnel, presse française, mémoire de débat) pour débattre et voter (`pour` / `contre` / `abstention`) sur des textes législatifs présidentiels. Le système mesure en temps réel la formation de coalitions, la polarisation bimodale, l'entropie de Shannon et l'influence parlementaire (PageRank, communautés de Louvain).
 
 ## Motivation
-Studying how AI agents with different architectures and training data form, shift, and polarize opinions on real-world issues — a computational laboratory for opinion dynamics research.
+Étudier comment des agents IA dotés d'architectures différentes et ancrés dans des doctrines politiques, juridiques et budgétaires françaises réelles forment des compromis, se polarisent ou résistent au consensus lors de l'examen de réformes présidentielles majeures.
 
 ## Tech Stack
-- **Backend**: Python, FastAPI, Celery, Redis
-- **AI/ML**: LangGraph, LiteLLM, Qdrant (vector DB), Scrapy, Playwright
-- **Analysis**: NumPy, SciPy, NetworkX, D3.js
-- **Frontend**: Next.js, React, D3.js
-- **Database**: PostgreSQL, Qdrant
-- **DevOps**: Docker
+- **Backend** : Python, FastAPI, SQLAlchemy Async, Celery, Redis
+- **AI/ML** : LiteLLM (7 providers), Qdrant (vector DB), BGE-M3 / FastEmbed, Cohere Rerank
+- **Analyse Mathématique** : NumPy, SciPy, NetworkX (Louvain, PageRank), D3.js
+- **Frontend** : Dashboard temps réel HTML5 / D3.js + WebSocket
+- **Base de données** : PostgreSQL 16, Qdrant
+- **DevOps** : Docker Compose
 
-## Key Features
-- 12 heterogeneous LLM agents with distinct reasoning profiles
-- 60+ multilingual media source scraping engine (RSS + Playwright)
-- 3-layer RAG pipeline (static corpus, dynamic scraping, debate memory)
-- Real-time convergence metrics (Shannon entropy, Granger causality, DTW)
-- 120 experimental runs with statistical analysis and bootstrap confidence intervals
+## Fonctionnalités Clés
+- 12 archétypes politiques, sociaux et institutionnels français (LFI, PS, Écologistes, Bloc central, LR, RN, Souverainiste, Conseil constitutionnel, Cour des comptes, Intersyndicale, MEDEF, Citoyen périphérique)
+- 5 grands projets de loi présidentiels (Retraite à 60 ans, Souveraineté énergétique EPR2, Quotas migratoires, ISF climatique, RIC & abrogation du 49.3)
+- Corpus RAG institutionnel français (COR, Cour des comptes, RTE/HCC, Conseil constitutionnel, INSEE/OFCE, CEVIPOF)
+- Métriques temps réel : indice de convergence, polarisation bimodale, entropie de Shannon, coalitions de Louvain et centralité de PageRank
+- Campagnes expérimentales comparatives (Configs A homogène, B hétérogène, C hétérogène + RAG)
 
-## Skills Demonstrated
-- Multi-agent orchestration with LangGraph
-- Advanced RAG architecture design
-- Statistical analysis and research methodology
-- Web scraping at scale
-- Async Python and distributed task processing
+## Catégorie
+`AI/ML` · `Computational Social Science` · `NLP` · `Multi-Agent Systems` · `French Politics`
 
-## Category
-`AI/ML` · `Research` · `NLP` · `Multi-Agent Systems`
+## Statut
+Opérationnel (MVP End-to-End)
 
-## Status
-In Progress
-
-## Complexity
-⭐⭐⭐⭐⭐ Advanced
-
-## Links
-- GitHub: https://github.com/yanimohellebi26/12_angry_man_geopol
+## Complexité
+⭐⭐⭐⭐⭐ Avancé

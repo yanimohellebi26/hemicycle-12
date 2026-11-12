@@ -21,10 +21,10 @@ MAX_CONVICTION = 10
 
 
 class Vote(StrEnum):
-    """Formal vote cast by an agent each voting round (spec §7.1)."""
+    """Formal legislative vote cast by an agent each voting round."""
 
-    PROBABLE = "probable"
-    IMPROBABLE = "improbable"
+    POUR = "pour"
+    CONTRE = "contre"
     ABSTENTION = "abstention"
 
 
@@ -33,7 +33,7 @@ class RagCitation(BaseModel):
 
     model_config = ConfigDict(frozen=True)
 
-    source: str = Field(..., min_length=1, description="Media/source name, e.g. 'RAND'.")
+    source: str = Field(..., min_length=1, description="Media/institution name, e.g. 'Cour des Comptes'.")
     excerpt: str = Field(..., min_length=1, description="Quoted snippet the agent relied on.")
 
 
@@ -45,8 +45,8 @@ class AgentResponse(BaseModel):
         {
           "agent_id": 1, "round": 3, "position": "...",
           "conviction_score": 7, "target_agents": [2, 9],
-          "arguments": ["..."], "rag_citations": [{"source": "RAND", "excerpt": "..."}],
-          "vote": "probable", "position_changed": true, "change_reason": "..."
+          "arguments": ["..."], "rag_citations": [{"source": "Cour des Comptes", "excerpt": "..."}],
+          "vote": "pour", "position_changed": true, "change_reason": "..."
         }
     """
 

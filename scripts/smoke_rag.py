@@ -1,7 +1,7 @@
 """Manual smoke test for the RAG pipeline — index the frozen corpus and retrieve.
 
     uv run python scripts/smoke_rag.py
-    uv run python scripts/smoke_rag.py "fermeture du detroit d'Ormuz"
+    uv run python scripts/smoke_rag.py "retraite a 60 ans et cotisations patronales"
 
 Uses the offline HashEmbedder + in-memory Qdrant by default (no network, no
 model download). Pass --qdrant to index into the running container instead.

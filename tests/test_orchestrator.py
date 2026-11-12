@@ -57,7 +57,7 @@ class FakeRouter:
 
 async def test_round_runs_all_agents_in_parallel():
     router = FakeRouter(lambda a, p, i: _resp_json(a.agent_id, 0, "abstention"))
-    cfg = DebateConfig(topic_id="S1", question="WW3?", max_rounds=1)
+    cfg = DebateConfig(topic_id="L1", question="Retraite a 60 ans ?", max_rounds=1)
     state = await DebateOrchestrator(router, _agents(), cfg).run()
 
     assert state.current_round == 1
@@ -66,9 +66,9 @@ async def test_round_runs_all_agents_in_parallel():
 
 
 async def test_converges_and_stops_early():
-    # All 12 vote "probable" -> threshold 10 met at round 0 -> debate ends in 1 round.
-    router = FakeRouter(lambda a, p, i: _resp_json(a.agent_id, 0, "probable"))
-    cfg = DebateConfig(topic_id="S1", question="WW3?", max_rounds=10, convergence_threshold=10)
+    # All 12 vote "pour" -> threshold 10 met at round 0 -> debate ends in 1 round.
+    router = FakeRouter(lambda a, p, i: _resp_json(a.agent_id, 0, "pour"))
+    cfg = DebateConfig(topic_id="L1", question="Retraite a 60 ans ?", max_rounds=10, convergence_threshold=10)
     state = await DebateOrchestrator(router, _agents(), cfg).run()
 
     assert state.converged is True
@@ -76,13 +76,13 @@ async def test_converges_and_stops_early():
 
 
 async def test_no_convergence_runs_all_rounds():
-    # 6 probable / 6 improbable -> never reaches 10 -> runs the full max_rounds.
+    # 6 pour / 6 contre -> never reaches 10 -> runs the full max_rounds.
     def split(agent, prompt, i):
-        vote = "probable" if agent.agent_id <= 6 else "improbable"
+        vote = "pour" if agent.agent_id <= 6 else "contre"
         return _resp_json(agent.agent_id, 0, vote)
 
     router = FakeRouter(split)
-    cfg = DebateConfig(topic_id="S1", question="WW3?", max_rounds=3, convergence_threshold=10)
+    cfg = DebateConfig(topic_id="L1", question="Retraite a 60 ans ?", max_rounds=3, convergence_threshold=10)
     state = await DebateOrchestrator(router, _agents(), cfg).run()
 
     assert state.converged is False
@@ -94,10 +94,10 @@ async def test_correction_retry_then_default_abstention():
     def fn(agent, prompt, i):
         if agent.agent_id == 1:
             return "no json here, just rambling"
-        return _resp_json(agent.agent_id, 0, "probable")
+        return _resp_json(agent.agent_id, 0, "pour")
 
     router = FakeRouter(fn)
-    cfg = DebateConfig(topic_id="S1", question="WW3?", max_rounds=1)
+    cfg = DebateConfig(topic_id="L1", question="Retraite a 60 ans ?", max_rounds=1)
     state = await DebateOrchestrator(router, _agents(), cfg).run()
 
     by_id = {r.agent_id: r for r in state.rounds[0].responses}
@@ -116,11 +116,11 @@ async def test_recovers_on_correction_retry():
             state_seen["agent1_calls"] += 1
             if state_seen["agent1_calls"] == 1:
                 return "garbage"
-        return _resp_json(agent.agent_id, 0, "probable")
+        return _resp_json(agent.agent_id, 0, "pour")
 
     router = FakeRouter(fn)
-    cfg = DebateConfig(topic_id="S1", question="WW3?", max_rounds=1)
+    cfg = DebateConfig(topic_id="L1", question="Retraite a 60 ans ?", max_rounds=1)
     state = await DebateOrchestrator(router, _agents(), cfg).run()
 
     by_id = {r.agent_id: r for r in state.rounds[0].responses}
-    assert by_id[1].vote.value == "probable"  # recovered, not the abstention default
+    assert by_id[1].vote.value == "pour"  # recovered, not the abstention default

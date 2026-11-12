@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>12 Angry Agents — Dashboard</title>
+  <title>Hémicycle 12 — Commission Présidentielle</title>
   <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
   <style>
     :root { --bg:#0f1115; --panel:#1a1d24; --line:#2a2e38; --txt:#e6e9ef; --muted:#8b93a7;
-            --prob:#2ecc71; --improb:#e74c3c; --abs:#95a5a6; --accent:#f1c40f; }
+            --pour:#2ecc71; --contre:#e74c3c; --abs:#95a5a6; --accent:#f1c40f; }
     * { box-sizing: border-box; }
     body { margin:0; background:var(--bg); color:var(--txt);
            font-family:"Segoe UI",system-ui,sans-serif; }
@@ -29,7 +29,7 @@
     .panel { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px; }
     .panel h2 { font-size:13px; text-transform:uppercase; letter-spacing:.5px;
                 color:var(--muted); margin:0 0 10px; }
-    .legend { font-size:12px; color:var(--muted); display:flex; gap:14px; margin-top:8px; }
+    .legend { font-size:12px; color:var(--muted); display:flex; gap:14px; margin-top:8px; flex-wrap:wrap; }
     .dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:5px; }
     .metric-row { display:flex; justify-content:space-between; font-size:13px; padding:3px 0; }
     .metric-row span:last-child { font-variant-numeric:tabular-nums; }
@@ -43,47 +43,47 @@
 </head>
 <body>
   <header>
-    <h1>12 Angry Agents</h1>
-    <span class="sub">Simulation multi-agents de débat géopolitique — dashboard live</span>
+    <h1>Hémicycle 12</h1>
+    <span class="sub">Commission Présidentielle & Législative Française — délibération multi-agents live</span>
   </header>
 
   <div class="controls">
-    <div><label>Sujet</label><select id="topic"></select></div>
+    <div><label>Projet de loi présidentiel</label><select id="topic"></select></div>
     <div><label>Tours max</label><input id="rounds" type="number" value="3" min="1" max="20" style="width:70px"></div>
-    <div><label>Agents</label><select id="agents" multiple size="1" style="min-width:220px;height:36px"></select></div>
-    <button id="start">▶ Lancer le débat</button>
+    <div><label>Commissaires</label><select id="agents" multiple size="1" style="min-width:220px;height:36px"></select></div>
+    <button id="start">▶ Ouvrir la séance</button>
   </div>
 
-  <div id="status">Prêt. Choisis un sujet et lance un débat.</div>
+  <div id="status">Prêt. Choisis un projet de loi et ouvre la séance de la Commission.</div>
 
   <main>
     <div class="panel">
-      <h2>Table ronde</h2>
+      <h2>Commission Spéciale (12 Commissaires)</h2>
       <svg id="table" width="100%" height="440" viewBox="0 0 560 440"></svg>
       <div class="legend">
-        <span><span class="dot" style="background:var(--prob)"></span>probable</span>
-        <span><span class="dot" style="background:var(--improb)"></span>improbable</span>
+        <span><span class="dot" style="background:var(--pour)"></span>pour</span>
+        <span><span class="dot" style="background:var(--contre)"></span>contre</span>
         <span><span class="dot" style="background:var(--abs)"></span>abstention</span>
         <span><span class="dot" style="background:var(--accent)"></span>plus influent</span>
-        <span>taille = conviction · flèches = citations</span>
+        <span>taille = conviction · flèches = interpellations</span>
       </div>
     </div>
 
     <div>
       <div class="panel" style="margin-bottom:16px">
-        <h2>Métriques (live)</h2>
+        <h2>Métriques parlementaires (live)</h2>
         <svg id="chart" width="100%" height="150" viewBox="0 0 350 150"></svg>
         <div id="scalars"></div>
       </div>
       <div class="panel">
-        <h2>Transcript</h2>
+        <h2>Compte-rendu des débats</h2>
         <div id="transcript"></div>
       </div>
     </div>
   </main>
 
   <script>
-    const VOTE_COLOR = { probable: "#2ecc71", improbable: "#e74c3c", abstention: "#95a5a6" };
+    const VOTE_COLOR = { pour: "#2ecc71", contre: "#e74c3c", abstention: "#95a5a6" };
     let AGENTS = {};            // agent_id -> {archetype, model}
     let series = [];            // per-round metric points
     let ws = null;
@@ -110,7 +110,7 @@
       const max_rounds = +document.getElementById("rounds").value;
       const agent_ids = [...document.getElementById("agents").selectedOptions].map(o => +o.value);
       series = [];
-      setStatus("Démarrage…");
+      setStatus("Ouverture de la séance…");
       const resp = await fetch("/debates", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ topic_id, max_rounds, agent_ids })
@@ -133,14 +133,14 @@
       if (msg.type === "round") {
         const m = msg.metrics.rounds.at(-1);
         series.push(m);
-        setStatus(`Débat <b>${msg.debate_id}</b> · tour <b>${msg.round_num}</b> · ` +
-          `convergé: <b>${msg.converged}</b> · influent: <b>#${msg.metrics.most_influential_agent}</b>`);
+        setStatus(`Séance <b>${msg.debate_id}</b> · tour <b>${msg.round_num}</b> · ` +
+          `consensus: <b>${msg.converged}</b> · rapporteur influent: <b>#${msg.metrics.most_influential_agent}</b>`);
         renderTable(msg.round.responses, msg.metrics.most_influential_agent);
         renderScalars(m, msg.metrics);
         renderChart();
         renderTranscript(msg.round_num, msg.round.responses);
       } else if (msg.type === "complete") {
-        setStatus(s => document.getElementById("status").innerHTML + " · <b>terminé ✓</b>");
+        setStatus(document.getElementById("status").innerHTML + " · <b>scrutin clos ✓</b>");
       } else if (msg.type === "error") {
         setStatus("Erreur: " + msg.error);
       }
@@ -186,7 +186,7 @@
           .text(arc.length>18 ? arc.slice(0,17)+"…" : arc);
       });
       svg.append("text").attr("x",cx).attr("y",cy-4).attr("text-anchor","middle")
-        .attr("font-size","12px").attr("fill","var(--muted)").text("TABLE");
+        .attr("font-size","12px").attr("fill","var(--muted)").text("HÉMICYCLE");
     }
 
     function renderScalars(m, metrics) {
@@ -195,8 +195,8 @@
         ["Polarisation (bimodalité)", m.polarization.toFixed(2)],
         ["Entropie de Shannon", m.shannon_entropy.toFixed(2)],
         ["Conviction moyenne", m.mean_conviction.toFixed(1)],
-        ["Votes", `P${m.votes.probable} / I${m.votes.improbable} / A${m.votes.abstention}`],
-        ["Communautés", (metrics.communities||[]).map(c=>"{"+c.join(",")+"}").join(" ")],
+        ["Scrutin", `Pour ${m.votes.pour || 0} / Contre ${m.votes.contre || 0} / Abst. ${m.votes.abstention || 0}`],
+        ["Coalitions (Louvain)", (metrics.communities||[]).map(c=>"{"+c.join(",")+"}").join(" ")],
       ];
       document.getElementById("scalars").innerHTML = rows
         .map(([k,v]) => `<div class="metric-row"><span>${k}</span><span>${v}</span></div>`).join("");

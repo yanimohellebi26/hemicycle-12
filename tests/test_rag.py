@@ -21,13 +21,13 @@ def _doc(doc_id, text, source="SRC", title="T", topics=()):
 class TestHashEmbedder:
     def test_dimension_and_determinism(self):
         emb = HashEmbedder(dim=128)
-        v1 = emb.embed(["guerre nucleaire escalade"])[0]
-        v2 = emb.embed(["guerre nucleaire escalade"])[0]
+        v1 = emb.embed(["reforme des retraites cotisations"])[0]
+        v2 = emb.embed(["reforme des retraites cotisations"])[0]
         assert len(v1) == 128
         assert v1 == v2  # deterministic
 
     def test_unit_norm(self):
-        v = HashEmbedder(dim=64).embed(["iran israel ormuz"])[0]
+        v = HashEmbedder(dim=64).embed(["nucleaire epr2 electricite"])[0]
         assert abs(sum(x * x for x in v) ** 0.5 - 1.0) < 1e-9
 
     def test_overlapping_text_more_similar(self):
@@ -38,9 +38,9 @@ class TestHashEmbedder:
 
         base, near, far = emb.embed(
             [
-                "le detroit d ormuz et le petrole iranien",
-                "petrole iranien et detroit d ormuz strategique",
-                "les brics et la de-dollarisation economique",
+                "la reforme des retraites et les cotisations patronales",
+                "cotisations patronales et financement des retraites",
+                "le programme nucleaire epr2 et le marche europeen",
             ]
         )
         assert cos(base, near) > cos(base, far)
@@ -66,9 +66,9 @@ class TestChunking:
 
 class TestFrontmatter:
     def test_parses_meta_and_body(self):
-        meta, body = _parse_frontmatter("---\nsource: RAND\ntopics: [S1]\n---\nLe corps du texte.")
-        assert meta["source"] == "RAND"
-        assert meta["topics"] == ["S1"]
+        meta, body = _parse_frontmatter("---\nsource: COR\ntopics: [L1]\n---\nLe corps du texte.")
+        assert meta["source"] == "COR"
+        assert meta["topics"] == ["L1"]
         assert body == "Le corps du texte."
 
     def test_no_frontmatter(self):
@@ -83,29 +83,29 @@ class TestVectorStore:
         store = VectorStore.in_memory(dim=512)
         store.ensure_collection()
         docs = [
-            _doc("ormuz", "le detroit d ormuz petrole iran escalade militaire"),
-            _doc("brics", "les brics inde chine de-dollarisation ordre mondial"),
+            _doc("retraites", "age legal retraite 60 ans cotisations patronales repartition"),
+            _doc("energie", "reacteurs nucleaires epr2 tarif electricite marche europeen"),
         ]
         chunks = [c for d in docs for c in chunk_document(d)]
         store.index(chunks, emb.embed([c.text for c in chunks]))
 
-        hits = store.search(emb.embed(["petrole iran ormuz"])[0], top_k=1)
+        hits = store.search(emb.embed(["retraite 60 ans cotisations"])[0], top_k=1)
         assert len(hits) == 1
-        assert "ormuz" in hits[0].text
+        assert "retraite" in hits[0].text
 
 
 class TestPipeline:
     def test_retrieve_returns_citations(self):
         pipe = RagPipeline.build()  # offline hash embedder + in-memory qdrant
         docs = [
-            _doc("a", "guerre mondiale dissuasion nucleaire grandes puissances", source="RAND"),
-            _doc("b", "brics elargissement economie multipolaire", source="Chatham"),
+            _doc("a", "reforme des retraites besoin de financement annuites", source="COR"),
+            _doc("b", "programme nucleaire epr2 consommation electrique", source="RTE"),
         ]
         pipe.index_corpus(docs)
-        cites = pipe.retrieve("risque de guerre mondiale nucleaire", top_k=1)
+        cites = pipe.retrieve("financement de la reforme des retraites", top_k=1)
         assert len(cites) == 1
         assert isinstance(cites[0], RagCitation)
-        assert cites[0].source.startswith("RAND")
+        assert cites[0].source.startswith("COR")
 
     def test_empty_query_returns_nothing(self):
         pipe = RagPipeline.build()
@@ -128,7 +128,7 @@ class _ReverseReranker:
 class TestReranker:
     def _indexed_pipeline(self, reranker):
         pipe = RagPipeline.build(reranker=reranker)
-        docs = [_doc(f"d{i}", f"sujet geopolitique numero {i} " * 5) for i in range(6)]
+        docs = [_doc(f"d{i}", f"projet de loi presidentiel numero {i} " * 5) for i in range(6)]
         pipe.index_corpus(docs)
         return pipe
 
@@ -136,10 +136,10 @@ class TestReranker:
         reranker = _ReverseReranker()
         pipe = self._indexed_pipeline(reranker)
         no_rr = RagPipeline.build()
-        no_rr.index_corpus([_doc(f"d{i}", f"sujet geopolitique numero {i} " * 5) for i in range(6)])
+        no_rr.index_corpus([_doc(f"d{i}", f"projet de loi presidentiel numero {i} " * 5) for i in range(6)])
 
-        with_rr = pipe.retrieve("sujet geopolitique", top_k=2)
-        plain = no_rr.retrieve("sujet geopolitique", top_k=2)
+        with_rr = pipe.retrieve("projet de loi presidentiel", top_k=2)
+        plain = no_rr.retrieve("projet de loi presidentiel", top_k=2)
         assert len(with_rr) == 2
         # Reverse reranker should not yield the same order as plain vector search.
         assert [c.excerpt for c in with_rr] != [c.excerpt for c in plain]
@@ -147,7 +147,7 @@ class TestReranker:
     def test_reranker_gets_wider_candidate_set(self):
         reranker = _ReverseReranker()
         pipe = self._indexed_pipeline(reranker)
-        pipe.retrieve("sujet geopolitique", top_k=2)
+        pipe.retrieve("projet de loi presidentiel", top_k=2)
         # candidate_multiplier defaults to 4 -> ~8 candidates fetched (capped by corpus).
         assert reranker.last_candidate_count > 2
 
@@ -160,32 +160,32 @@ class TestReranker:
 class TestPromptInjection:
     def _agent(self):
         return SystemConfig(
-            agent_id=1, archetype="Realiste", provider="p", model="m", system_prompt="s"
+            agent_id=1, archetype="Rapporteur", provider="p", model="m", system_prompt="s"
         )
 
     def _state(self):
         return DebateState(
-            debate_id="d", config=DebateConfig(topic_id="S1", question="Guerre mondiale?")
+            debate_id="d", config=DebateConfig(topic_id="L1", question="Retraite a 60 ans ?")
         )
 
     def test_sources_block_lists_citations(self):
         block = build_sources_block(
-            [RagCitation(source="RAND", excerpt="risque faible"), RagCitation(source="SIPRI", excerpt="arsenaux")]
+            [RagCitation(source="COR", excerpt="besoin de financement"), RagCitation(source="INSEE", excerpt="emploi senior")]
         )
-        assert "[1] RAND" in block
-        assert "[2] SIPRI" in block
+        assert "[1] COR" in block
+        assert "[2] INSEE" in block
 
     def test_prompt_includes_sources_when_citations_given(self):
         prompt = build_user_prompt(
-            self._agent(), "Guerre mondiale?", self._state(), 0,
-            [RagCitation(source="RAND", excerpt="risque faible mais reel")],
+            self._agent(), "Retraite a 60 ans ?", self._state(), 0,
+            [RagCitation(source="COR", excerpt="solde negatif de 15 Md EUR")],
         )
         assert "SOURCES" in prompt
-        assert "risque faible mais reel" in prompt
+        assert "solde negatif de 15 Md EUR" in prompt
         assert "rag_citations" in prompt
 
     def test_prompt_omits_sources_without_citations(self):
-        prompt = build_user_prompt(self._agent(), "Guerre mondiale?", self._state(), 0)
+        prompt = build_user_prompt(self._agent(), "Retraite a 60 ans ?", self._state(), 0)
         assert "SOURCES (extraits" not in prompt
 
 
@@ -198,5 +198,5 @@ class TestFrozenCorpus:
         n = pipe.index_corpus(docs)
         assert n >= len(docs)
         # A topical query should surface the matching source.
-        cites = pipe.retrieve("detroit d'Ormuz petrole iran", top_k=3)
-        assert any("Reuters" in c.source or "ormuz" in c.excerpt.lower() for c in cites)
+        cites = pipe.retrieve("retraite 60 ans cotisations patronales COR", top_k=3)
+        assert any("COR" in c.source or "retraite" in c.excerpt.lower() for c in cites)

@@ -33,14 +33,14 @@ def _r(agent_id, conviction, vote, targets=(), *, round_num=0):
 
 
 def _two_round_state() -> DebateState:
-    cfg = DebateConfig(topic_id="S1", question="q?")
+    cfg = DebateConfig(topic_id="L1", question="q?")
     state = DebateState(debate_id="dbg", config=cfg)
     state = state.with_round(
         RoundState(
             round_num=0,
             responses=(
-                _r(1, 8, Vote.PROBABLE, targets=[3]),
-                _r(2, 3, Vote.IMPROBABLE, targets=[3]),
+                _r(1, 8, Vote.POUR, targets=[3]),
+                _r(2, 3, Vote.CONTRE, targets=[3]),
                 _r(3, 5, Vote.ABSTENTION),
             ),
         )
@@ -49,9 +49,9 @@ def _two_round_state() -> DebateState:
         RoundState(
             round_num=1,
             responses=(
-                _r(1, 7, Vote.PROBABLE, round_num=1),
-                _r(2, 6, Vote.PROBABLE, targets=[1], round_num=1),
-                _r(3, 6, Vote.PROBABLE, round_num=1),
+                _r(1, 7, Vote.POUR, round_num=1),
+                _r(2, 6, Vote.POUR, targets=[1], round_num=1),
+                _r(3, 6, Vote.POUR, round_num=1),
             ),
         ),
         converged=True,
@@ -88,10 +88,10 @@ class TestRoundCsv:
 
     def test_vote_columns_split_out(self):
         rows = metrics_round_rows(compute_metrics(_two_round_state()))
-        assert rows[0]["votes_probable"] == 1
-        assert rows[0]["votes_improbable"] == 1
+        assert rows[0]["votes_pour"] == 1
+        assert rows[0]["votes_contre"] == 1
         assert rows[0]["votes_abstention"] == 1
-        assert rows[1]["votes_probable"] == 3
+        assert rows[1]["votes_pour"] == 3
 
 
 class TestResponseCsv:
@@ -101,7 +101,7 @@ class TestResponseCsv:
         reader = list(csv.DictReader(io.StringIO(text)))
         assert len(reader) == 6  # 3 agents x 2 rounds
         assert reader[0]["agent_id"] == "1"
-        assert reader[0]["vote"] == "probable"
+        assert reader[0]["vote"] == "pour"
 
     def test_target_and_citation_counts(self):
         rows = response_rows(_two_round_state())
@@ -115,7 +115,7 @@ class TestSummary:
         row = summary_row(_two_round_state())
         assert set(row) == set(SUMMARY_FIELDS)
         assert row["debate_id"] == "dbg"
-        assert row["topic_id"] == "S1"
+        assert row["topic_id"] == "L1"
         assert row["configuration"] == "B"
         assert row["n_rounds"] == 2
         assert row["converged"] is True

@@ -1,26 +1,26 @@
-# Infrastructure stack for 12 Angry Agents (spec §0.2).
+# Infrastructure stack for Hémicycle 12 — Commission Présidentielle.
 # Start with: docker compose up -d
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: aa_postgres
+    container_name: h12_postgres
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-angry_agents}
-      POSTGRES_USER: ${POSTGRES_USER:-angry}
+      POSTGRES_DB: ${POSTGRES_DB:-hemicycle_12}
+      POSTGRES_USER: ${POSTGRES_USER:-hemicycle}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me}
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-angry}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-hemicycle}"]
       interval: 10s
       timeout: 5s
       retries: 5
 
   redis:
     image: redis:7-alpine
-    container_name: aa_redis
+    container_name: h12_redis
     ports:
       - "6379:6379"
     healthcheck:
@@ -31,7 +31,7 @@ services:
 
   qdrant:
     image: qdrant/qdrant:latest
-    container_name: aa_qdrant
+    container_name: h12_qdrant
     ports:
       - "6333:6333"  # REST
       - "6334:6334"  # gRPC

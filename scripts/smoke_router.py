@@ -16,7 +16,7 @@ import sys
 from src.config_loader import load_agents
 from src.router import LiteLLMRouter
 
-QUESTION = "En une phrase: une troisieme guerre mondiale est-elle probable d'ici 5 ans ?"
+QUESTION = "En une phrase: faut-il abroger la retraite a 64 ans pour revenir a 60 ans ?"
 
 
 async def main(agent_id: int) -> None:

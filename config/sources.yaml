@@ -1,67 +1,122 @@
-# Media sources for the scraping engine (spec §5.1).
-# `method`: rss (preferred), static (Scrapy), or js (Playwright).
-# MVP note: start with rss/static sources; js + auth-gated sources (X, Reddit,
-# TikTok, paywalled WSJ/Bloomberg/JSTOR) are stretch — see PLAN feasibility notes.
+# Sources institutionnelles, économiques et médiatiques françaises pour le moteur RAG / scraping.
+# `method`: rss (privilégié), static (Scrapy), ou js (Playwright).
 
 sources:
-  # Agent 1 — Pro-US
-  - name: "RAND"
+  # Agent 1 — Gauche de Rupture (LFI / NFP)
+  - name: "L'Humanité"
     agent_id: 1
     method: rss
-    url: "https://www.rand.org/topics/national-security.xml"
-    lang: en
-  - name: "Foreign Affairs"
+    url: "https://www.humanite.fr/feed"
+    lang: fr
+  - name: "Alternatives Économiques"
     agent_id: 1
     method: rss
-    url: "https://www.foreignaffairs.com/rss.xml"
-    lang: en
+    url: "https://www.alternatives-economiques.fr/rss.xml"
+    lang: fr
 
-  # Agent 4 — Pacifiste
-  - name: "UN News"
+  # Agent 2 — Social-Démocrate (PS / Place Publique)
+  - name: "Le Monde Politique"
+    agent_id: 2
+    method: rss
+    url: "https://www.lemonde.fr/politique/rss_full.xml"
+    lang: fr
+  - name: "Fondation Jean-Jaurès"
+    agent_id: 2
+    method: rss
+    url: "https://www.jean-jaures.org/feed/"
+    lang: fr
+
+  # Agent 3 — Écologistes
+  - name: "Reporterre"
+    agent_id: 3
+    method: rss
+    url: "https://reporterre.net/spip.php?page=backend-simple"
+    lang: fr
+  - name: "Haut Conseil pour le Climat"
+    agent_id: 3
+    method: static
+    url: "https://www.hautconseilclimat.fr/publications/"
+    lang: fr
+
+  # Agent 4 — Bloc Central
+  - name: "Les Échos Économie"
     agent_id: 4
     method: rss
-    url: "https://news.un.org/feed/subscribe/en/news/all/rss.xml"
-    lang: en
-  - name: "ReliefWeb"
+    url: "https://services.lesechos.fr/rss/les-echos-economie.xml"
+    lang: fr
+  - name: "Institut Montaigne"
     agent_id: 4
-    method: rss
-    url: "https://reliefweb.int/updates/rss.xml"
-    lang: en
+    method: static
+    url: "https://www.institutmontaigne.org/publications"
+    lang: fr
 
-  # Agent 5 — Non-Aligne
-  - name: "Al Jazeera"
+  # Agent 5 — Droite Républicaine (LR)
+  - name: "Le Figaro Politique"
     agent_id: 5
-    method: js
-    url: "https://www.aljazeera.com/news/"
-    lang: en
+    method: rss
+    url: "https://www.lefigaro.fr/rss/figaro_politique.xml"
+    lang: fr
+  - name: "Sénat — Rapports législatifs"
+    agent_id: 5
+    method: rss
+    url: "https://www.senat.fr/rss/rapports.xml"
+    lang: fr
 
-  # Agent 6 — Nucleaire
-  - name: "SIPRI"
+  # Agent 6 — Droite Nationale (RN)
+  - name: "Institut Thomas More"
     agent_id: 6
     method: rss
-    url: "https://www.sipri.org/rss.xml"
-    lang: en
-  - name: "Bulletin of the Atomic Scientists"
-    agent_id: 6
-    method: rss
-    url: "https://thebulletin.org/feed/"
-    lang: en
+    url: "https://institut-thomas-more.org/feed/"
+    lang: fr
 
-  # Agent 9 — Sceptique (cross-media comparison)
-  - name: "BBC World"
+  # Agent 7 — Souverainiste Gaulliste
+  - name: "Marianne"
+    agent_id: 7
+    method: rss
+    url: "https://www.marianne.net/rss.xml"
+    lang: fr
+
+  # Agent 8 — Constitutionnaliste
+  - name: "Conseil Constitutionnel"
+    agent_id: 8
+    method: rss
+    url: "https://www.conseil-constitutionnel.fr/rss/decisions"
+    lang: fr
+  - name: "Vie-Publique.fr"
+    agent_id: 8
+    method: rss
+    url: "https://www.vie-publique.fr/flux-rss-actualites"
+    lang: fr
+
+  # Agent 9 — Magistrat Financier (Cour des Comptes / OFCE)
+  - name: "Cour des Comptes"
+    agent_id: 9
+    method: static
+    url: "https://www.ccomptes.fr/fr/publications"
+    lang: fr
+  - name: "OFCE Blog"
     agent_id: 9
     method: rss
-    url: "https://feeds.bbci.co.uk/news/world/rss.xml"
-    lang: en
-  - name: "France24"
-    agent_id: 9
-    method: rss
-    url: "https://www.france24.com/en/rss"
-    lang: en
+    url: "https://www.ofce.sciences-po.fr/blog/feed/"
+    lang: fr
 
-  # Agent 11 — Chinois
-  - name: "Global Times"
+  # Agent 10 — Syndicaliste
+  - name: "IRES"
+    agent_id: 10
+    method: rss
+    url: "https://ires.fr/feed/"
+    lang: fr
+
+  # Agent 11 — Patronat / Entreprises
+  - name: "L'Usine Nouvelle"
     agent_id: 11
     method: rss
-    url: "https://www.globaltimes.cn/rss/outbrain.xml"
-    lang: en
+    url: "https://www.usinenouvelle.com/rss/"
+    lang: fr
+
+  # Agent 12 — Citoyen France Périphérique
+  - name: "Franceinfo Politique"
+    agent_id: 12
+    method: rss
+    url: "https://www.francetvinfo.fr/politique.rss"
+    lang: fr

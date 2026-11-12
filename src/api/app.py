@@ -65,7 +65,7 @@ async def _lifespan(app: FastAPI):
 
 
 def create_app(service: DebateService) -> FastAPI:
-    app = FastAPI(title="12 Angry Agents", version="0.1.0", lifespan=_lifespan)
+    app = FastAPI(title="Hémicycle 12 — Commission Présidentielle", version="0.1.0", lifespan=_lifespan)
     app.state.service = service
     app.state.db_engine = None
 

@@ -9,12 +9,12 @@ from src.orchestrator.json_extract import extract_json_object, parse_agent_respo
 _VALID = {
     "agent_id": 9,
     "round": 1,
-    "position": "Escalade probable",
+    "position": "Favorable sous condition de financement",
     "conviction_score": 7,
     "target_agents": [1, 5],
-    "arguments": ["Tensions OTAN-Russie"],
+    "arguments": ["Impact sur le deficit public"],
     "rag_citations": [],
-    "vote": "probable",
+    "vote": "pour",
     "position_changed": False,
     "change_reason": None,
 }
@@ -30,7 +30,7 @@ class TestExtractJsonObject:
 
     def test_strips_think_block(self):
         raw = "<think>let me reason about this...</think>\n" + _json(_VALID)
-        assert extract_json_object(raw)["vote"] == "probable"
+        assert extract_json_object(raw)["vote"] == "pour"
 
     def test_strips_markdown_fence(self):
         raw = "```json\n" + _json(_VALID) + "\n```"
@@ -38,7 +38,7 @@ class TestExtractJsonObject:
 
     def test_strips_surrounding_prose(self):
         raw = "Voici ma reponse:\n" + _json(_VALID) + "\nVoila."
-        assert extract_json_object(raw)["position"].startswith("Escalade")
+        assert extract_json_object(raw)["position"].startswith("Favorable")
 
     def test_empty_raises(self):
         with pytest.raises(ValueError):
@@ -64,7 +64,7 @@ class TestParseAgentResponse:
     def test_drops_unknown_keys(self):
         with_extra = {**_VALID, "confidence": "high", "notes": "ignore me"}
         resp = parse_agent_response(_json(with_extra), agent_id=9, round_num=1)
-        assert resp.vote is Vote.PROBABLE
+        assert resp.vote is Vote.POUR
 
     def test_qwen_style_think_then_fenced_json(self):
         raw = "<think>reasoning...</think>\n```json\n" + _json(_VALID) + "\n```"

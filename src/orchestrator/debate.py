@@ -133,7 +133,7 @@ class DebateOrchestrator:
         )
 
     def _is_converged(self, round_state: RoundState) -> bool:
-        """Consensus when one decisive vote reaches the threshold (abstentions ignored)."""
+        """Consensus when one decisive vote (pour/contre) reaches the threshold (abstentions ignored)."""
         tally = round_state.vote_tally()
-        decisive = max(tally[Vote.PROBABLE], tally[Vote.IMPROBABLE])
+        decisive = max(tally[Vote.POUR], tally[Vote.CONTRE])
         return decisive >= self._config.convergence_threshold

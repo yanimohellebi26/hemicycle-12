@@ -1,58 +1,75 @@
-# 12 Angry Agents
+# Hémicycle 12 — La Commission Présidentielle
 
-Multi-agent geopolitical debate simulation: 12 LLM agents (7 providers), each grounded
-by its own media corpus via RAG, debate geopolitical questions in structured rounds.
-Opinion dynamics are analysed with a DeGroot/Shannon/influence-graph framework.
+Simulation multi-agents de délibération législative et présidentielle française : **12 commissaires IA** (propulsés par 7 providers LLM hétérogènes), chacun ancré par un corpus de rapports institutionnels et économiques français via RAG, débattent et votent (`pour` / `contre` / `abstention`) en tours structurés sur les projets de loi phares de la présidentielle.
 
-> Academic project — M1 INFO, ESIEE Paris / Siemens DI SW. See `PLAN.md` and
-> `Projet1_12_Angry_Agents_Geopolitique.pdf` for the full design and research questions.
+Les dynamiques d'opinion et de coalition sont analysées via un cadre mathématique combinant indice de convergence de DeGroot, entropie de Shannon, polarisation bimodale de Sarle et graphe d'influence (PageRank / communautés de Louvain).
 
-## Status
+---
 
-**Phase 0 — scaffolding (API-only first).** Core data contracts, config loading, and the
-first metrics are in place with tests. Local GPU models are wired via fallback API models
-until a university endpoint is confirmed.
+## Les 12 Commissaires (`config/agents.yaml`)
 
-## Quick start
+| # | Archétype | Modèle principal | Rôle dans la Commission |
+|---|-----------|------------------|-------------------------|
+| 1 | **La Gauche de Rupture (LFI / NFP)** | `gpt-5-mini` | VIe République, planification écologique, retraite à 60 ans, ISF climatique |
+| 2 | **Le Social-Démocrate Européen (PS / Place Publique)** | `mistral/open-mistral-nemo` | Justice fiscale, services publics, dialogue social, souveraineté européenne |
+| 3 | **L'Écologiste Politique (Les Écologistes)** | `openrouter/x-ai/grok-4.3` | Budgets carbone HCC/GIEC, sobriété, rénovation thermique, éco-conditionnalité |
+| 4 | **Le Bloc Central Présidentiel (Renaissance / MoDem / Horizons)** | `anthropic/claude-haiku-4-5` | Politique de l'offre, plein-emploi, réindustrialisation décarbonée, maîtrise budgétaire |
+| 5 | **La Droite Républicaine (LR)** | `groq/meta-llama/llama-4-scout-17b-16e-instruct` | Autorité régalienne, baisse des charges et dépenses, valeur travail, nucléaire |
+| 6 | **La Droite Nationale (Rassemblement National)** | `gemini/gemini-2.5-flash` | Priorité nationale, référendum immigration, TVA énergie, France périphérique |
+| 7 | **Le Souverainiste Gaulliste & Industriel** | `groq/qwen/qwen3-32b` | Indépendance stratégique, colbertisme, EDF 100% public, sortie du marché européen de l'électricité |
+| 8 | **Le Constitutionnaliste (Conseil d'État / Conseil Constitutionnel)** | `deepseek/deepseek-chat` | Conformité au bloc de constitutionnalité (DDHC 1789, Préambule 1946, art. 11/89) et droit européen |
+| 9 | **Le Magistrat Financier (Cour des Comptes / OFCE)** | `groq/llama-3.3-70b-versatile` | Chiffrage en Md€, déficit public, trajectoire de dette (113 % PIB), multiplicateurs INSEE/OFCE |
+| 10 | **Le Syndicaliste (Intersyndicale Salariés & Services Publics)** | `mistral/mistral-large-latest` | Pénibilité, salaires, cotisations sociales par répartition, conditions de travail |
+| 11 | **Le Représentant Patronal (MEDEF / CPME)** | `openrouter/z-ai/glm-4.7` | Compétitivité des PME/ETI, coût du travail, fiscalité de production, stabilité normative |
+| 12 | **Le Citoyen de la France Périphérique** | `groq/llama-3.1-8b-instant` | Reste à vivre, prix du carburant et de l'électricité, déserts médicaux, défiance politique |
+
+---
+
+## Projets de loi présidentiels soumis au vote (`config/topics.yaml`)
+
+- **L1 — Retraites & Financement social** : Abrogation de la retraite à 64 ans et retour à 60 ans (37,5 annuités), financée par +2 points de cotisations patronales et soumission des dividendes aux cotisations sociales.
+- **L2 — Souveraineté énergétique** : Relance de 14 réacteurs EPR2, tarif réglementé indexé sur les coûts complets d'EDF hors marché européen de l'électricité et moratoire sur l'éolien.
+- **L3 — Immigration & Conditionnalité** : Quotas migratoires annuels votés par le Parlement, conditionnement des prestations non contributives à 5 ans de résidence régulière et restriction du droit du sol.
+- **L4 — ISF climatique & Réindustrialisation verte** : Impôt sur la Fortune Climatique (2 % à 3 % au-delà de 5 M€) et suppression des niches fossiles pour financer 30 Md€/an de rénovation thermique et d'usines vertes.
+- **L5 — Réforme constitutionnelle (VIe République)** : Référendum d'Initiative Citoyenne (RIC dès 500 000 signatures), proportionnelle intégrale aux législatives et abrogation de l'article 49.3.
+
+---
+
+## Démarrage rapide
 
 ```bash
-# 1. Install (needs Python 3.12 — 3.13/3.14 lack ML wheels)
+# 1. Installation (Python 3.12 via uv)
 uv python install 3.12
-uv sync                      # core deps
-uv sync --extra scraping     # + scraping engine (Phase 1)
-uv sync --extra ml           # + embeddings / local inference
+uv sync
 
-# 2. Secrets
-cp .env.example .env         # fill in provider API keys
+# 2. Clés API
+cp .env.example .env         # renseigner les clés API des providers
 
-# 3. Infrastructure (needs Docker Desktop running)
-docker compose up -d         # Postgres + Redis + Qdrant
+# 3. Infrastructure optionnelle (PostgreSQL + Redis + Qdrant)
+docker compose up -d
 
-# 4. Checks
+# 4. Vérifications et tests
 uv run ruff check .
 uv run pytest
+
+# 5. Lancer un débat test (agents gratuits Groq par défaut) ou le Dashboard Live
+uv run python scripts/smoke_debate.py
+uv run python scripts/serve.py   # -> http://127.0.0.1:8000
 ```
 
-## Architecture (spec §4)
+---
 
-| Subsystem        | Package            | Phase |
-|------------------|--------------------|-------|
-| Multi-LLM router | `src/router`       | 2     |
-| RAG pipeline     | `src/rag`          | 2     |
-| Scraping engine  | `src/scraping`     | 1     |
-| Orchestrator     | `src/orchestrator` | 3     |
-| Agents / prompts | `src/agents`       | 3     |
-| Analytics        | `src/analytics`    | 4     |
-| API (REST + WS)  | `src/api`          | 4     |
-| Schemas          | `src/models`       | 0 ✓   |
-| Frontend         | `frontend/`        | 4     |
+## Architecture
 
-Config data lives in `config/` (`agents.yaml`, `sources.yaml`, `topics.yaml`).
-
-## Scope note (read before building further)
-
-The reproducibility variable (spec §2.2) conflicts with *live* scraping: the 10
-repetitions per config are only comparable against a **frozen corpus snapshot**.
-Recommended MVP path: router → orchestrator → 1 debate → metrics → dashboard on
-Configs **A/B/C** with a frozen corpus; treat live scraping, fine-tuning (Config D),
-and the full 120-run campaign as stretch goals.
+| Sous-système | Package | État |
+|---|---|---|
+| Schémas & Vote (`pour`/`contre`/`abstention`) | `src/models` | ✓ Opérationnel |
+| Routeur Multi-LLM (LiteLLM + fallbacks) | `src/router` | ✓ Opérationnel |
+| Pipeline RAG 3 couches + Corpus français (`data/corpus/`) | `src/rag` | ✓ Opérationnel |
+| Orchestrateur de Commission | `src/orchestrator` | ✓ Opérationnel |
+| Constructeur de prompts parlementaires | `src/agents` | ✓ Opérationnel |
+| Moteur d'Analytics & Graphe de coalitions | `src/analytics` | ✓ Opérationnel |
+| Persistance PostgreSQL asynchrone | `src/persistence` | ✓ Opérationnel |
+| API FastAPI (REST + WebSocket + Export CSV/JSON) | `src/api` | ✓ Opérationnel |
+| Dashboard D3.js Hémicycle Live | `frontend/` | ✓ Opérationnel |
+| Moteur de scraping médias/institutions | `src/scraping` | Phase suivante |

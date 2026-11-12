@@ -19,11 +19,11 @@ def test_local_agents_have_fallback():
 
 def test_topics_loaded():
     topics = load_topics()
-    assert set(topics) == {"S1", "S2", "S3"}
+    assert set(topics) == {"L1", "L2", "L3", "L4", "L5"}
 
 
 def test_build_debate_config_resolves_question():
-    cfg = build_debate_config("S1", use_rag=True)
-    assert cfg.topic_id == "S1"
-    assert cfg.question.startswith("Une troisieme guerre")
+    cfg = build_debate_config("L1", use_rag=True)
+    assert cfg.topic_id == "L1"
+    assert cfg.question.startswith("Faut-il adopter la loi abrogeant la retraite")
     assert cfg.use_rag is True

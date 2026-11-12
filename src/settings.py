@@ -35,8 +35,8 @@ class Settings(BaseSettings):
     # --- Infrastructure ---
     postgres_host: str = "localhost"
     postgres_port: int = 5432
-    postgres_db: str = "angry_agents"
-    postgres_user: str = "angry"
+    postgres_db: str = "hemicycle_12"
+    postgres_user: str = "hemicycle"
     postgres_password: str = "change_me"
     redis_url: str = "redis://localhost:6379/0"
     qdrant_url: str = "http://localhost:6333"

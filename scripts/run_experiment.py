@@ -8,8 +8,8 @@ network-bound and spends real LLM credit, so it defaults to the FREE Groq agents
     # 3 free agents, all topics, config B, 1 run each -> results/<stamp>/
     uv run python scripts/run_experiment.py
 
-    # The real protocol: configs A & B, topics S1 S2, 10 reps each
-    uv run python scripts/run_experiment.py --configs A B --topics S1 S2 --repeats 10 --agents 1 5 7 9
+    # The real protocol: configs A & B, topics L1 L2, 10 reps each
+    uv run python scripts/run_experiment.py --configs A B --topics L1 L2 --repeats 10 --agents 1 5 7 9
 
 Runs are sequential by default (``--concurrency 1``) to stay under provider rate
 limits; bump it only for providers you trust to take parallel load.
