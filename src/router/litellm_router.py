@@ -144,7 +144,12 @@ class LiteLLMRouter:
                 for attempt in range(self._max_retries):
                     try:
                         response = await self._call(
-                            model, messages, temperature, max_tokens, json_mode
+                            model,
+                            messages,
+                            temperature,
+                            max_tokens,
+                            json_mode,
+                            routing=agent.provider_routing,
                         )
                         return self._to_result(
                             agent,
@@ -190,6 +195,8 @@ class LiteLLMRouter:
         temperature: float,
         max_tokens: int,
         json_mode: bool,
+        *,
+        routing: tuple[str, ...] = (),
     ):
         kwargs: dict = {
             "model": model,
@@ -200,6 +207,12 @@ class LiteLLMRouter:
         }
         if json_mode:
             kwargs["response_format"] = {"type": "json_object"}
+        if model.startswith("openrouter/"):
+            # Ask OpenRouter for the billed cost of each call (usage accounting).
+            extra: dict = {"usage": {"include": True}}
+            if routing:
+                extra["provider"] = {"order": list(routing), "allow_fallbacks": False}
+            kwargs["extra_body"] = extra
         return await litellm.acompletion(**kwargs)
 
     def _to_result(
@@ -231,4 +244,5 @@ class LiteLLMRouter:
             cost_usd=cost,
             used_fallback=used_fallback,
             retries=retries,
+            served_by=host if isinstance(host := getattr(response, "provider", None), str) else None,
         )

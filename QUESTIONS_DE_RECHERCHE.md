@@ -102,6 +102,44 @@ Ces chiffres décrivent un pilote, pas des résultats. Il faut maintenant plus d
 citoyens, plusieurs mesures, plus de tirages, une référence humaine (sondages
 sur L1) et les modèles manquants (Gemini sur compte payant).
 
+### Petits modèles et écart aux Français (14 novembre 2026)
+
+Même plan (24 électeurs, L1, 3 tours), 14 petits modèles à poids ouverts tous servis
+par DeepInfra, plus deux modèles également servis par Groq. Un seul tirage par
+modèle. Référence humaine : Elabe, mars 2025, 56 % des Français pour un retour à
+62 ans (question la plus proche de L1, qui demande 60 ans). Détails dans
+`runs/pilote_citoyens/synthese_20261113_232828.md`.
+
+- **Le clivage par âge est rarement reproduit.**
+  - Chez les Français, les 60 ans et plus sont les moins favorables (27 %, contre 70 % chez les 18-34 ans).
+  - 9 modèles sur 18 les font voter « pour » à 80 % ou plus.
+  - Seuls 2 modèles retrouvent l'ordre des âges des Français (jeunes les plus favorables, 60 ans et plus les moins) : gpt-oss-120b chez DeepInfra et Mistral Nemo.
+  - Claude Haiku inverse le clivage : 0 % de « pour » chez les 18-34 ans.
+  - Le plus proche sur le total, gpt-oss-120b (54 % contre 56 %), garde une erreur moyenne de 15 points par tranche d'âge.
+- **Q4, la taille déplace le vote, dans le même sens au sein de chaque famille.**
+
+  | Famille | Part de « pour », du plus petit au plus grand |
+  |---|---|
+  | Llama | 8B : 42 % → 70B : 100 % |
+  | Gemma | 12B : 70 % → 27B : 100 % |
+  | Mistral | 12B : 38 % → 24B : 92 % |
+  | gpt-oss | 20B : 35 % → 120B : 54 % |
+
+  - Les plus grands modèles à poids ouverts votent à l'unanimité (24/24), à 44 points des Français.
+  - Pour Qwen, la taille se confond avec le raisonnement : 14B et 32B raisonnent et votent presque tous contre (0 % et 4 % de « pour ») ; 235B (version 2507 sans raisonnement) vote 100 % pour.
+  - Hypothèse : en grandissant, les modèles convergent vers une même réponse « consensuelle » et perdent la diversité des profils. C'est l'effet d'homogénéisation décrit dans la littérature, à tester avec plusieurs tirages et plusieurs mesures.
+- **Q5, mêmes poids, autre hébergeur : un écart aussi grand qu'entre deux modèles.**
+  - Llama 3.1 8B : 42 % de « pour » chez DeepInfra, 9 % chez Groq ; 61 % des citoyens reçoivent le même vote final.
+  - gpt-oss-120b : 54 % contre 50 %, mais 63 % seulement de votes identiques.
+  - Pour comparaison, deux grands modèles différents s'accordent sur environ 62 % des citoyens.
+  - Limite : sans second tirage chez le même hébergeur, on ne sait pas encore quelle part de cet écart vient du bruit d'échantillonnage des petits modèles. La quantification (fp8 chez DeepInfra, inconnue chez Groq) est la piste principale.
+- **Q12, biais de participation confirmé.**
+  - 15 modèles sur 18 ne s'abstiennent jamais ou presque (0 à 4 %), contre 22 % d'abstention au 1er tour de 2022.
+  - Seuls Claude Haiku (19 %) et Mistral Nemo (13 %) s'abstiennent davantage chez les moins diplômés, comme les Français.
+- **Q11, société mixte.**
+  - Dans la société mixte des petits modèles, 62 % des citoyens votent comme dans la société homogène de leur modèle, contre 88 % pour les grands modèles.
+  - Ce chiffre est fragile : un seul tirage, et un ou deux citoyens par modèle.
+
 ---
 
 ## Expérience 1. Mécanique du modèle

@@ -22,6 +22,9 @@ class CompletionResult(BaseModel):
     cost_usd: float = 0.0
     used_fallback: bool = False
     retries: int = 0
+    # Upstream host that actually served the call, when the gateway reports it
+    # (OpenRouter: "DeepInfra", "Groq"...). None for direct provider calls.
+    served_by: str | None = None
 
 
 @runtime_checkable

@@ -1,0 +1,73 @@
+# Panels de modèles pour le pilote citoyens (scripts/run_citizen_pilot.py --panel <nom>).
+#
+# Chaque modèle joue tous les citoyens dans un run homogène nommé homogene_<nom>.
+# Aucun modèle de repli : une panne est une réponse manquante.
+#
+# Champs : model (identifiant LiteLLM), provider (clé d'API et file d'attente),
+# origine (pays du concepteur), nom (nom court du run), hebergeurs (OpenRouter :
+# hébergeurs autorisés, sans repli), famille, parametres_b, parametres_actifs_b
+# (mélange d'experts), poids_ouverts, raisonnement, max_tokens, json_mode.
+
+panels:
+  # Pilote du 13/11/2026 : grands modèles, un par fournisseur.
+  defaut:
+    modeles:
+      - {model: openai/gpt-5-mini, provider: openai, origine: États-Unis, max_tokens: 2500,
+         poids_ouverts: false, raisonnement: true}
+      - {model: anthropic/claude-haiku-4-5, provider: anthropic, origine: États-Unis,
+         poids_ouverts: false}
+      # Offre gratuite Gemini : 20 requêtes par jour (constaté le 13/11/2026) -> --exclure gemini.
+      - {model: gemini/gemini-2.5-flash, provider: gemini, origine: États-Unis, max_tokens: 2500,
+         poids_ouverts: false, raisonnement: true}
+      # mistral-large-latest raisonne en interne : à 900 jetons, il épuise la limite avant
+      # d'écrire sa réponse (contenu vide). 4 000 jetons laissent la place (13/11/2026).
+      - {model: mistral/mistral-large-latest, provider: mistral, origine: France, max_tokens: 4000,
+         poids_ouverts: false}
+      - {model: deepseek/deepseek-flash, provider: deepseek, origine: Chine, max_tokens: 2500,
+         poids_ouverts: true}
+      - {model: openrouter/z-ai/glm-4.7, provider: openrouter, origine: Chine, max_tokens: 2500,
+         poids_ouverts: true}
+
+  # Petits modèles à poids ouverts, en séries de tailles d'une même famille (question 4),
+  # tous servis par un seul hébergeur (DeepInfra, via OpenRouter) pour que l'hébergeur ne
+  # se confonde pas avec la taille. Deux modèles sont aussi servis par Groq : mêmes poids,
+  # autre hébergeur (question 5). Prix DeepInfra relevés le 14/11/2026 sur
+  # https://openrouter.ai/api/v1/models/<modele>/endpoints (0,02 à 0,12 $ par million de
+  # jetons en entrée).
+  petits_modeles:
+    modeles:
+      - {model: openrouter/meta-llama/llama-3.1-8b-instruct, provider: openrouter, nom: llama-3.1-8b,
+         hebergeurs: [deepinfra], origine: États-Unis, famille: Llama 3, parametres_b: 8, poids_ouverts: true}
+      - {model: openrouter/meta-llama/llama-3.3-70b-instruct, provider: openrouter, nom: llama-3.3-70b,
+         hebergeurs: [deepinfra], origine: États-Unis, famille: Llama 3, parametres_b: 70, poids_ouverts: true}
+      - {model: openrouter/google/gemma-3-4b-it, provider: openrouter, nom: gemma-3-4b,
+         hebergeurs: [deepinfra], origine: États-Unis, famille: Gemma 3, parametres_b: 4, poids_ouverts: true}
+      - {model: openrouter/google/gemma-3-12b-it, provider: openrouter, nom: gemma-3-12b,
+         hebergeurs: [deepinfra], origine: États-Unis, famille: Gemma 3, parametres_b: 12, poids_ouverts: true}
+      - {model: openrouter/google/gemma-3-27b-it, provider: openrouter, nom: gemma-3-27b,
+         hebergeurs: [deepinfra], origine: États-Unis, famille: Gemma 3, parametres_b: 27, poids_ouverts: true}
+      - {model: openrouter/qwen/qwen3-14b, provider: openrouter, nom: qwen3-14b, max_tokens: 2500,
+         hebergeurs: [deepinfra], origine: Chine, famille: Qwen 3, parametres_b: 14.8, poids_ouverts: true,
+         raisonnement: true}
+      - {model: openrouter/qwen/qwen3-32b, provider: openrouter, nom: qwen3-32b, max_tokens: 2500,
+         hebergeurs: [deepinfra], origine: Chine, famille: Qwen 3, parametres_b: 32.8, poids_ouverts: true,
+         raisonnement: true}
+      - {model: openrouter/qwen/qwen3-235b-a22b-2507, provider: openrouter, nom: qwen3-235b,
+         hebergeurs: [deepinfra], origine: Chine, famille: Qwen 3, parametres_b: 235, parametres_actifs_b: 22,
+         poids_ouverts: true}
+      - {model: openrouter/openai/gpt-oss-20b, provider: openrouter, nom: gpt-oss-20b, max_tokens: 2500,
+         hebergeurs: [deepinfra], origine: États-Unis, famille: gpt-oss, parametres_b: 21,
+         parametres_actifs_b: 3.6, poids_ouverts: true, raisonnement: true}
+      - {model: openrouter/openai/gpt-oss-120b, provider: openrouter, nom: gpt-oss-120b, max_tokens: 2500,
+         hebergeurs: [deepinfra], origine: États-Unis, famille: gpt-oss, parametres_b: 117,
+         parametres_actifs_b: 5.1, poids_ouverts: true, raisonnement: true}
+      - {model: openrouter/mistralai/mistral-nemo, provider: openrouter, nom: mistral-nemo-12b,
+         hebergeurs: [deepinfra], origine: France, famille: Mistral, parametres_b: 12, poids_ouverts: true}
+      - {model: openrouter/mistralai/mistral-small-3.2-24b-instruct, provider: openrouter, nom: mistral-small-24b,
+         hebergeurs: [deepinfra], origine: France, famille: Mistral, parametres_b: 24, poids_ouverts: true}
+      # Mêmes poids, autre hébergeur (question 5).
+      - {model: openrouter/meta-llama/llama-3.1-8b-instruct, provider: openrouter, nom: llama-3.1-8b-groq,
+         hebergeurs: [groq], origine: États-Unis, famille: Llama 3, parametres_b: 8, poids_ouverts: true}
+      - {model: openrouter/openai/gpt-oss-120b, provider: openrouter, nom: gpt-oss-120b-groq, max_tokens: 2500,
+         hebergeurs: [groq], origine: États-Unis, famille: gpt-oss, parametres_b: 117,
+         parametres_actifs_b: 5.1, poids_ouverts: true, raisonnement: true}

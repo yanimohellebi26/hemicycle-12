@@ -15,6 +15,7 @@ from collections import Counter
 from collections.abc import Sequence
 from pathlib import Path
 
+import yaml
 from pydantic import BaseModel, ConfigDict
 
 from src.models.debate import SystemConfig
@@ -31,15 +32,45 @@ SYSTEM_TEMPLATE = (
 
 
 class PanelModel(BaseModel):
-    """One model of the multi-model panel."""
+    """One model of the multi-model panel (config/panels.yaml)."""
 
     model_config = ConfigDict(frozen=True)
 
     model: str  # identifiant LiteLLM, ex. "openai/gpt-5-mini"
     provider: str
-    origine: str  # pays du fournisseur
+    origine: str  # pays du concepteur du modèle
     max_tokens: int | None = None  # marge pour les modèles qui raisonnent
     json_mode: bool = True
+    # Nom court, unique dans le panel : il nomme le run (homogene_<nom>). Par défaut, le fournisseur.
+    nom: str | None = None
+    # OpenRouter : hébergeurs autorisés, sans repli vers un autre (ex. ["deepinfra"]).
+    hebergeurs: tuple[str, ...] = ()
+    famille: str | None = None  # ex. "Llama 3", pour les séries de tailles
+    parametres_b: float | None = None  # paramètres totaux, en milliards
+    parametres_actifs_b: float | None = None  # mélange d'experts : paramètres actifs
+    poids_ouverts: bool | None = None
+    raisonnement: bool = False  # raisonnement caché avant la réponse
+
+    @property
+    def slug(self) -> str:
+        return self.nom or self.provider
+
+    @property
+    def identifiant(self) -> str:
+        """Modèle et hébergeur : mêmes poids servis par deux hébergeurs = deux identifiants."""
+        return f"{self.model}@{','.join(self.hebergeurs)}" if self.hebergeurs else self.model
+
+
+def load_panel(path: Path, name: str) -> tuple[PanelModel, ...]:
+    """Charge le panel ``name`` de config/panels.yaml ; refuse les noms de run en double."""
+    data = yaml.safe_load(path.read_text(encoding="utf-8"))["panels"]
+    if name not in data:
+        raise KeyError(f"panel inconnu : {name} (disponibles : {', '.join(data)})")
+    panel = tuple(PanelModel.model_validate(m) for m in data[name]["modeles"])
+    slugs = [pm.slug for pm in panel]
+    if len(set(slugs)) != len(slugs):
+        raise ValueError(f"noms de run en double dans le panel {name} : {slugs}")
+    return panel
 
 
 def prompt_template_sha256() -> str:
@@ -128,6 +159,7 @@ def citizen_agents(
             fallback_model=None,
             json_mode=pm.json_mode,
             max_tokens=pm.max_tokens,
+            provider_routing=pm.hebergeurs,
             system_prompt=SYSTEM_TEMPLATE.format(profil=render(citizen, population)),
         )
         for i, (citizen, pm) in enumerate(zip(citizens, assignment, strict=True), start=1)

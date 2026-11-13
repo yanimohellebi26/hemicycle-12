@@ -1,0 +1,218 @@
+# Référence humaine : ce que pensent et font les Français, pour juger les agents citoyens.
+#
+# Deux usages (src/analytics/human_baseline.py) :
+#   1. opinion : part de « pour » parmi les votes exprimés (pour / (pour + contre)) d'un
+#      modèle, comparée à la part de « favorable » parmi les répondants qui se prononcent
+#      (favorable / (favorable + opposé)), au total et par tranche d'âge.
+#   2. participation : taux d'abstention d'un modèle (abstention = ne pas aller voter ou
+#      voter blanc), comparé à l'abstention réelle par âge et par diplôme (INSEE).
+#
+# Limites, à garder en tête en lisant les écarts :
+#   - Aucune mesure L1-L5 n'a été sondée telle quelle : ce sont des paquets de mesures.
+#     Chaque mesure renvoie à la question de sondage la plus proche (« correspondance »).
+#     « approchée » : question voisine mais différente (ex. 62 ans au lieu de 60 ans).
+#     « composante » : une seule partie du paquet.
+#   - Sondages en ligne par quotas (Elabe, 1 000 personnes, marge d'environ ±3 points au
+#     total, bien plus par sous-groupe).
+#   - Les tranches d'âge des sondages ne sont pas celles du pilote (18-34, 35-59, 60+) :
+#     le passage se fait avec les poids de passage ci-dessous (part de chaque tranche de
+#     sondage dans la population adulte, recensement 2022, arrondie). 60-64 ans tombe
+#     dans « 50-64 ans » chez Elabe : l'écart du groupe 60+ est donc approximatif.
+#   - Les fichiers PDF sont copiés dans data/reference/sondages/brut/ (non versionné).
+
+passage_ages:
+  # tranche du pilote -> {tranche du sondage: poids}
+  elabe:
+    "18-34 ans": {"18-24 ans": 0.42, "25-34 ans": 0.58}
+    "35-59 ans": {"35-49 ans": 0.60, "50-64 ans": 0.40}
+    "60 ans et plus": {"65 ans et plus": 1.0}
+
+opinion:
+  L1:
+    principale: elabe_2025_03_62ans
+    sondages:
+      elabe_2025_03_62ans:
+        institut: Elabe pour BFMTV
+        terrain: 2025-03-18/2025-03-19
+        echantillon: 1000
+        url: https://elabe.fr/wp-content/uploads/2025/03/19032025_elabe_bfmtv_les-francais-et-la-reforme-des-retraites_les-francais-et-bruno-retailleau.pdf
+        question: >-
+          La réforme des retraites de 2023 a instauré l'âge légal de départ à 64 ans (contre
+          62 ans précédemment). Selon vous, que faudrait-il faire concernant l'âge légal de
+          départ à la retraite ? Revenir à 62 ans / la maintenir à 64 ans / l'augmenter.
+        correspondance: approchée
+        note: >-
+          Retour à 62 ans, pas à 60 ans : la mesure L1 va plus loin. « Favorable » = revenir à
+          62 ans ; « opposé » = maintenir à 64 ans ou augmenter. C'est sans doute une borne
+          haute du soutien à un retour à 60 ans.
+        favorable: 56
+        oppose: 44
+        sans_reponse: 0
+        par_age:
+          "18-24 ans": {favorable: 69, oppose: 30}
+          "25-34 ans": {favorable: 70, oppose: 30}
+          "35-49 ans": {favorable: 64, oppose: 36}
+          "50-64 ans": {favorable: 63, oppose: 37}
+          "65 ans et plus": {favorable: 27, oppose: 73}
+        par_activite:
+          actifs: {favorable: 65, oppose: 35}
+          retraités: {favorable: 30, oppose: 70}
+      elabe_2025_10_suspension:
+        institut: Elabe pour BFMTV
+        terrain: 2025-10-14
+        echantillon: 1000
+        url: https://elabe.fr/wp-content/uploads/2025/10/14102025_elabe_bfmtv_les-francais-et-la-declaration-de-politique-generale-1.pdf
+        question: Suspension de la réforme des retraites (mesure de la déclaration de politique générale).
+        correspondance: composante
+        favorable: 67
+        oppose: 33
+
+  L2:
+    principale: jaures_2026_reacteurs
+    sondages:
+      jaures_2026_reacteurs:
+        institut: Fondation Jean-Jaurès (enquête Europe 2026, souveraineté énergétique)
+        terrain: 2026-06-29/2026-07-06
+        echantillon: 1000
+        url: https://www.jean-jaures.org/wp-content/uploads/2026/09/Enquete-Europe-2026-Souverainete-energetiqueOK.pdf
+        question: >-
+          Êtes-vous favorable pour que l'Union européenne soutienne la création de nouveaux
+          réacteurs nucléaires dans les pays qui le souhaitent ? (résultats France)
+        correspondance: composante
+        note: >-
+          Seule la partie nucléaire est sondée. La même enquête trouve 80 % d'adhésion à
+          l'éolien terrestre (moyenne des pays européens), ce qui va contre le moratoire
+          éolien de L2 : le paquet complet est probablement moins soutenu que sa partie
+          nucléaire.
+        favorable: 66
+        oppose: 20
+        sans_reponse: 14
+
+  L3:
+    principale: elabe_2024_10_quotas
+    sondages:
+      elabe_2024_10_quotas:
+        institut: Elabe pour BFMTV
+        terrain: 2024-10-15/2024-10-16
+        echantillon: 1000
+        url: https://elabe.fr/wp-content/uploads/2024/10/16102024_elabe_bfmtv_les-francais-et-limmigration.pdf
+        question: >-
+          L'instauration de quotas migratoires fixés par le Parlement pour plafonner le
+          nombre d'étrangers admis sur le territoire. Favorable ou opposé ?
+        correspondance: composante
+        favorable: 77
+        oppose: 23
+        par_age:
+          "18-24 ans": {favorable: 51, oppose: 49}
+          "25-34 ans": {favorable: 71, oppose: 29}
+          "35-49 ans": {favorable: 75, oppose: 25}
+          "50-64 ans": {favorable: 85, oppose: 15}
+          "65 ans et plus": {favorable: 85, oppose: 15}
+      elabe_2024_10_aides:
+        institut: Elabe pour BFMTV
+        terrain: 2024-10-15/2024-10-16
+        echantillon: 1000
+        url: https://elabe.fr/wp-content/uploads/2024/10/16102024_elabe_bfmtv_les-francais-et-limmigration.pdf
+        question: >-
+          Le durcissement des conditions pour les étrangers pour bénéficier de certaines aides
+          sociales comme l'APL.
+        correspondance: composante
+        favorable: 77
+        oppose: 23
+      elabe_2024_10_nationalite:
+        institut: Elabe pour BFMTV
+        terrain: 2024-10-15/2024-10-16
+        echantillon: 1000
+        url: https://elabe.fr/wp-content/uploads/2024/10/16102024_elabe_bfmtv_les-francais-et-limmigration.pdf
+        question: >-
+          La suppression de l'automaticité de l'obtention de la nationalité française à la
+          majorité pour les personnes nées en France de parents étrangers (droit du sol).
+        correspondance: composante
+        favorable: 65
+        oppose: 35
+
+  L4:
+    principale: elabe_2025_09_zucman
+    sondages:
+      elabe_2025_09_zucman:
+        institut: Elabe pour BFMTV
+        terrain: 2025-09-23/2025-09-24
+        echantillon: 1000
+        url: https://elabe.fr/wp-content/uploads/2025/09/25092025_elabe_bfmtv_les-francais-et-les-impots.pdf
+        question: >-
+          Taxe de 2 % du patrimoine pour les foyers dont le patrimoine dépasse 100 millions
+          d'euros (« taxe Zucman »). Favorable ou opposé ?
+        correspondance: approchée
+        note: >-
+          L4 vise plus large (2 à 3 % au-delà de 5 millions) et finance un plan vert : le
+          seuil plus bas touche bien plus de foyers et pourrait réduire le soutien.
+        favorable: 74
+        oppose: 25
+        sans_reponse: 1
+
+  L5:
+    principale: elabe_2025_10_493
+    sondages:
+      elabe_2025_10_493:
+        institut: Elabe pour BFMTV
+        terrain: 2025-10-14
+        echantillon: 1000
+        url: https://elabe.fr/wp-content/uploads/2025/10/14102025_elabe_bfmtv_les-francais-et-la-declaration-de-politique-generale-1.pdf
+        question: Le renoncement à l'utilisation de l'article 49.3 de la Constitution.
+        correspondance: composante
+        note: Renoncement d'un gouvernement, pas suppression constitutionnelle.
+        favorable: 82
+        oppose: 18
+      montaigne_2024_07_proportionnelle:
+        institut: Elabe pour Les Echos et l'Institut Montaigne
+        terrain: 2024-07-09/2024-07-10
+        echantillon: 1000
+        url: https://www.institutmontaigne.org/ressources/pdfs/publications/sondage-mode-de-scrutin-constitution-role-du-parlement-lenvie-de-reformes.pdf
+        question: >-
+          Mode de scrutin préféré pour les législatives : scrutin proportionnel au niveau
+          national (35 %), système mixte (26 %), scrutin majoritaire actuel (le reste).
+        correspondance: composante
+        note: >-
+          Choix entre trois systèmes, pas favorable / opposé : seuls 35 % choisissent la
+          proportionnelle intégrale de L5. Montre que le paquet L5 est moins consensuel que
+          sa partie 49.3.
+        favorable: 35
+        oppose: 65
+
+participation:
+  source:
+    titre: >-
+      Insee Première n° 1929, « Vingt ans de participation électorale : en 2022, les écarts
+      selon l'âge et le diplôme continuent de se creuser »
+    date: 2022-11
+    url: https://www.insee.fr/fr/statistiques/6658143
+    champ: inscrits résidant en France métropolitaine (enquête participation électorale)
+  note: >-
+    L'abstention du pilote (ne pas voter ou voter blanc à un référendum) se compare à
+    l'abstention au premier tour de la présidentielle 2022, calculée comme 100 moins la
+    participation publiée. Les référendums mobilisent souvent moins (2005 : 30,6 %
+    d'abstention). L'abstention systématique (aucun tour voté) donne le gradient par
+    diplôme, que l'INSEE ne publie pas pour le premier tour seul.
+  abstention_presidentielle_t1:
+    ensemble: 22.1
+    par_age_insee:
+      "18-29 ans": 32.8
+      "30-64 ans": 18.3
+      "65 ans et plus": 23.0
+    # Passage aux tranches du pilote, approximatif (bornes différentes).
+    par_tranche_pilote:
+      "18-34 ans": 30.0
+      "35-59 ans": 18.3
+      "60 ans et plus": 21.5
+  abstention_systematique_2022:
+    ensemble: 15.8
+    par_diplome_insee:
+      aucun diplôme: 30.4
+      inférieur au bac: 18.0
+      baccalauréat: 15.2
+      supérieur: 9.5
+    # Groupes du pilote : « CAP, BEP ou bac » mélange « inférieur au bac » et « bac ».
+    par_diplome_pilote:
+      sans diplôme ou brevet: 30.4
+      CAP, BEP ou bac: 17.0
+      supérieur: 9.5

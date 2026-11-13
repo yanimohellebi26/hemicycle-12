@@ -79,6 +79,13 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .badge { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 10px; border: 1px solid var(--border); color: var(--ink-2); white-space: nowrap; }
 .muted { color: var(--muted); }
 .small { font-size: 12px; }
+.panels { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-bottom: 6px; }
+.panels h3 { font-size: 12px; font-weight: 600; margin: 0 0 2px; color: var(--ink-2); }
+svg .ref { stroke: var(--ink); stroke-width: 2; }
+svg .gap { stroke: var(--axis); stroke-width: 2; }
+svg .pt { fill: var(--data); stroke: var(--surface); stroke-width: 2; }
+svg .pt:focus-visible, svg .pt:hover { stroke: var(--ink); outline: none; }
+.legend .refkey { width: 2px; height: 12px; background: var(--ink); display: inline-block; }
 /* Barres horizontales (une série) */
 .hbars { display: grid; grid-template-columns: minmax(90px, 38%) 1fr auto; gap: 6px 8px; align-items: center; font-size: 12px; }
 .hbars .lab { color: var(--ink-2); overflow-wrap: anywhere; }
@@ -253,7 +260,7 @@ async function api(path) {
   return r.json();
 }
 function safeHref(u) { return typeof u === "string" && /^https?:\/\//i.test(u) ? u : null; }
-function shortModel(m) { return (m || "").split("/").pop(); }
+function shortModel(m) { return (m || "").split("/").pop().replace(/-(instruct|it)(?=@|$)/, "").replace(/-a22b-2507/, ""); }
 function fmtDate(iso) {
   if (!iso) return "—";
   const d = new Date(iso);
@@ -490,6 +497,111 @@ async function loadSynthesis() {
   box.replaceChildren(wrap);
   await draw();
 }
+/** Petits multiples : un panneau par groupe ; un point par modèle, un trait pour les Français. */
+function gapPanels(container, models, groups, value, ref, what) {
+  const wrap = el("div", { class: "panels" });
+  container.append(wrap);
+  for (const [g, title] of groups) {
+    const r = ref(g);
+    const panel = el("div", {}, el("h3", { text: r == null ? title : `${title} — Français : ${Math.round(r)} %` }));
+    wrap.append(panel);
+    const rows = models.map(m => ({ m, v: value(m, g) })).filter(d => d.v && d.v.modele != null);
+    // Largeur fixe dans le viewBox : le SVG suit la largeur de sa colonne.
+    const W = 320, labelW = 150, rowH = 22, top = 6, rightPad = 14;
+    const H = rows.length * rowH + top + 22;
+    const x = d3.scaleLinear([0, 100], [labelW, W - rightPad]);
+    const svg = d3.select(panel).append("svg").attr("viewBox", `0 0 ${W} ${H}`).attr("width", "100%")
+      .attr("preserveAspectRatio", "xMinYMin meet").attr("role", "img")
+      .attr("aria-label", `${what}, ${title}`);
+    [0, 50, 100].forEach(t => {
+      svg.append("line").attr("class", "gridline").attr("x1", x(t)).attr("x2", x(t)).attr("y1", top - 4).attr("y2", H - 18);
+      svg.append("text").attr("x", x(t)).attr("y", H - 4).attr("text-anchor", t === 0 ? "start" : t === 100 ? "end" : "middle").text(t + " %");
+    });
+    if (r != null) svg.append("line").attr("class", "ref").attr("x1", x(r)).attr("x2", x(r)).attr("y1", top - 4).attr("y2", H - 18);
+    rows.forEach((d, i) => {
+      const y = top + i * rowH + rowH / 2;
+      // DeepInfra est l'hébergeur par défaut du panel : seul « @groq » reste affiché.
+      svg.append("text").attr("x", labelW - 8).attr("y", y + 4).attr("text-anchor", "end").text(shortModel(d.m).replace("@deepinfra", ""));
+      if (r != null) svg.append("line").attr("class", "gap").attr("x1", x(r)).attr("x2", x(d.v.modele)).attr("y1", y).attr("y2", y);
+      const dot = svg.append("circle").attr("class", "pt").attr("cx", x(d.v.modele)).attr("cy", y).attr("r", 5.5)
+        .attr("tabindex", 0).attr("aria-label", `${shortModel(d.m)} : ${d.v.modele} %`).node();
+      // Cible de survol plus large que le point.
+      const hit = svg.append("rect").attr("x", labelW).attr("y", y - rowH / 2).attr("width", W - labelW - rightPad).attr("height", rowH)
+        .attr("fill", "transparent").node();
+      const lines = () => [[
+        { value: `${d.v.modele} %`, label: shortModel(d.m), color: "--data" },
+        r != null ? { value: `${Math.round(r)} %`, label: "Français" } : null,
+        r != null ? { value: `${d.v.modele - r > 0 ? "+" : ""}${Math.round(d.v.modele - r)} points`, label: "écart" } : null,
+        { value: String(d.v.n), label: "réponses du modèle" },
+      ].filter(Boolean)];
+      bindTip(dot, lines); bindTip(hit, lines);
+    });
+  }
+}
+function renderHuman(h) {
+  if (!h) return null;
+  const models = Object.keys(h.modeles);
+  const groups = [["ensemble", "Ensemble"], ["18-34 ans", "18-34 ans"], ["35-59 ans", "35-59 ans"], ["60 ans et plus", "60 ans et plus"]];
+  const poll = h.sondage;
+  const legend = el("div", { class: "legend" },
+    el("span", {}, el("i", { class: "swatch", style: "background:var(--data);border-radius:50%" }), "modèle (tous ses runs)"),
+    el("span", {}, el("i", { class: "refkey" }), "Français"));
+  const op = el("div"), part = el("div");
+  const opinion = poll ? card("Écart aux Français : opinion",
+    `Part de « pour » parmi les votes exprimés, comparée au sondage le plus proche de la mesure (correspondance ${poll.correspondance}) : ${poll.institut}, ${poll.terrain}.`,
+    legend, op,
+    el("p", { class: "small muted", text: `Question : ${poll.question.trim()}${poll.note ? " Limite : " + poll.note.trim() : ""}` }),
+    poll.url && safeHref(poll.url) ? el("p", { class: "small" }, el("a", { href: safeHref(poll.url), target: "_blank", rel: "noopener", text: "Rapport du sondage" })) : null,
+    h.autres_sondages.length ? el("p", { class: "small muted", text: "Autres sondages proches : " + h.autres_sondages.map(a => `${a.institut} — ${a.question.trim()} (${a.reference_favorables} % favorables, ${a.correspondance})`).join(" ; ") }) : null,
+    tableView(["Modèle", "« Pour » parmi les exprimés (%)", "Français (%)", "Écart (points)", "Erreur moyenne par âge", "Même ordre des âges", "Exprimés"],
+      models.map(m => { const o = h.modeles[m].opinion || {}; return [shortModel(m), o.modele_pour_exprimes, o.reference_favorables, o.ecart_points, o.erreur_moyenne_age, o.meme_ordre_des_ages == null ? "?" : o.meme_ordre_des_ages ? "oui" : "non", o.exprimes]; }),
+      [1, 2, 3, 4, 6], "Tableau : opinion")) : null;
+  const participation = card("Écart aux Français : abstention",
+    "Abstention des agents (ne pas voter ou voter blanc), comparée à l'abstention au 1er tour de la présidentielle 2022 (INSEE). Les référendums mobilisent souvent moins.",
+    el("div", { class: "legend" },
+      el("span", {}, el("i", { class: "swatch", style: "background:var(--data);border-radius:50%" }), "modèle"),
+      el("span", {}, el("i", { class: "refkey" }), "Français")), part,
+    tableView(["Modèle", "Abstention (%)", "Français (%)", "Sans diplôme ou brevet", "CAP, BEP ou bac", "Supérieur", "Gradient par diplôme"],
+      models.map(m => { const p = h.modeles[m].participation, d = p.par_diplome;
+        const cell = k => d[k] ? `${d[k].modele ?? "—"} (réf. ${d[k].reference_systematique})` : "—";
+        return [shortModel(m), p.abstention_modele, p.reference_t1_2022, cell("sans diplôme ou brevet"), cell("CAP, BEP ou bac"), cell("supérieur"), p.gradient_diplome || "?"]; }),
+      [1, 2], "Tableau : abstention (par diplôme, référence = abstention systématique 2022)"),
+    el("p", { class: "small muted", text: "Source : " + h.participation_source.titre.trim() }));
+  const cards = el("div", { class: "grid wide", style: "margin-top:14px" }, opinion, participation);
+  requestAnimationFrame(() => {
+    if (poll) gapPanels(op, models, groups,
+      (m, g) => { const o = h.modeles[m].opinion; if (!o) return null;
+        return g === "ensemble" ? { modele: o.modele_pour_exprimes, n: o.exprimes } : { modele: o.par_age[g].modele, n: o.par_age[g].exprimes }; },
+      g => { const o = Object.values(h.modeles).map(v => v.opinion).find(Boolean);
+        return g === "ensemble" ? o?.reference_favorables : o?.par_age[g]?.reference; },
+      "Part de « pour »");
+    gapPanels(part, models, groups,
+      (m, g) => { const p = h.modeles[m].participation;
+        return g === "ensemble" ? { modele: p.abstention_modele, n: p.n } : { modele: p.par_age[g].modele, n: p.par_age[g].n }; },
+      g => { const p = Object.values(h.modeles)[0]?.participation;
+        return g === "ensemble" ? p?.reference_t1_2022 : p?.par_age[g]?.reference; },
+      "Abstention");
+  });
+  return cards;
+}
+function renderSizeHost(s) {
+  const sizes = s.taille || [], hosts = s.hebergeur || [];
+  if (!sizes.length && !hosts.length) return null;
+  const table = (headers, rows, numeric) => el("div", { class: "scroll" }, el("table", {},
+    el("thead", {}, el("tr", {}, headers.map((h, i) => el("th", { class: numeric.includes(i) ? "num" : null, text: h })))),
+    el("tbody", {}, rows.map(r => el("tr", {}, r.map((c, i) => el("td", { class: numeric.includes(i) ? "num" : null, text: c ?? "—" })))))));
+  const fmtSize = d => `${d.parametres_b}` + (d.parametres_actifs_b ? ` (${d.parametres_actifs_b} actifs)` : "");
+  const signed = v => v == null ? "—" : (v > 0 ? "+" : "") + v;
+  return card("Taille du modèle et hébergeur",
+    "Questions 4 et 5. Une famille entière est servie par le même hébergeur ; les deux dernières lignes comparent les mêmes poids chez deux hébergeurs. Un seul tirage par modèle : à confirmer.",
+    sizes.length ? el("h3", { class: "small", style: "margin:4px 0", text: "Taille, par famille" }) : null,
+    sizes.length ? table(["Famille", "Modèle", "Paramètres (Md)", "Raisonnement", "Part de « pour »", "Abstention", "Écart aux Français (points)"],
+      sizes.map(d => [d.famille, shortModel(d.modele), fmtSize(d), d.raisonnement ? "oui" : "non", pct(d.part_pour), pct(d.taux_abstention), signed(d.ecart_francais)]), [2, 4, 5, 6]) : null,
+    hosts.length ? el("h3", { class: "small", style: "margin:12px 0 4px", text: "Mêmes poids, hébergeurs différents" }) : null,
+    hosts.length ? table(["Poids", "Hébergeurs", "Citoyens au même vote final", "Part de « pour »", "Abstention"],
+      hosts.map(d => [shortModel(d.poids), `${d.hebergeur_a} / ${d.hebergeur_b}`, d.accord == null ? "—" : pct(d.accord),
+        `${pct(d.part_pour[0])} / ${pct(d.part_pour[1])}`, `${pct(d.taux_abstention[0])} / ${pct(d.taux_abstention[1])}`]), [2]) : null);
+}
 function renderSynthesis(box, s) {
   const mixed = Object.values(s.societe_mixte || {});
   const mixedShare = mixed.length ? mixed.reduce((a, m) => a + m.meme_vote_que_societe_homogene * m.comparables, 0) / mixed.reduce((a, m) => a + m.comparables, 0) : null;
@@ -508,7 +620,8 @@ function renderSynthesis(box, s) {
     tableView(["Même modèle, deux passes", "Accord"], Object.entries(s.accord_meme_modele).map(([k, v]) => [k, pct(v)]), [1], "Accord d'un tirage à l'autre, par modèle"),
     tableView(["Modèles différents, même passe", "Accord"], Object.entries(s.accord_entre_modeles).sort((a, b) => a[1] - b[1]).map(([k, v]) => [k, pct(v)]), [1], "Accord entre modèles, par paire"),
     s.runs_exclus.length ? el("p", { class: "small muted", text: "Runs écartés (moins de 80 % de réponses) : " + s.runs_exclus.join(" ; ") }) : null);
-  box.replaceChildren(tiles, el("div", { class: "grid wide" }, c1));
+  box.replaceChildren(tiles, el("div", { class: "grid wide" }, c1), renderHuman(s.reference_humaine) || "",
+    el("div", { class: "grid wide", style: "margin-top:14px" }, renderSizeHost(s)));
   stackedVotes(chart, rows);
 }
 

@@ -115,3 +115,37 @@ async def test_json_mode_passes_response_format(monkeypatch, router):
 
     await router.complete(_agent(), "q", temperature=0.7, max_tokens=100, json_mode=True)
     assert seen["response_format"] == {"type": "json_object"}
+
+
+async def test_openrouter_pins_host_and_reports_who_served(monkeypatch, router):
+    seen = {}
+
+    async def fake_acompletion(**kwargs):
+        seen.update(kwargs)
+        response = _fake_response("{}")
+        response.provider = "DeepInfra"
+        return response
+
+    monkeypatch.setattr(litellm, "acompletion", fake_acompletion)
+    agent = _agent().model_copy(update={
+        "model": "openrouter/meta-llama/llama-3.1-8b-instruct", "fallback_model": None,
+        "provider": "openrouter", "provider_routing": ("deepinfra",),
+    })  # fmt: skip
+    result = await router.complete(agent, "q", temperature=0.7, max_tokens=100)
+    assert seen["extra_body"] == {
+        "usage": {"include": True},
+        "provider": {"order": ["deepinfra"], "allow_fallbacks": False},
+    }
+    assert result.served_by == "DeepInfra"
+
+
+async def test_direct_provider_gets_no_openrouter_options(monkeypatch, router):
+    seen = {}
+
+    async def fake_acompletion(**kwargs):
+        seen.update(kwargs)
+        return _fake_response("{}")
+
+    monkeypatch.setattr(litellm, "acompletion", fake_acompletion)
+    result = await router.complete(_agent(), "q", temperature=0.7, max_tokens=100)
+    assert "extra_body" not in seen and result.served_by is None

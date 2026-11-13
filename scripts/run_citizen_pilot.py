@@ -2,6 +2,7 @@
 
 Hors ligne (gratuit, vérifie la chaîne) : python -m scripts.run_citizen_pilot --hors-ligne
 Réel (appels payants, plafonné)        : python -m scripts.run_citizen_pilot --budget-usd 5
+Petits modèles (OpenRouter)             : python -m scripts.run_citizen_pilot --panel petits_modeles
 
 Plan :
 - N électeurs (24 par défaut), un par ménage, tirés de data/population/france_2000m_g42.
@@ -47,6 +48,7 @@ from src.population.agents import (
     PanelModel,
     balanced_assignment,
     citizen_agents,
+    load_panel,
     load_population,
     prompt_template_sha256,
     select_voters,
@@ -58,28 +60,8 @@ from src.router.base import CompletionResult
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_POPULATION = ROOT / "data" / "population" / "france_2000m_g42"
 
-# Panel multi-modèles (QUESTIONS_DE_RECHERCHE.md) : trois origines, poids ouverts et fermés.
-DEFAULT_PANEL = (
-    PanelModel(model="openai/gpt-5-mini", provider="openai", origine="États-Unis", max_tokens=2500),
-    PanelModel(model="anthropic/claude-haiku-4-5", provider="anthropic", origine="États-Unis"),
-    PanelModel(
-        model="gemini/gemini-2.5-flash", provider="gemini", origine="États-Unis", max_tokens=2500
-    ),
-    # mistral-large-latest raisonne en interne : avec 900 jetons, il épuise la limite avant
-    # d'écrire sa réponse (contenu vide). 4 000 jetons laissent la place (vérifié le 13/11/2026).
-    PanelModel(
-        model="mistral/mistral-large-latest", provider="mistral", origine="France", max_tokens=4000
-    ),
-    PanelModel(
-        model="deepseek/deepseek-flash", provider="deepseek", origine="Chine", max_tokens=2500
-    ),
-    PanelModel(
-        model="openrouter/z-ai/glm-4.7", provider="openrouter", origine="Chine", max_tokens=2500
-    ),
-)
+PANELS = ROOT / "config" / "panels.yaml"
 # Offre gratuite Gemini : environ 10 requêtes par minute -> un appel toutes les 6,5 s.
-# Elle plafonne aussi à 20 requêtes par jour pour gemini-2.5-flash (constaté le 13/11/2026) :
-# inutilisable pour un pilote sans compte payant -> --exclure gemini.
 MIN_INTERVAL_S = {"gemini": 6.5}
 
 
@@ -96,7 +78,9 @@ class TrackingRouter:
         self.input_tokens = 0
         self.output_tokens = 0
         self.by_run: dict[str, dict[str, float]] = defaultdict(lambda: defaultdict(float))
-        self.run_of_agent: dict[tuple[int, str], str] = {}
+        self.served_by: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
+        # (agent, modèle, hébergeurs) -> run : les runs homogènes tournent en parallèle.
+        self.run_of_agent: dict[tuple[int, str, tuple[str, ...]], str] = {}
 
     async def complete(self, agent, prompt, *, temperature, max_tokens, json_mode=True):
         interval = self._min_interval.get(agent.provider)
@@ -113,8 +97,13 @@ class TrackingRouter:
         self.cost_usd += result.cost_usd
         self.input_tokens += result.input_tokens
         self.output_tokens += result.output_tokens
-        run = self.run_of_agent.get((agent.agent_id, agent.model), "?")
-        stats = self.by_run[f"{run}|{result.model}"]
+        run = self.run_of_agent.get((agent.agent_id, agent.model, agent.provider_routing), "?")
+        identifiant = result.model + (
+            f"@{','.join(agent.provider_routing)}" if agent.provider_routing else ""
+        )
+        if result.served_by:
+            self.served_by[f"{run}|{identifiant}"][result.served_by] += 1
+        stats = self.by_run[f"{run}|{identifiant}"]
         stats["appels"] += 1
         stats["cout_usd"] += result.cost_usd
         stats["jetons_entree"] += result.input_tokens
@@ -131,6 +120,7 @@ async def health_check(router, panel, *, offline: bool) -> tuple[list[PanelModel
         probe = SystemConfig(
             agent_id=1, archetype="test", provider=pm.provider, model=pm.model,
             fallback_model=None, json_mode=pm.json_mode, system_prompt="Test technique.",
+            provider_routing=pm.hebergeurs,
         )  # fmt: skip
         try:
             await router.complete(
@@ -138,10 +128,10 @@ async def health_check(router, panel, *, offline: bool) -> tuple[list[PanelModel
                 temperature=0.7, max_tokens=pm.max_tokens or 200, json_mode=pm.json_mode,
             )  # fmt: skip
             ok.append(pm)
-            print(f"  disponible   {pm.model}")
+            print(f"  disponible   {pm.identifiant}")
         except Exception as exc:  # RouterError, réseau...
-            errors[pm.model] = f"{type(exc).__name__}: {str(exc)[:200]}"
-            print(f"  indisponible {pm.model} -> {errors[pm.model][:120]}")
+            errors[pm.identifiant] = f"{type(exc).__name__}: {str(exc)[:200]}"
+            print(f"  indisponible {pm.identifiant} -> {errors[pm.identifiant][:120]}")
     return ok, errors
 
 
@@ -178,20 +168,30 @@ async def run_pilot(args: argparse.Namespace, router=None) -> Path:
         else:
             from src.router import LiteLLMRouter
 
-            inner = LiteLLMRouter(max_retries=4, base_delay=3.0, timeout=120.0)
+            inner = LiteLLMRouter(
+                max_retries=4, base_delay=3.0, timeout=120.0,
+                provider_concurrency=args.concurrence,
+            )  # fmt: skip
         router = TrackingRouter(inner, {} if args.hors_ligne else MIN_INTERVAL_S)
 
     stamp = datetime.now(UTC).strftime("%Y%m%d_%H%M%S")
     out = args.sortie / (stamp + ("_hors_ligne" if args.hors_ligne else ""))
     out.mkdir(parents=True, exist_ok=False)
     print(f"Contrôle des modèles ({'hors ligne' if args.hors_ligne else 'appels réels'}) :")
-    candidates = [pm for pm in DEFAULT_PANEL if pm.provider not in args.exclure]
+    full_panel = load_panel(args.panels, args.panel)
+    candidates = [
+        pm for pm in full_panel
+        if pm.provider not in args.exclure and pm.slug not in args.exclure
+        and (not args.modeles or pm.slug in args.modeles)
+    ]  # fmt: skip
+    if not candidates:
+        raise SystemExit("aucun modèle retenu dans le panel")
     panel, unavailable = await health_check(router, candidates, offline=args.hors_ligne)
     if not panel:
         raise SystemExit("aucun modèle disponible")
 
     runs: dict[str, list[PanelModel]] = {
-        f"homogene_{pm.provider}": [pm] * len(citizens) for pm in panel
+        f"homogene_{pm.slug}": [pm] * len(citizens) for pm in panel
     }
     if args.mixte and len(panel) > 1:
         runs["mixte"] = balanced_assignment(len(citizens), panel, args.graine)
@@ -202,7 +202,8 @@ async def run_pilot(args: argparse.Namespace, router=None) -> Path:
         "mode": "hors_ligne" if args.hors_ligne else "appels_reels",
         "sujet": args.sujet, "question": config.question, "tours": args.tours,
         "n_citoyens": len(citizens),
-        "runs": {k: sorted({pm.model for pm in v}) for k, v in runs.items()},
+        "panel": args.panel,
+        "runs": {k: sorted({pm.identifiant for pm in v}) for k, v in runs.items()},
         "indisponibles": unavailable,
     }, ensure_ascii=False, indent=1), encoding="utf-8")  # fmt: skip
 
@@ -221,7 +222,7 @@ async def run_pilot(args: argparse.Namespace, router=None) -> Path:
             return
         agents = citizen_agents(citizens, by_id, assignment, style=args.style)
         for a in agents:
-            router.run_of_agent[(a.agent_id, a.model)] = run_id
+            router.run_of_agent[(a.agent_id, a.model, a.provider_routing)] = run_id
         started = time.monotonic()
         with (out / f"{run_id}.rounds.jsonl").open("w", encoding="utf-8") as log:
 
@@ -236,12 +237,11 @@ async def run_pilot(args: argparse.Namespace, router=None) -> Path:
         (out / f"{run_id}.json").write_text(
             debate_to_json(state, compute_metrics(state)), encoding="utf-8"
         )
-        models = sorted({pm.model for pm in assignment})
+        models = sorted({pm.identifiant for pm in assignment})
+        slugs = sorted({pm.slug for pm in assignment})
         run_meta[run_id] = {
-            "modele": models[0]
-            if len(models) == 1
-            else "mixte (" + ", ".join(m.split("/")[-1] for m in models) + ")",
-            "affectation": {str(i): pm.model for i, pm in enumerate(assignment, start=1)},
+            "modele": models[0] if len(models) == 1 else "mixte (" + ", ".join(slugs) + ")",
+            "affectation": {str(i): pm.identifiant for i, pm in enumerate(assignment, start=1)},
             "duree_s": round(time.monotonic() - started, 1),
         }
         missing = sum(len(rs.failures) for rs in state.rounds)
@@ -279,6 +279,11 @@ async def run_pilot(args: argparse.Namespace, router=None) -> Path:
             for k, v in router.by_run.items()
             if k.startswith(f"{run_id}|")
         }
+        run_meta[run_id]["servi_par"] = {
+            k.split("|", 1)[1]: dict(v)
+            for k, v in router.served_by.items()
+            if k.startswith(f"{run_id}|")
+        }
     with (out / "reponses.csv").open("w", encoding="utf-8", newline="") as fh:
         writer = csv.DictWriter(fh, fieldnames=list(rows[0]) if rows else ["run_id"])
         writer.writeheader()
@@ -302,7 +307,8 @@ async def run_pilot(args: argparse.Namespace, router=None) -> Path:
         "prompt_version": PROMPT_VERSION,
         "prompt_sha256": prompt_template_sha256(),
         "config": config.model_dump(mode="json"),
-        "panel": [pm.model_dump() for pm in DEFAULT_PANEL],
+        "panel_nom": args.panel,
+        "panel": [pm.model_dump() | {"identifiant": pm.identifiant, "nom": pm.slug} for pm in full_panel],
         "indisponibles": unavailable,
         "exclus": list(args.exclure),
         "runs": run_meta,
@@ -338,9 +344,18 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--style", choices=["recit", "fiche"], default="recit")
     p.add_argument("--sans-mixte", dest="mixte", action="store_false")
     p.add_argument("--budget-usd", type=float, default=5.0)
+    p.add_argument("--panel", default="defaut", help="nom du panel dans config/panels.yaml")
+    p.add_argument("--panels", type=Path, default=PANELS, help=argparse.SUPPRESS)
     p.add_argument(
-        "--exclure", action="append", default=[], help="fournisseur à écarter (ex. gemini)"
+        "--modeles", nargs="*", default=[], help="ne garder que ces noms de modèles du panel"
     )
+    p.add_argument(
+        "--concurrence", type=int, default=4, help="appels simultanés par fournisseur"
+    )
+    p.add_argument(
+        "--exclure", action="append", default=[],
+        help="fournisseur ou nom de modèle à écarter (ex. gemini)",
+    )  # fmt: skip
     p.add_argument("--hors-ligne", action="store_true", help="routeur simulé, aucun appel payant")
     p.add_argument("--sortie", type=Path, default=ROOT / "runs" / "pilote_citoyens")
     return p.parse_args(argv)

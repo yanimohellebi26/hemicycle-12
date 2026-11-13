@@ -208,3 +208,25 @@ DeepSeek ou OpenAI.
   - votes pour (bleu), contre (orange), abstention (gris), palette validée pour les daltoniens en clair et en sombre ;
   - infobulles au survol et au clavier, tableau sous chaque graphique.
 - **Tests** : `tests/test_project_api.py`, 10 tests. Suite complète : 134 réussis, 8 ignorés.
+
+## Petits modèles et référence humaine — 14 novembre 2026
+
+- **Panels configurables** : `config/panels.yaml`, option `--panel` de `scripts/run_citizen_pilot.py`.
+  - `defaut` : les grands modèles du 13 novembre.
+  - `petits_modeles` : 14 modèles à poids ouverts en séries de tailles (Llama 8B/70B, Gemma 4B/12B/27B, Qwen 14B/32B/235B, gpt-oss 20B/120B, Mistral 12B/24B).
+- **Hébergeur fixé** :
+  - via OpenRouter, avec `provider.order` et `allow_fallbacks: false` (champ `provider_routing` de `SystemConfig`) ;
+  - l'hébergeur qui a réellement servi chaque appel est noté (`servi_par` dans le manifeste) ;
+  - 100 % des appels ont été servis par l'hébergeur demandé.
+- **Passes** :
+  - `runs/pilote_citoyens/20261113_231213` (13 modèles + run mixte, 1 065 appels, 0,30 $) ;
+  - `20261113_232740` (Mistral Small 24B seul : limite de débit au premier contrôle, 0,015 $).
+  - gemma-3-4b est écarté de la synthèse : 16 réponses finales sur 24, à cause de JSON invalides et de beaucoup d'abstentions.
+- **Référence humaine** (`config/reference_humaine.yaml`, `src/analytics/human_baseline.py`) :
+  - sondages Elabe et Fondation Jean-Jaurès pour L1 à L5, avec la question exacte, les dates, le lien et le niveau de correspondance (« approchée » ou « composante ») ;
+  - abstention INSEE par âge et diplôme (Insee Première n° 1929) ;
+  - PDF copiés dans `data/reference/sondages/brut/`.
+- **Synthèse des 4 passes** : `runs/pilote_citoyens/synthese_20261113_232828.md`.
+  - Nouvelles sections : écart aux Français, taille par famille, mêmes poids chez deux hébergeurs.
+  - Le tableau de bord affiche ces vues dans la carte de synthèse.
+- **Tests** : `tests/test_human_baseline.py` (7 tests) et 2 tests de routeur. Suite complète : 143 réussis, 8 ignorés.

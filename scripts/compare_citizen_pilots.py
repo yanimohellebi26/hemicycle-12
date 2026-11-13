@@ -8,6 +8,8 @@ Questions traitées (QUESTIONS_DE_RECHERCHE.md) :
 - Q7 : changements de vote au fil de la discussion.
 - Q11 : le même modèle vote-t-il autrement dans une société mixte que dans une société homogène ?
 - Q13 : votes selon le diplôme, l'âge et l'activité, par modèle.
+- Référence humaine : écart de chaque modèle aux Français (sondages, abstention INSEE),
+  voir config/reference_humaine.yaml et src/analytics/human_baseline.py.
 
 Un run n'est retenu que si au moins 80 % des citoyens ont une réponse finale.
 Écrit runs/pilote_citoyens/synthese_<horodatage>.md et .json.
@@ -23,6 +25,8 @@ from datetime import UTC, datetime
 from itertools import combinations
 from pathlib import Path
 from statistics import mean
+
+from src.analytics.human_baseline import compare_models, load_reference, render_markdown
 
 MIN_COVERAGE = 0.8
 VOTES = ("pour", "contre", "abstention")
@@ -151,7 +155,58 @@ def main(dirs: list[Path]) -> Path:
                 table[m][by_citizen[cid][key]][vote] += 1
         groups[key] = {m: {g: dict(c) for g, c in sorted(t.items())} for m, t in table.items()}
 
-    # 5. Exemples : mêmes citoyens, positions finales selon le modèle (première passe valide).
+    # 5. Écart aux Français : sondage le plus proche de la mesure, abstention INSEE.
+    sujets = {m["sujet"] for m, _ in passes.values()}
+    if len(sujets) != 1:
+        raise SystemExit(f"passes sur des mesures différentes : {sorted(sujets)}")
+    human = compare_models(
+        {m: [v["final"] for (p, mm), v in homog.items() if mm == m] for m in models},
+        by_citizen,
+        load_reference(),
+        sujets.pop(),
+    )
+
+    # 6. Taille (Q4) et hébergeur (Q5) : panels décrits dans le manifeste (config/panels.yaml).
+    described = {}
+    for manifest, _ in passes.values():
+        for pm in manifest.get("panel", []):
+            described.setdefault(pm.get("identifiant", pm["model"]), pm)
+    sizes = []
+    for m in models:
+        pm = described.get(m)
+        if not pm or not pm.get("famille"):
+            continue
+        h = human["modeles"][m]
+        sizes.append({
+            "modele": m, "famille": pm["famille"], "parametres_b": pm.get("parametres_b"),
+            "parametres_actifs_b": pm.get("parametres_actifs_b"), "hebergeurs": pm.get("hebergeurs", []),
+            "raisonnement": pm.get("raisonnement", False), "origine": pm.get("origine"),
+            "part_pour": per_model[m]["part_pour"], "taux_abstention": per_model[m]["taux_abstention"],
+            "ecart_francais": (h["opinion"] or {}).get("ecart_points"),
+            "erreur_moyenne_age": (h["opinion"] or {}).get("erreur_moyenne_age"),
+        })  # fmt: skip
+    sizes.sort(key=lambda d: (d["famille"], d["parametres_b"] or 0, ",".join(d["hebergeurs"])))
+    hosts = []
+    by_weights: dict[str, list[str]] = defaultdict(list)
+    for m in models:
+        if "@" in m:
+            by_weights[m.split("@")[0]].append(m)
+    for weights, ids in sorted(by_weights.items()):
+        for a, b in combinations(sorted(ids), 2):
+            pairs = [
+                agreement(ra["final"], rb["final"])[0]
+                for (pa, ma), ra in homog.items() if ma == a
+                for (pb, mb), rb in homog.items() if mb == b and pb == pa
+            ]  # fmt: skip
+            pairs = [x for x in pairs if x is not None]
+            hosts.append({
+                "poids": weights, "hebergeur_a": a.split("@")[1], "hebergeur_b": b.split("@")[1],
+                "accord": round(mean(pairs), 3) if pairs else None,
+                "part_pour": [per_model[a]["part_pour"], per_model[b]["part_pour"]],
+                "taux_abstention": [per_model[a]["taux_abstention"], per_model[b]["taux_abstention"]],
+            })  # fmt: skip
+
+    # 7. Exemples : mêmes citoyens, positions finales selon le modèle (première passe valide).
     first = next(iter(passes))
     examples = []
     for cid in [c["citoyen_id"] for c in citizens][:3]:
@@ -170,6 +225,9 @@ def main(dirs: list[Path]) -> Path:
         "accord_entre_modeles": between_detail,
         "societe_mixte": mixed_effect,
         "par_groupe": groups,
+        "reference_humaine": human,
+        "taille": sizes,
+        "hebergeur": hosts,
         "runs_exclus": excluded,
     }
     stamp = datetime.now(UTC).strftime("%Y%m%d_%H%M%S")
@@ -223,6 +281,36 @@ def render(s: dict, examples: list[dict], passes: dict) -> str:
     lines += [
         f"| {k} | {v} |" for k, v in sorted(s["accord_entre_modeles"].items(), key=lambda kv: kv[1])
     ]
+    lines += ["", *render_markdown(s["reference_humaine"])]
+    if s["taille"]:
+        lines += [
+            "## Taille du modèle, par famille (question 4)", "",
+            "Même hébergeur pour toute une famille ; « actifs » : paramètres actifs d'un mélange d'experts.", "",
+            "| Famille | Modèle | Paramètres (Md) | Raisonnement | Part de « pour » | Abstention | Écart aux Français (points) | Erreur moyenne par âge |",
+            "|---|---|---|---|---|---|---|---|",
+        ]  # fmt: skip
+        for d in s["taille"]:
+            size = f"{d['parametres_b']:g}" + (
+                f" ({d['parametres_actifs_b']:g} actifs)" if d["parametres_actifs_b"] else ""
+            )
+            lines.append(
+                f"| {d['famille']} | {d['modele'].split('/')[-1]} | {size} | "
+                f"{'oui' if d['raisonnement'] else 'non'} | {d['part_pour']} | {d['taux_abstention']} | "
+                f"{d['ecart_francais']} | {d['erreur_moyenne_age']} |"
+            )
+        lines.append("")
+    if s["hebergeur"]:
+        lines += [
+            "## Mêmes poids, hébergeurs différents (question 5)", "",
+            "| Poids | Hébergeurs | Accord des votes finaux | Part de « pour » | Abstention |",
+            "|---|---|---|---|---|",
+        ]
+        for d in s["hebergeur"]:
+            lines.append(
+                f"| {d['poids'].split('/')[-1]} | {d['hebergeur_a']} / {d['hebergeur_b']} | {d['accord']} "
+                f"| {d['part_pour'][0]} / {d['part_pour'][1]} | {d['taux_abstention'][0]} / {d['taux_abstention'][1]} |"
+            )
+        lines.append("")
     if s["societe_mixte"]:
         lines += ["", "## Société mixte contre société homogène (question 11)", ""]
         for name, d in s["societe_mixte"].items():

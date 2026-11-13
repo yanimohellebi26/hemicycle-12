@@ -144,6 +144,10 @@ class SystemConfig(BaseModel):
     # Per-agent max_tokens override. Reasoning models (gpt-5-mini) burn the
     # global cap on hidden reasoning before emitting output -> give them headroom.
     max_tokens: int | None = None
+    # OpenRouter only: upstream hosts allowed, in order, with no fallback to other
+    # hosts (e.g. ("deepinfra",)). Pins the weights' host so a size or provider
+    # comparison is not confounded by OpenRouter's load balancing.
+    provider_routing: tuple[str, ...] = ()
     system_prompt: str
     rag_sources: tuple[str, ...] = Field(default_factory=tuple)
     scrape_frequency: str | None = None

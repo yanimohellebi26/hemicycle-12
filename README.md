@@ -115,8 +115,15 @@ direct reste sur http://127.0.0.1:8000/.
 .venv/bin/python -m scripts.build_population --menages 2000    # citoyens tirés du recensement INSEE
 .venv/bin/python -m scripts.run_citizen_pilot --hors-ligne     # essai gratuit, sans appel aux API
 .venv/bin/python -m scripts.run_citizen_pilot --budget-usd 5 --exclure gemini   # appels payants
+.venv/bin/python -m scripts.run_citizen_pilot --panel petits_modeles --concurrence 12 # petits modèles, OpenRouter
 .venv/bin/python -m scripts.compare_citizen_pilots runs/pilote_citoyens/<passe1> runs/pilote_citoyens/<passe2>
 ```
+
+Les panels de modèles sont dans `config/panels.yaml` (`defaut` : grands modèles ;
+`petits_modeles` : séries de tailles Llama, Gemma, Qwen, gpt-oss et Mistral, toutes chez un
+seul hébergeur fixé via OpenRouter, plus deux modèles servis aussi par Groq). La synthèse
+compare chaque modèle aux Français : sondages et abstention INSEE, sources dans
+`config/reference_humaine.yaml`.
 
 Le recensement (`RP2022_indcvi.zip`) se télécharge sur https://www.insee.fr/fr/statistiques/8647104
 et se place dans `data/insee/rp2022/`.
