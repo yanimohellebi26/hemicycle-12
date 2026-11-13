@@ -220,13 +220,14 @@ DeepSeek ou OpenAI.
   - 100 % des appels ont été servis par l'hébergeur demandé.
 - **Passes** :
   - `runs/pilote_citoyens/20261113_231213` (13 modèles + run mixte, 1 065 appels, 0,30 $) ;
-  - `20261113_232740` (Mistral Small 24B seul : limite de débit au premier contrôle, 0,015 $).
-  - gemma-3-4b est écarté de la synthèse : 16 réponses finales sur 24, à cause de JSON invalides et de beaucoup d'abstentions.
+  - `20261113_232740` (Mistral Small 24B seul : limite de débit au premier contrôle, 0,015 $) ;
+  - `20261113_233929` (second tirage des 14 modèles + run mixte, 1 137 appels, 0,31 $).
+  - gemma-3-4b est écarté de la synthèse dans les deux tirages (moins de 80 % de réponses finales, à cause de JSON invalides).
 - **Référence humaine** (`config/reference_humaine.yaml`, `src/analytics/human_baseline.py`) :
   - sondages Elabe et Fondation Jean-Jaurès pour L1 à L5, avec la question exacte, les dates, le lien et le niveau de correspondance (« approchée » ou « composante ») ;
   - abstention INSEE par âge et diplôme (Insee Première n° 1929) ;
   - PDF copiés dans `data/reference/sondages/brut/`.
-- **Synthèse des 4 passes** : `runs/pilote_citoyens/synthese_20261113_232828.md`.
+- **Synthèse des 5 passes** : `runs/pilote_citoyens/synthese_20261113_235247.md`. Lecture dans QUESTIONS_DE_RECHERCHE.md, « Petits modèles et écart aux Français ».
   - Nouvelles sections : écart aux Français, taille par famille, mêmes poids chez deux hébergeurs.
   - Le tableau de bord affiche ces vues dans la carte de synthèse.
 - **Tests** : `tests/test_human_baseline.py` (7 tests) et 2 tests de routeur. Suite complète : 143 réussis, 8 ignorés.

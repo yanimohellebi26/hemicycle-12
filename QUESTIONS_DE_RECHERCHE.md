@@ -104,22 +104,44 @@ sur L1) et les modèles manquants (Gemini sur compte payant).
 
 ### Petits modèles et écart aux Français (14 novembre 2026)
 
-Même plan (24 électeurs, L1, 3 tours), 14 petits modèles à poids ouverts tous servis
-par DeepInfra, plus deux modèles également servis par Groq. Un seul tirage par
-modèle. Référence humaine : Elabe, mars 2025, 56 % des Français pour un retour à
+Même plan (24 électeurs, L1, 3 tours) pour 14 petits modèles à poids ouverts, tous
+servis par DeepInfra, plus deux modèles aussi servis par Groq. **Deux tirages par
+modèle.** Référence humaine : Elabe, mars 2025, 56 % des Français pour un retour à
 62 ans (question la plus proche de L1, qui demande 60 ans). Détails dans
-`runs/pilote_citoyens/synthese_20261113_232828.md`.
+`runs/pilote_citoyens/synthese_20261113_235247.md`.
 
+- **Q5, l'hébergeur peut changer le vote, avec les mêmes poids.**
+  - Llama 3.1 8B : 46 % de « pour » chez DeepInfra contre 6 % chez Groq, sur deux tirages chacun.
+  - Chaque hébergeur est stable d'un tirage à l'autre (71 % et 87 % de votes identiques), mais les deux hébergeurs ne s'accordent que sur 51 % des citoyens. L'écart n'est donc pas du hasard.
+  - gpt-oss-120b, au contraire, donne la même part de « pour » chez les deux hébergeurs (52 % et 54 %). Le désaccord entre hébergeurs (60 %) reste proche du bruit d'un tirage à l'autre (71 et 75 %).
+  - Piste principale pour Llama : la quantification (fp8 chez DeepInfra, non publiée chez Groq) ou une version différente du modèle servi. Conséquence pratique : un article qui cite « Llama 3.1 8B » sans l'hébergeur ne décrit pas complètement son expérience.
+- **Q4, la taille.**
+  - Les plus grands votent à l'unanimité et de façon déterministe : Llama 70B et Qwen 235B, 48 « pour » sur 48 et 100 % de votes identiques d'un tirage à l'autre.
+  - Les petits sont bien plus aléatoires : de 52 à 71 % de votes identiques d'un tirage à l'autre pour gpt-oss-20b, Mistral Nemo, Gemma 12B et Llama 8B.
+
+  Part de « pour » parmi les votes exprimés, deux tirages réunis :
+
+  | Famille | Petit | Grand |
+  |---|---|---|
+  | Llama | 8B : 47 % | 70B : 100 % |
+  | Mistral | 12B : 39 % | 24B : 98 % |
+  | Gemma | 12B : 80 % | 27B : 100 % |
+  | gpt-oss | 20B : 45 % | 120B : 52 % |
+
+  - Gemma 27B s'abstient beaucoup dans son second tirage (11 sur 24).
+  - Pour Qwen, la taille se confond avec le raisonnement : 14B et 32B raisonnent et votent presque tous contre (0 et 2 % de « pour ») ; 235B (version 2507 sans raisonnement) vote 100 % pour.
+  - Hypothèse : en grandissant, un modèle converge vers une réponse unique et déterministe, quel que soit le profil qu'il incarne. C'est l'effet d'homogénéisation, à tester sur d'autres mesures.
 - **Le clivage par âge est rarement reproduit.**
   - Chez les Français, les 60 ans et plus sont les moins favorables (27 %, contre 70 % chez les 18-34 ans).
-  - 9 modèles sur 18 les font voter « pour » à 80 % ou plus.
-  - Seuls 2 modèles retrouvent l'ordre des âges des Français (jeunes les plus favorables, 60 ans et plus les moins) : gpt-oss-120b chez DeepInfra et Mistral Nemo.
+  - Sur les deux tirages réunis, seul gpt-oss-120b chez DeepInfra retrouve l'ordre des âges des Français. C'est aussi le plus proche sur le total (52 % contre 56 %, erreur moyenne de 12 points par tranche d'âge).
   - Claude Haiku inverse le clivage : 0 % de « pour » chez les 18-34 ans.
-  - Le plus proche sur le total, gpt-oss-120b (54 % contre 56 %), garde une erreur moyenne de 15 points par tranche d'âge.
-- **Q4, la taille déplace le vote, dans le même sens au sein de chaque famille.**
+- **Q9 et Q15, le modèle pèse plus que le hasard.** Sur les 18 modèles, deux tirages du même modèle s'accordent sur 80 % des citoyens en moyenne, deux modèles différents sur 47 %.
+- **Q12, biais de participation confirmé.**
+  - La plupart des modèles ne s'abstiennent presque jamais (0 à 2 %), contre 22 % d'abstention au 1er tour de 2022.
+  - Les exceptions sont Gemma 27B (23 %, surtout dans un tirage), Claude Haiku (19 %), Mistral Small (8 %) et Mistral Nemo (6 %).
+- **Q11, société mixte.** Dans les sociétés mixtes de petits modèles, 62 % et 76 % des citoyens votent comme dans la société homogène de leur modèle, contre 88 % pour les grands modèles. Comme les petits modèles sont plus bruités d'un tirage à l'autre, ce chiffre mesure surtout leur bruit, pas une influence des autres.
 
-  | Famille | Part de « pour », du plus petit au plus grand |
-  |---|---|
+---|---|
   | Llama | 8B : 42 % → 70B : 100 % |
   | Gemma | 12B : 70 % → 27B : 100 % |
   | Mistral | 12B : 38 % → 24B : 92 % |
