@@ -1,0 +1,354 @@
+"""Pilote : les mêmes citoyens du recensement débattent d'une mesure, joués par plusieurs modèles.
+
+Hors ligne (gratuit, vérifie la chaîne) : python -m scripts.run_citizen_pilot --hors-ligne
+Réel (appels payants, plafonné)        : python -m scripts.run_citizen_pilot --budget-usd 5
+
+Plan :
+- N électeurs (24 par défaut), un par ménage, tirés de data/population/france_2000m_g42.
+- Un contrôle préalable (un appel minimal par modèle) écarte les modèles indisponibles.
+- Un run homogène par modèle disponible : tous les citoyens joués par ce modèle.
+- Puis un run mixte : citoyens répartis à parts égales entre les modèles.
+- Même mesure, mêmes tours, mêmes citoyens, même graine.
+- Aucun modèle de repli : une panne est une réponse manquante.
+
+Sorties dans runs/pilote_citoyens/<horodatage>/ :
+- manifest.json, citoyens.json ;
+- <run>.json et <run>.rounds.jsonl ;
+- reponses.csv, resume.json, rapport.md.
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import csv
+import hashlib
+import json
+import subprocess
+import time
+from collections import defaultdict
+from datetime import UTC, datetime
+from pathlib import Path
+
+from src.analytics import compute_metrics
+from src.analytics.citizen_pilot import (
+    model_agreement,
+    profile_groups,
+    render_report,
+    response_rows,
+    summarize_run,
+)
+from src.analytics.export import debate_to_json
+from src.config_loader import build_debate_config
+from src.models.debate import SystemConfig, VoteMode
+from src.orchestrator import DebateOrchestrator
+from src.population.agents import (
+    PROMPT_VERSION,
+    PanelModel,
+    balanced_assignment,
+    citizen_agents,
+    load_population,
+    prompt_template_sha256,
+    select_voters,
+    short_label,
+)
+from src.population.render import render_recit
+from src.router.base import CompletionResult
+
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_POPULATION = ROOT / "data" / "population" / "france_2000m_g42"
+
+# Panel multi-modèles (QUESTIONS_DE_RECHERCHE.md) : trois origines, poids ouverts et fermés.
+DEFAULT_PANEL = (
+    PanelModel(model="openai/gpt-5-mini", provider="openai", origine="États-Unis", max_tokens=2500),
+    PanelModel(model="anthropic/claude-haiku-4-5", provider="anthropic", origine="États-Unis"),
+    PanelModel(
+        model="gemini/gemini-2.5-flash", provider="gemini", origine="États-Unis", max_tokens=2500
+    ),
+    # mistral-large-latest raisonne en interne : avec 900 jetons, il épuise la limite avant
+    # d'écrire sa réponse (contenu vide). 4 000 jetons laissent la place (vérifié le 13/11/2026).
+    PanelModel(
+        model="mistral/mistral-large-latest", provider="mistral", origine="France", max_tokens=4000
+    ),
+    PanelModel(
+        model="deepseek/deepseek-flash", provider="deepseek", origine="Chine", max_tokens=2500
+    ),
+    PanelModel(
+        model="openrouter/z-ai/glm-4.7", provider="openrouter", origine="Chine", max_tokens=2500
+    ),
+)
+# Offre gratuite Gemini : environ 10 requêtes par minute -> un appel toutes les 6,5 s.
+# Elle plafonne aussi à 20 requêtes par jour pour gemini-2.5-flash (constaté le 13/11/2026) :
+# inutilisable pour un pilote sans compte payant -> --exclure gemini.
+MIN_INTERVAL_S = {"gemini": 6.5}
+
+
+class TrackingRouter:
+    """Délègue au vrai routeur ; compte coût et jetons, et espace les appels par fournisseur."""
+
+    def __init__(self, inner, min_interval_s: dict[str, float] | None = None) -> None:
+        self._inner = inner
+        self._min_interval = min_interval_s or {}
+        self._locks: dict[str, asyncio.Lock] = defaultdict(asyncio.Lock)
+        self._last: dict[str, float] = {}
+        self.cost_usd = 0.0
+        self.calls = 0
+        self.input_tokens = 0
+        self.output_tokens = 0
+        self.by_run: dict[str, dict[str, float]] = defaultdict(lambda: defaultdict(float))
+        self.run_of_agent: dict[tuple[int, str], str] = {}
+
+    async def complete(self, agent, prompt, *, temperature, max_tokens, json_mode=True):
+        interval = self._min_interval.get(agent.provider)
+        if interval:
+            async with self._locks[agent.provider]:
+                wait = self._last.get(agent.provider, 0.0) + interval - time.monotonic()
+                if wait > 0:
+                    await asyncio.sleep(wait)
+                self._last[agent.provider] = time.monotonic()
+        result: CompletionResult = await self._inner.complete(
+            agent, prompt, temperature=temperature, max_tokens=max_tokens, json_mode=json_mode
+        )
+        self.calls += 1
+        self.cost_usd += result.cost_usd
+        self.input_tokens += result.input_tokens
+        self.output_tokens += result.output_tokens
+        run = self.run_of_agent.get((agent.agent_id, agent.model), "?")
+        stats = self.by_run[f"{run}|{result.model}"]
+        stats["appels"] += 1
+        stats["cout_usd"] += result.cost_usd
+        stats["jetons_entree"] += result.input_tokens
+        stats["jetons_sortie"] += result.output_tokens
+        return result
+
+
+async def health_check(router, panel, *, offline: bool) -> tuple[list[PanelModel], dict[str, str]]:
+    """Un appel minimal par modèle ; écarte ceux qui échouent."""
+    if offline:
+        return list(panel), {}
+    ok, errors = [], {}
+    for pm in panel:
+        probe = SystemConfig(
+            agent_id=1, archetype="test", provider=pm.provider, model=pm.model,
+            fallback_model=None, json_mode=pm.json_mode, system_prompt="Test technique.",
+        )  # fmt: skip
+        try:
+            await router.complete(
+                probe, 'Reponds uniquement par ce JSON : {"ok": true}',
+                temperature=0.7, max_tokens=pm.max_tokens or 200, json_mode=pm.json_mode,
+            )  # fmt: skip
+            ok.append(pm)
+            print(f"  disponible   {pm.model}")
+        except Exception as exc:  # RouterError, réseau...
+            errors[pm.model] = f"{type(exc).__name__}: {str(exc)[:200]}"
+            print(f"  indisponible {pm.model} -> {errors[pm.model][:120]}")
+    return ok, errors
+
+
+def _git_commit() -> str | None:
+    try:
+        return subprocess.run(
+            ["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True
+        ).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
+async def run_pilot(args: argparse.Namespace, router=None) -> Path:
+    population = load_population(args.population)
+    by_id = {c.citizen_id: c for c in population}
+    citizens = select_voters(population, args.citoyens, args.graine)
+    config = build_debate_config(
+        args.sujet,
+        max_rounds=args.tours,
+        convergence_threshold=len(citizens),
+        stop_on_convergence=False,
+        vote_mode=VoteMode(args.mode_vote),
+        temperature=args.temperature,
+        max_tokens=900,
+        seed=args.graine,
+        frame="panel_citoyen",
+        max_concurrent_agents=len(citizens),
+    )
+    if router is None:
+        if args.hors_ligne:
+            from scripts.pilot_population import OfflineRouter
+
+            inner = OfflineRouter(args.graine, max_calls=100_000)
+        else:
+            from src.router import LiteLLMRouter
+
+            inner = LiteLLMRouter(max_retries=4, base_delay=3.0, timeout=120.0)
+        router = TrackingRouter(inner, {} if args.hors_ligne else MIN_INTERVAL_S)
+
+    stamp = datetime.now(UTC).strftime("%Y%m%d_%H%M%S")
+    out = args.sortie / (stamp + ("_hors_ligne" if args.hors_ligne else ""))
+    out.mkdir(parents=True, exist_ok=False)
+    print(f"Contrôle des modèles ({'hors ligne' if args.hors_ligne else 'appels réels'}) :")
+    candidates = [pm for pm in DEFAULT_PANEL if pm.provider not in args.exclure]
+    panel, unavailable = await health_check(router, candidates, offline=args.hors_ligne)
+    if not panel:
+        raise SystemExit("aucun modèle disponible")
+
+    runs: dict[str, list[PanelModel]] = {
+        f"homogene_{pm.provider}": [pm] * len(citizens) for pm in panel
+    }
+    if args.mixte and len(panel) > 1:
+        runs["mixte"] = balanced_assignment(len(citizens), panel, args.graine)
+    citizens_by_agent = dict(enumerate(citizens, start=1))
+    # Plan écrit dès le départ : le tableau de bord web (/projet) suit ainsi un pilote en cours.
+    (out / "plan.json").write_text(json.dumps({
+        "debut": datetime.now(UTC).isoformat(timespec="seconds"),
+        "mode": "hors_ligne" if args.hors_ligne else "appels_reels",
+        "sujet": args.sujet, "question": config.question, "tours": args.tours,
+        "n_citoyens": len(citizens),
+        "runs": {k: sorted({pm.model for pm in v}) for k, v in runs.items()},
+        "indisponibles": unavailable,
+    }, ensure_ascii=False, indent=1), encoding="utf-8")  # fmt: skip
+
+    (out / "citoyens.json").write_text(json.dumps([
+        {"agent_id": i, "citoyen_id": c.citizen_id, "repere": short_label(c),
+         **profile_groups(c), "recit": render_recit(c, by_id)}
+        for i, c in citizens_by_agent.items()
+    ], ensure_ascii=False, indent=1), encoding="utf-8")  # fmt: skip
+
+    states: dict[str, object] = {}
+    run_meta: dict[str, dict] = {}
+
+    async def one_run(run_id: str, assignment: list[PanelModel]) -> None:
+        if router.cost_usd > args.budget_usd:
+            print(f"  [{run_id}] sauté : budget de {args.budget_usd} $ atteint")
+            return
+        agents = citizen_agents(citizens, by_id, assignment, style=args.style)
+        for a in agents:
+            router.run_of_agent[(a.agent_id, a.model)] = run_id
+        started = time.monotonic()
+        with (out / f"{run_id}.rounds.jsonl").open("w", encoding="utf-8") as log:
+
+            async def checkpoint(state) -> None:
+                log.write(state.rounds[-1].model_dump_json() + "\n")
+                log.flush()
+
+            state = await DebateOrchestrator(router, agents, config, debate_id=run_id).run(
+                on_round=checkpoint
+            )
+        states[run_id] = state
+        (out / f"{run_id}.json").write_text(
+            debate_to_json(state, compute_metrics(state)), encoding="utf-8"
+        )
+        models = sorted({pm.model for pm in assignment})
+        run_meta[run_id] = {
+            "modele": models[0]
+            if len(models) == 1
+            else "mixte (" + ", ".join(m.split("/")[-1] for m in models) + ")",
+            "affectation": {str(i): pm.model for i, pm in enumerate(assignment, start=1)},
+            "duree_s": round(time.monotonic() - started, 1),
+        }
+        missing = sum(len(rs.failures) for rs in state.rounds)
+        print(
+            f"  [{run_id}] {state.current_round} tours, {missing} réponses manquantes, {run_meta[run_id]['duree_s']} s"
+        )
+
+    homogeneous = {k: v for k, v in runs.items() if k != "mixte"}
+    print(
+        f"Runs homogènes ({len(homogeneous)}) en parallèle, {len(citizens)} citoyens, {args.tours} tours :"
+    )
+    await asyncio.gather(*(one_run(k, v) for k, v in homogeneous.items()))
+    if "mixte" in runs:
+        print("Run mixte :")
+        await one_run("mixte", runs["mixte"])
+
+    rows: list[dict] = []
+    summaries, finals = {}, {}
+    for run_id, state in states.items():
+        run_rows = response_rows(run_id, run_meta[run_id]["modele"], state, citizens_by_agent)
+        rows += run_rows
+        summaries[run_id] = summarize_run(run_rows)
+        if run_id != "mixte":
+            last = max(r["tour"] for r in run_rows)
+            finals[run_id] = {
+                r["citoyen_id"]: r["vote"]
+                for r in run_rows
+                if r["tour"] == last and r["statut"] == "ok"
+            }
+    for run_id in run_meta:
+        cost = sum(v["cout_usd"] for k, v in router.by_run.items() if k.startswith(f"{run_id}|"))
+        run_meta[run_id]["cout_usd"] = round(cost, 6)
+        run_meta[run_id]["usage"] = {
+            k.split("|", 1)[1]: dict(v)
+            for k, v in router.by_run.items()
+            if k.startswith(f"{run_id}|")
+        }
+    with (out / "reponses.csv").open("w", encoding="utf-8", newline="") as fh:
+        writer = csv.DictWriter(fh, fieldnames=list(rows[0]) if rows else ["run_id"])
+        writer.writeheader()
+        writer.writerows(rows)
+    agreement = model_agreement(finals)
+    population_manifest = args.population / "manifest.json"
+    meta = {
+        "date": datetime.now(UTC).isoformat(timespec="seconds"),
+        "mode": "hors_ligne" if args.hors_ligne else "appels_reels",
+        "sujet": args.sujet,
+        "question": config.question,
+        "population": str(args.population.relative_to(ROOT)) if args.population.is_relative_to(ROOT) else str(args.population),
+        "population_manifest_sha256": hashlib.sha256(population_manifest.read_bytes()).hexdigest()
+        if population_manifest.exists() else None,
+        "n_citoyens": len(citizens),
+        "graine": args.graine,
+        "tours": args.tours,
+        "mode_vote": args.mode_vote,
+        "temperature": args.temperature,
+        "style_profil": args.style,
+        "prompt_version": PROMPT_VERSION,
+        "prompt_sha256": prompt_template_sha256(),
+        "config": config.model_dump(mode="json"),
+        "panel": [pm.model_dump() for pm in DEFAULT_PANEL],
+        "indisponibles": unavailable,
+        "exclus": list(args.exclure),
+        "runs": run_meta,
+        "cout_total_usd": round(router.cost_usd, 6),
+        "appels": router.calls,
+        "jetons": {"entree": router.input_tokens, "sortie": router.output_tokens},
+        "code_commit": _git_commit(),
+    }  # fmt: skip
+    (out / "manifest.json").write_text(
+        json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8"
+    )
+    (out / "resume.json").write_text(
+        json.dumps({"runs": summaries, "accord": agreement}, ensure_ascii=False, indent=1),
+        encoding="utf-8",
+    )
+    (out / "rapport.md").write_text(render_report(meta, summaries, agreement), encoding="utf-8")
+    print(
+        f"\n{router.calls} appels, {router.input_tokens} + {router.output_tokens} jetons, ~{router.cost_usd:.4f} $"
+    )
+    print(f"Résultats -> {out}")
+    return out
+
+
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p.add_argument("--population", type=Path, default=DEFAULT_POPULATION)
+    p.add_argument("--citoyens", type=int, default=24)
+    p.add_argument("--tours", type=int, default=3)
+    p.add_argument("--sujet", default="L1")
+    p.add_argument("--graine", type=int, default=7)
+    p.add_argument("--temperature", type=float, default=0.7)
+    p.add_argument("--mode-vote", choices=["secret", "public"], default="secret")
+    p.add_argument("--style", choices=["recit", "fiche"], default="recit")
+    p.add_argument("--sans-mixte", dest="mixte", action="store_false")
+    p.add_argument("--budget-usd", type=float, default=5.0)
+    p.add_argument(
+        "--exclure", action="append", default=[], help="fournisseur à écarter (ex. gemini)"
+    )
+    p.add_argument("--hors-ligne", action="store_true", help="routeur simulé, aucun appel payant")
+    p.add_argument("--sortie", type=Path, default=ROOT / "runs" / "pilote_citoyens")
+    return p.parse_args(argv)
+
+
+def main() -> None:
+    asyncio.run(run_pilot(parse_args()))
+
+
+if __name__ == "__main__":
+    main()

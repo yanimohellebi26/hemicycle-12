@@ -9,6 +9,7 @@ a new DebateState.
 from __future__ import annotations
 
 import asyncio
+import random
 import uuid
 from collections.abc import Awaitable, Callable, Sequence
 
@@ -17,7 +18,7 @@ from pydantic import ValidationError
 
 from src.agents.prompt_builder import build_user_prompt
 from src.models.agent_response import AgentResponse, RagCitation, Vote
-from src.models.debate import DebateConfig, DebateState, RoundState, SystemConfig
+from src.models.debate import AgentFailure, DebateConfig, DebateState, RoundState, SystemConfig
 from src.orchestrator.json_extract import parse_agent_response
 from src.rag import RagPipeline
 from src.router import LLMRouter, RouterError
@@ -43,15 +44,30 @@ class DebateOrchestrator:
     ) -> None:
         self._router = router
         self._agents = tuple(sorted(agents, key=lambda a: a.agent_id))
+        self._agent_ids = {a.agent_id for a in self._agents}
+        if not self._agents or len(self._agent_ids) != len(self._agents):
+            raise ValueError("Population must be nonempty with unique agent ids")
+        if config.convergence_threshold > len(self._agents):
+            raise ValueError("Convergence threshold exceeds population size")
         self._config = config
         self._debate_id = debate_id or uuid.uuid4().hex[:12]
         self._rag = rag
         self._citations: tuple[RagCitation, ...] = ()
+        ids = tuple(a.agent_id for a in self._agents)
+        self._neighbors: dict[int, set[int]] = {}
+        if config.visible_peer_count is not None:
+            for index, agent_id in enumerate(ids):
+                rng = random.Random(f"{config.seed}:{agent_id}")
+                # Sample indices without building a new population-sized list per agent.
+                chosen = rng.sample(range(len(ids) - 1), min(config.visible_peer_count, len(ids) - 1))
+                self._neighbors[agent_id] = {
+                    ids[i if i < index else i + 1] for i in chosen
+                } | {agent_id}
 
     async def run(
         self, on_round: Callable[[DebateState], Awaitable[None]] | None = None
     ) -> DebateState:
-        """Run rounds until convergence (10/12) or max_rounds.
+        """Run up to max_rounds, optionally stopping at the configured threshold.
 
         `on_round` (optional) is awaited after each round with the cumulative
         state — used by the API to stream rounds + metrics live.
@@ -77,22 +93,50 @@ class DebateOrchestrator:
             )
             if on_round is not None:
                 await on_round(state)
-            if converged:
+            if converged and self._config.stop_on_convergence:
                 break
         return state
 
     async def _run_round(self, state: DebateState, round_num: int) -> RoundState:
-        responses = await asyncio.gather(
-            *(self._agent_turn(agent, state, round_num) for agent in self._agents)
+        history = state.rounds
+        if self._config.history_rounds is not None:
+            history = history[-self._config.history_rounds:]
+        indexed = [(rs, {r.agent_id: r for r in rs.responses}) for rs in history]
+
+        def visible_state(agent_id: int) -> DebateState:
+            if agent_id not in self._neighbors:
+                return state.model_copy(update={"rounds": history})
+            neighbors = sorted(self._neighbors[agent_id])
+            rounds = tuple(
+                rs.model_copy(update={
+                    "responses": tuple(by_id[i] for i in neighbors if i in by_id),
+                    "failures": (),
+                }) for rs, by_id in indexed
+            )
+            return state.model_copy(update={"rounds": rounds})
+
+        outcomes: list[AgentResponse | AgentFailure] = []
+        # Only a bounded number of tasks exists at once, not one task per citizen.
+        width = self._config.max_concurrent_agents
+        for start in range(0, len(self._agents), width):
+            batch = self._agents[start:start + width]
+            outcomes.extend(await asyncio.gather(*(
+                self._agent_turn(agent, visible_state(agent.agent_id), round_num)
+                for agent in batch
+            )))
+        return RoundState(
+            round_num=round_num,
+            responses=tuple(r for r in outcomes if isinstance(r, AgentResponse)),
+            failures=tuple(r for r in outcomes if isinstance(r, AgentFailure)),
         )
-        return RoundState(round_num=round_num, responses=tuple(responses))
 
     async def _agent_turn(
         self, agent: SystemConfig, state: DebateState, round_num: int
-    ) -> AgentResponse:
+    ) -> AgentResponse | AgentFailure:
         base_prompt = build_user_prompt(
             agent, self._config.question, state, round_num, self._citations
         )
+        reason = "invalid_response"
         for attempt in range(2):  # first try + one JSON-correction retry
             prompt = base_prompt if attempt == 0 else base_prompt + _CORRECTION
             try:
@@ -103,9 +147,12 @@ class DebateOrchestrator:
                     max_tokens=agent.max_tokens or self._config.max_tokens,
                     json_mode=agent.json_mode,
                 )
-                return parse_agent_response(
+                response = parse_agent_response(
                     result.content, agent_id=agent.agent_id, round_num=round_num
                 )
+                if any(i not in self._agent_ids or i == agent.agent_id for i in response.target_agents):
+                    raise ValueError("Targets must be other members of this population")
+                return response
             except (ValueError, ValidationError) as exc:
                 logger.warning(
                     "agent_parse_failed",
@@ -115,6 +162,7 @@ class DebateOrchestrator:
                     error=str(exc),
                 )
             except RouterError as exc:
+                reason = "router_error"
                 logger.warning(
                     "agent_router_failed",
                     agent_id=agent.agent_id,
@@ -123,13 +171,11 @@ class DebateOrchestrator:
                 )
                 break  # provider chain down; correction won't help
 
-        # Both attempts failed -> safe abstention so one agent can't kill the debate.
-        return AgentResponse(
+        return AgentFailure(
             agent_id=agent.agent_id,
             round=round_num,
-            position="(reponse illisible)",
-            conviction_score=5,
-            vote=Vote.ABSTENTION,
+            reason=reason,
+            attempts=attempt + 1,
         )
 
     def _is_converged(self, round_state: RoundState) -> bool:

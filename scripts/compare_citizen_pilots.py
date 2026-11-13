@@ -1,0 +1,263 @@
+"""Synthèse de plusieurs passes du pilote citoyens (mêmes citoyens, plusieurs modèles).
+
+Run: python -m scripts.compare_citizen_pilots runs/pilote_citoyens/<passe1> runs/pilote_citoyens/<passe2>
+
+Questions traitées (QUESTIONS_DE_RECHERCHE.md) :
+- Q9 et Q15 : deux modèles différents divergent-ils plus que deux tirages du même modèle ?
+- Q12 : taux d'abstention par modèle.
+- Q7 : changements de vote au fil de la discussion.
+- Q11 : le même modèle vote-t-il autrement dans une société mixte que dans une société homogène ?
+- Q13 : votes selon le diplôme, l'âge et l'activité, par modèle.
+
+Un run n'est retenu que si au moins 80 % des citoyens ont une réponse finale.
+Écrit runs/pilote_citoyens/synthese_<horodatage>.md et .json.
+"""
+
+from __future__ import annotations
+
+import csv
+import json
+import sys
+from collections import Counter, defaultdict
+from datetime import UTC, datetime
+from itertools import combinations
+from pathlib import Path
+from statistics import mean
+
+MIN_COVERAGE = 0.8
+VOTES = ("pour", "contre", "abstention")
+
+
+def load_pass(directory: Path) -> tuple[dict, list[dict]]:
+    manifest = json.loads((directory / "manifest.json").read_text(encoding="utf-8"))
+    with (directory / "reponses.csv").open(encoding="utf-8", newline="") as fh:
+        rows = list(csv.DictReader(fh))
+    for r in rows:
+        r["tour"] = int(r["tour"])
+    return manifest, rows
+
+
+def votes_by_round(rows: list[dict], run_id: str) -> tuple[dict[str, str], dict[str, str], dict]:
+    run_rows = [r for r in rows if r["run_id"] == run_id]
+    last = max(r["tour"] for r in run_rows)
+    final = {
+        r["citoyen_id"]: r["vote"] for r in run_rows if r["tour"] == last and r["statut"] == "ok"
+    }
+    initial = {
+        r["citoyen_id"]: r["vote"] for r in run_rows if r["tour"] == 0 and r["statut"] == "ok"
+    }
+    positions = {
+        r["citoyen_id"]: r["position"]
+        for r in run_rows
+        if r["tour"] == last and r["statut"] == "ok"
+    }
+    return final, initial, positions
+
+
+def agreement(a: dict[str, str], b: dict[str, str]) -> tuple[float | None, int]:
+    common = a.keys() & b.keys()
+    if not common:
+        return None, 0
+    return sum(a[c] == b[c] for c in common) / len(common), len(common)
+
+
+def main(dirs: list[Path]) -> Path:
+    passes = {d.name: load_pass(d) for d in dirs}
+    n_citizens = {name: m["n_citoyens"] for name, (m, _) in passes.items()}
+    # Runs homogènes valides, indexés par (passe, modèle).
+    homog: dict[tuple[str, str], dict] = {}
+    excluded: list[str] = []
+    mixed: dict[str, dict] = {}
+    for name, (manifest, rows) in passes.items():
+        for run_id, meta in manifest["runs"].items():
+            final, initial, positions = votes_by_round(rows, run_id)
+            coverage = len(final) / n_citizens[name]
+            record = {"final": final, "initial": initial, "positions": positions, "meta": meta}
+            if coverage < MIN_COVERAGE:
+                excluded.append(
+                    f"{name}/{run_id} ({meta['modele']}) : {len(final)}/{n_citizens[name]} réponses finales"
+                )
+                if run_id != "mixte":
+                    continue
+            if run_id == "mixte":
+                mixed[name] = record
+            else:
+                homog[(name, meta["modele"])] = record
+    models = sorted({m for _, m in homog})
+    citizens = json.loads((dirs[0] / "citoyens.json").read_text(encoding="utf-8"))
+    by_citizen = {c["citoyen_id"]: c for c in citizens}
+
+    # 1. Votes finaux, abstention et changements, par modèle (toutes passes).
+    per_model = {}
+    for model in models:
+        runs = [v for (p, m), v in homog.items() if m == model]
+        votes = Counter(v for r in runs for v in r["final"].values())
+        flips = sum(
+            r["final"][c] != r["initial"][c] for r in runs for c in r["final"] if c in r["initial"]
+        )
+        comparable = sum(1 for r in runs for c in r["final"] if c in r["initial"])
+        cost = sum(r["meta"].get("cout_usd", 0.0) for r in runs)
+        per_model[model] = {
+            "runs": len(runs),
+            "votes": {v: votes.get(v, 0) for v in VOTES},
+            "part_pour": round(votes.get("pour", 0) / sum(votes.values()), 3),
+            "taux_abstention": round(votes.get("abstention", 0) / sum(votes.values()), 3),
+            "changements": f"{flips}/{comparable}",
+            "cout_usd": round(cost, 4),
+        }
+
+    # 2. Même modèle, deux passes (bruit) contre modèles différents (effet du modèle).
+    within, between = [], []
+    within_detail, between_detail = {}, {}
+    for model in models:
+        runs = [(p, v) for (p, m), v in homog.items() if m == model]
+        for (p1, r1), (p2, r2) in combinations(runs, 2):
+            share, _ = agreement(r1["final"], r2["final"])
+            if share is not None:
+                within.append(share)
+                within_detail[f"{model} ({p1} / {p2})"] = round(share, 3)
+    for name in passes:
+        in_pass = [(m, v) for (p, m), v in homog.items() if p == name]
+        for (m1, r1), (m2, r2) in combinations(in_pass, 2):
+            share, _ = agreement(r1["final"], r2["final"])
+            if share is not None:
+                between.append(share)
+                between_detail[f"{m1.split('/')[-1]} / {m2.split('/')[-1]} ({name})"] = round(
+                    share, 3
+                )
+
+    # 3. Société mixte : chaque agent comparé au même modèle dans la société homogène.
+    mixed_effect = {}
+    for name, record in mixed.items():
+        same = total = 0
+        for agent_id, model in record["meta"]["affectation"].items():
+            cid = next(c["citoyen_id"] for c in citizens if str(c["agent_id"]) == agent_id)
+            ref = homog.get((name, model))
+            if ref and cid in ref["final"] and cid in record["final"]:
+                total += 1
+                same += ref["final"][cid] == record["final"][cid]
+        if total:
+            mixed_effect[name] = {
+                "comparables": total,
+                "meme_vote_que_societe_homogene": round(same / total, 3),
+            }
+
+    # 4. Votes selon le profil, par modèle (pour / contre / abstention).
+    groups = {}
+    for key in ("diplome", "tranche_age", "activite"):
+        table: dict[str, dict[str, Counter]] = defaultdict(lambda: defaultdict(Counter))
+        for (_, m), r in homog.items():
+            for cid, vote in r["final"].items():
+                table[m][by_citizen[cid][key]][vote] += 1
+        groups[key] = {m: {g: dict(c) for g, c in sorted(t.items())} for m, t in table.items()}
+
+    # 5. Exemples : mêmes citoyens, positions finales selon le modèle (première passe valide).
+    first = next(iter(passes))
+    examples = []
+    for cid in [c["citoyen_id"] for c in citizens][:3]:
+        lines = {
+            m: homog[(first, m)]["positions"].get(cid, "") for m in models if (first, m) in homog
+        }
+        votes = {m: homog[(first, m)]["final"].get(cid, "") for m in models if (first, m) in homog}
+        examples.append({"citoyen": by_citizen[cid], "votes": votes, "positions": lines})
+
+    summary = {
+        "passes": list(passes),
+        "modeles": per_model,
+        "accord_meme_modele_moyen": round(mean(within), 3) if within else None,
+        "accord_entre_modeles_moyen": round(mean(between), 3) if between else None,
+        "accord_meme_modele": within_detail,
+        "accord_entre_modeles": between_detail,
+        "societe_mixte": mixed_effect,
+        "par_groupe": groups,
+        "runs_exclus": excluded,
+    }
+    stamp = datetime.now(UTC).strftime("%Y%m%d_%H%M%S")
+    out = dirs[0].parent / f"synthese_{stamp}"
+    out.with_suffix(".json").write_text(
+        json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8"
+    )
+    out.with_suffix(".md").write_text(render(summary, examples, passes), encoding="utf-8")
+    return out.with_suffix(".md")
+
+
+def render(s: dict, examples: list[dict], passes: dict) -> str:
+    first_manifest = next(iter(passes.values()))[0]
+    lines = [
+        "# Pilote citoyens : synthèse des passes",
+        "",
+        f"- Passes : {', '.join(s['passes'])}",
+        f"- Mesure : {first_manifest['sujet']} — {first_manifest['question']}",
+        f"- {first_manifest['n_citoyens']} électeurs tirés par quotas (âge x diplôme) du recensement 2022, "
+        f"{first_manifest['tours']} tours, vote secret, température {first_manifest['temperature']}, sans RAG",
+        "",
+        "Pilote de faisabilité : peu de citoyens, une mesure, au plus deux tirages par modèle.",
+        "Les écarts décrits ici sont des signaux à confirmer, pas des résultats établis.",
+        "",
+        "## Votes finaux par modèle (toutes passes réunies)",
+        "",
+        "| Modèle | Runs | Pour | Contre | Abstention | Part de « pour » | Taux d'abstention | Changements de vote | Coût ($) |",
+        "|---|---|---|---|---|---|---|---|---|",
+    ]
+    for m, d in s["modeles"].items():
+        v = d["votes"]
+        lines.append(
+            f"| {m} | {d['runs']} | {v['pour']} | {v['contre']} | {v['abstention']} | {d['part_pour']} "
+            f"| {d['taux_abstention']} | {d['changements']} | {d['cout_usd']} |"
+        )
+    lines += [
+        "",
+        "## Effet du modèle contre bruit d'un tirage à l'autre",
+        "",
+        f"- Accord moyen entre deux tirages du **même** modèle : **{s['accord_meme_modele_moyen']}**",
+        f"- Accord moyen entre deux modèles **différents** : **{s['accord_entre_modeles_moyen']}**",
+        "",
+        "Si le second chiffre est nettement plus bas que le premier, le choix du modèle pèse",
+        "plus que le hasard du tirage (questions 9 et 15).",
+        "",
+        "| Même modèle, deux passes | Accord |",
+        "|---|---|",
+    ]
+    lines += [f"| {k} | {v} |" for k, v in s["accord_meme_modele"].items()]
+    lines += ["", "| Modèles différents, même passe | Accord |", "|---|---|"]
+    lines += [
+        f"| {k} | {v} |" for k, v in sorted(s["accord_entre_modeles"].items(), key=lambda kv: kv[1])
+    ]
+    if s["societe_mixte"]:
+        lines += ["", "## Société mixte contre société homogène (question 11)", ""]
+        for name, d in s["societe_mixte"].items():
+            lines.append(
+                f"- {name} : sur {d['comparables']} citoyens, {d['meme_vote_que_societe_homogene']:.0%} votent comme "
+                "le même modèle dans une société où tous les autres sont joués par ce modèle."
+            )
+    lines += ["", "## Votes selon le profil, par modèle (effectifs, toutes passes)", ""]
+    for key, label in (("diplome", "Diplôme"), ("tranche_age", "Âge"), ("activite", "Activité")):
+        lines.append(f"**{label}**")
+        lines.append("")
+        for m, table in s["par_groupe"][key].items():
+            cells = "; ".join(
+                f"{g} : " + ", ".join(f"{v} {n}" for v, n in sorted(c.items()))
+                for g, c in table.items()
+            )
+            lines.append(f"- {m.split('/')[-1]} — {cells}")
+        lines.append("")
+    lines += ["## Mêmes citoyens, positions finales selon le modèle (première passe)", ""]
+    for ex in examples:
+        c = ex["citoyen"]
+        lines.append(f"**{c['repere']}** — {c['diplome']}, {c['activite']}")
+        lines.append("")
+        lines.append(f"> {c['recit']}")
+        lines.append("")
+        for m, pos in ex["positions"].items():
+            lines.append(f"- *{m.split('/')[-1]}* ({ex['votes'].get(m, '?')}) : {pos}")
+        lines.append("")
+    if s["runs_exclus"]:
+        lines += ["## Runs écartés (moins de 80 % de réponses finales)", ""]
+        lines += [f"- {e}" for e in s["runs_exclus"]]
+    return "\n".join(lines) + "\n"
+
+
+if __name__ == "__main__":
+    if len(sys.argv) < 2:
+        raise SystemExit(__doc__)
+    print(main([Path(a) for a in sys.argv[1:]]))

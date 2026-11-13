@@ -53,14 +53,15 @@ async def main(agent_ids: list[int]) -> None:
     m = compute_metrics(state)
     print("\n===== METRIQUES (spec §8) =====")
     for rm in m.rounds:
+        ic = f"{rm.convergence_index:+.2f}" if rm.convergence_index is not None else "N/A"
         print(
-            f"  Tour {rm.round_num}: IC={rm.convergence_index:+.2f} "
+            f"  Tour {rm.round_num}: IC={ic} "
             f"entropie={rm.shannon_entropy:.2f} polarisation={rm.polarization:.2f} "
             f"conviction_moy={rm.mean_conviction:.1f} votes={rm.votes}"
         )
     print(f"  Agent le plus influent (PageRank): {m.most_influential_agent}")
     print(f"  Communautes detectees: {[list(c) for c in m.communities]}")
-    print(f"  Flip rates: { {k: round(v, 2) for k, v in m.flip_rate.items()} }")
+    print(f"  Flip rates: { {k: round(v, 2) if v is not None else None for k, v in m.flip_rate.items()} }")
 
 
 if __name__ == "__main__":

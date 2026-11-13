@@ -89,8 +89,8 @@ async def test_no_convergence_runs_all_rounds():
     assert state.current_round == 3
 
 
-async def test_correction_retry_then_default_abstention():
-    # Agent 1 always returns garbage -> after 2 attempts, safe abstention default.
+async def test_correction_retry_then_missing_observation():
+    # Invalid responses must never be counted as a political abstention.
     def fn(agent, prompt, i):
         if agent.agent_id == 1:
             return "no json here, just rambling"
@@ -101,8 +101,12 @@ async def test_correction_retry_then_default_abstention():
     state = await DebateOrchestrator(router, _agents(), cfg).run()
 
     by_id = {r.agent_id: r for r in state.rounds[0].responses}
-    assert by_id[1].position == "(reponse illisible)"
-    assert by_id[1].vote.value == "abstention"
+    assert 1 not in by_id
+    failure = state.rounds[0].failures[0]
+    assert failure.agent_id == 1
+    assert failure.reason == "invalid_response"
+    assert failure.attempts == 2
+    assert state.rounds[0].vote_tally()["abstention"] == 0
     # Agent 1 was called twice (first + correction); others once.
     assert router.calls == NUM_AGENTS + 1
 

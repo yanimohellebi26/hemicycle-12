@@ -8,10 +8,11 @@ one — this keeps the full history safe to persist and analyse.
 from __future__ import annotations
 
 from enum import StrEnum
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from src.models.agent_response import NUM_AGENTS, AgentResponse, Vote
+from src.models.agent_response import AgentResponse, Vote
 
 
 class Configuration(StrEnum):
@@ -49,7 +50,7 @@ class DebateConfig(BaseModel):
     max_rounds: int = Field(default=10, ge=1)
     vote_every: int = Field(default=3, ge=1, description="Formal vote cadence in rounds.")
     convergence_threshold: int = Field(
-        default=10, ge=1, le=NUM_AGENTS, description="Agreeing agents needed to end (10/12)."
+        default=10, ge=1, description="Absolute number of agreeing agents needed for convergence."
     )
     use_rag: bool = False
     inject_breaking_news_at: int | None = Field(
@@ -60,6 +61,23 @@ class DebateConfig(BaseModel):
     max_tokens: int = 500
     rag_top_k: int = 5
     seed: int = 42
+    stop_on_convergence: bool = True
+    max_concurrent_agents: int = Field(default=20, ge=1)
+    history_rounds: int | None = Field(default=None, ge=1)
+    visible_peer_count: int | None = Field(default=None, ge=0)
+    # How the assembly is presented to agents: the 12-member parliamentary commission
+    # (default) or a panel of census-drawn citizens voting as in a referendum.
+    frame: Literal["commission", "panel_citoyen"] = "commission"
+
+
+class AgentFailure(BaseModel):
+    """Missing observation, never a political abstention or invented conviction."""
+
+    model_config = ConfigDict(frozen=True)
+    agent_id: int = Field(ge=1)
+    round: int = Field(ge=0)
+    reason: Literal["invalid_response", "router_error"]
+    attempts: int = Field(ge=1)
 
 
 class RoundState(BaseModel):
@@ -69,6 +87,7 @@ class RoundState(BaseModel):
 
     round_num: int = Field(..., ge=0)
     responses: tuple[AgentResponse, ...] = Field(default_factory=tuple)
+    failures: tuple[AgentFailure, ...] = Field(default_factory=tuple)
     breaking_news: str | None = None
 
     def vote_tally(self) -> dict[Vote, int]:
@@ -110,7 +129,7 @@ class SystemConfig(BaseModel):
 
     model_config = ConfigDict(frozen=True)
 
-    agent_id: int = Field(..., ge=1, le=NUM_AGENTS)
+    agent_id: int = Field(..., ge=1)
     archetype: str
     provider: str
     model: str

@@ -125,7 +125,7 @@ async def _run_one(
     row = summary_row(state, metrics)
     print(
         f"  [{debate_id}] rounds={row['n_rounds']} converged={row['converged']} "
-        f"IC={row['final_convergence_index']:+.2f} polar={row['final_polarization']:.2f} "
+        f"IC={row['final_convergence_index']} polar={row['final_polarization']:.2f} "
         f"({elapsed:.1f}s)"
     )
     return row

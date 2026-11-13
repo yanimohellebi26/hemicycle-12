@@ -114,6 +114,19 @@ def test_rest_bad_agent_returns_400():
     assert resp.status_code == 400
 
 
+@pytest.mark.parametrize("payload", [
+    {"agent_ids": []},
+    {"agent_ids": [1, 1]},
+    {"convergence_threshold": 3},
+    {"convergence_threshold": 0},
+])
+def test_invalid_population_is_rejected_before_background_task(payload):
+    service = DebateService(FakeRouter(_vote_content("pour")), _agents(2))
+    client = TestClient(create_app(service))
+    response = client.post("/debates", json={"topic_id": "L1", **payload})
+    assert response.status_code == 400
+
+
 def _completed_client_and_id():
     client = TestClient(
         create_app(DebateService(FakeRouter(_vote_content("pour")), _agents(2)))

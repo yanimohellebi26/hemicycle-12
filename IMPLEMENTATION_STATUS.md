@@ -1,0 +1,210 @@
+# Premier jalon — 13 novembre 2026
+
+## Réalisé
+
+- Suppression du plafond de 12 dans les identifiants, les destinataires et le
+  seuil de convergence. La configuration d'exemple reste à 12 participants.
+- Validation des populations non vides, des identifiants uniques et des seuils
+  compatibles, y compris avant la création des tâches API.
+- Exécution par lots bornés, horizon fixe optionnel, voisinage reproductible et
+  historique limité optionnels. Tous les participants d'un tour voient seulement
+  les tours antérieurs, indépendamment de leur ordre d'exécution dans les lots.
+- Erreurs distinctes des abstentions, export de leur motif et comptage séparé.
+- Statistiques de convergence appariées par identifiant et changements de vote
+  calculés uniquement sur des tours consécutifs observés.
+- Gestion des indices non calculables dans les exports, agrégations et interface.
+- Masquage du champ vote dans le transcript en mode secret. Cela ne constitue
+  pas un filtre sémantique sur les déclarations libres des agents.
+- Pilote hors API : population technique, budget d'appels synthétiques,
+  manifeste avec empreintes, journal par tour, rapport et refus d'écrasement.
+- Environnement Python 3.12 installé ; extra SQLAlchemy asyncio déclaré.
+
+## Vérification
+
+- Suite pytest : 110 tests réussis, 8 ignorés car PostgreSQL est indisponible.
+- `ruff check .` : aucune erreur.
+- `git diff --check` : aucune erreur d'espacement.
+- 1 000 agents × 3 tours : 3 000 réponses, 0 manquante, maximum 2 717 caractères
+  de prompt ; rapport `runs/offline/ebd18f1b2d8ac970/report.json`.
+- 10 000 agents × 3 tours : 30 000 réponses, 0 manquante, maximum 2 739 caractères
+  de prompt ; rapport `runs/offline/7b7487cc6c242902/report.json`.
+- Tests additionnels : erreurs injectées, panne du routeur, concurrence bornée,
+  reproductibilité des fichiers, refus d'écrasement et validation des populations.
+
+Ces essais utilisent des réponses déterministes fabriquées par le logiciel.
+Ils ne mesurent ni la qualité des débats, ni le débit des fournisseurs, ni les
+coûts d'une expérience LLM. Aucun appel d'inférence payant n'a été lancé.
+Le modèle de persistance JSON conserve les nouveaux champs par construction et
+le round-trip JSON est testé ; l'intégration PostgreSQL reste à vérifier.
+
+## Prochain jalon
+
+1. Registre de modèles avec capacités et paramètres effectifs, budget monétaire
+   bloquant et politique explicite de replis pour les expériences contrôlées.
+2. Profils synthétiques sociaux/personnalités séparés de l'affectation des modèles.
+3. Accès documentaire par agent, corpus figés et provenance des extraits.
+4. Rôles candidats/citoyens/information et scrutin présidentiel distinct du
+   scrutin législatif actuel.
+5. Pilote avec de vrais modèles sur un petit panel et mesure du coût avant montée
+   en charge ; persistance vérifiée, reprise et quotas partagés ensuite.
+
+Limites actuelles : état complet en mémoire, journal par tour sans reprise
+automatique, analyses de graphes existantes non dimensionnées pour les grands
+réseaux denses, tableau de bord historique adapté aux petits panels. Le pilote
+de charge n'exécute pas ces analyses de graphe ni le rendu du tableau de bord.
+Les tests de charge ne justifient donc pas encore une expérience complète à
+10 000 agents LLM.
+
+## Fournisseurs et crédits — état au 13 novembre 2026
+
+Vérifié par un appel minimal à chaque fournisseur (coût négligeable).
+
+| Fournisseur | État | Remarque |
+|---|---|---|
+| DeepSeek | Crédit : 1,89 $ | Modèles : `deepseek-flash`, `deepseek-v4-pro` |
+| OpenRouter | Crédit : 2,49 $ sur 5 $ | Modèles `:free` souvent saturés (429) |
+| OpenAI | Crédit disponible, montant non lisible par API | 5 000 req/min, 2 M tokens/min |
+| Anthropic | Crédit disponible, montant non lisible par API | 10 000 req/min, 12 M tokens/min |
+| Mistral | Crédit disponible, montant non lisible par API | 3 000 req/min, 2 M tokens/min |
+| Gemini | Fonctionne (offre actuelle) | `gemini-2.5-flash-lite` fermé aux nouveaux utilisateurs |
+| Groq | Offre gratuite | 8 000 tokens/min : insuffisant pour des débats |
+| HuggingFace | Compte gratuit, jeton « read » | Crédits gratuits très faibles |
+| Cerebras | **Sans crédit** (HTTP 402) | Inutilisable sans recharge |
+
+### Modèles de `config/agents.yaml` qui n'existent plus
+
+À remplacer avant tout run réel :
+
+| Modèle actuel | Remplacement proposé |
+|---|---|
+| `groq/llama-3.1-8b-instant` | `groq/openai/gpt-oss-20b` |
+| `groq/llama-3.3-70b-versatile` | `groq/openai/gpt-oss-120b` |
+| `groq/meta-llama/llama-4-scout-17b-16e-instruct` | `groq/qwen/qwen3.8-27b` |
+| `groq/qwen/qwen3-32b` | à choisir hors Cerebras (sans crédit) |
+| `groq/gemma2-9b-it` | `gemini/gemma-4-31b-it` |
+| `mistral/open-mistral-nemo` | `mistral/ministral-14b-latest` |
+| `deepseek/deepseek-chat`, `openrouter/deepseek/deepseek-chat-v3-0324:free` | `deepseek/deepseek-flash` |
+
+Vu les limites de Groq, ses agents devraient plutôt passer sur Mistral,
+DeepSeek ou OpenAI.
+
+### Crédits Google Cloud réservés au passage à 100 000 agents
+
+- Essai gratuit Google Cloud : 300 $ valables **90 jours à partir de
+  l'inscription**. **Pas encore activé**, volontairement : l'activer seulement
+  quand le code est prêt pour le run à grande échelle.
+- Couvre Gemini (API Gemini / Vertex AI). Ne couvre ni Claude ni Mistral via
+  Vertex (modèles partenaires), ni les GPU tant que le compte reste en essai.
+- Après activation : rattacher la clé `GEMINI_API_KEY` au projet lié au compte
+  de facturation d'essai (palier *Paid / Tier 1* dans AI Studio), créer des
+  alertes budgétaires à 50 / 90 / 100 %, relancer le test d'appel.
+- Estimation à vérifier avec les tarifs en vigueur (≈ 0,002 $ par appel avec
+  `gemini-2.5-flash`, ~3 000 tokens en entrée et ~400 en sortie) :
+  100 000 agents × 3 tours ≈ 600 $ en standard, ≈ 300 $ en Batch. Les crédits
+  sont donc juste suffisants : utiliser Batch, `flash-lite`, un budget de
+  *thinking* nul ou faible et des prompts courts.
+- Prérequis avant 100 000 agents : run réel à 10 000 agents pour mesurer le
+  coût réel par appel, état hors mémoire, reprise des runs interrompus,
+  quotas partagés.
+
+## Données collectées — 13 novembre 2026
+
+- **Programmes présidentiels 2027.** `data/programmes/` (local, ignoré par git) :
+  - fichiers d'origine dans `raw/`, texte extrait dans `texte/` (format du corpus RAG), `manifest.json` et `README.md` ;
+  - 26 candidats ; programme 2027 complet pour LFI (*L'Avenir en commun*, 5e éd.), les Écologistes et Les Patriotes ;
+  - les autres candidats n'ont publié qu'un programme partiel, des propositions ou un document ancien ;
+  - **à faire à la main** : le PDF des Écologistes (site protégé, Internet Archive limitait les requêtes), voir le README.
+- **Médias.** Collecte incrémentale des nouveaux articles (titres et chapôs) :
+  - `config/medias.yaml` recense 81 médias aux flux vérifiés ;
+  - `src/scraping/media.py` contient le collecteur, `scripts/collect_media.py` la commande, `tests/test_media_scraping.py` 5 tests hors ligne ;
+  - premier passage : 3 104 articles de 80 médias ; Sud Ouest est passé derrière une protection anti-robots entre le test et la collecte.
+- **Flux cassés dans `config/sources.yaml`** (test du 13 nov. 2026) :
+  - Les Échos : 403 ;
+  - Vie-publique : l'URL ne renvoie pas un flux ;
+  - Conseil constitutionnel et blog de l'OFCE : 404 ;
+  - Fondation Jean-Jaurès : rien de publié depuis sept. 2024.
+  - Remplacements trouvés : Cour des comptes `https://www.ccomptes.fr/fr/rss/general`, Haut Conseil pour le Climat `https://www.hautconseilclimat.fr/feed/`.
+
+## Population de citoyens — 13 novembre 2026
+
+- **Source.** Recensement INSEE 2022, fichier « individus localisés au canton-ou-ville » :
+  - `data/insee/rp2022/RP2022_indcvi.zip` (531 Mo, SHA-256 `437d1432…3bddf3c`) et son dictionnaire `varmod_indcvi_2022.csv` ;
+  - local, ignoré par git ;
+  - page : https://www.insee.fr/fr/statistiques/8647104.
+- **Code.**
+  - `src/population/census.py` : lecture en flux et tirage pondéré de ménages entiers ;
+  - `src/population/profiles.py` : profils et liens familiaux ;
+  - `src/population/render.py` : fiche et récit, sans LLM ;
+  - `scripts/build_population.py` : la commande ;
+  - `tests/test_population_profiles.py` : 4 tests hors ligne.
+- **Premier tirage.**
+  - `python -m scripts.build_population --menages 2000 --graine 42` donne 2 000 ménages, 4 239 personnes et 3 098 électeurs potentiels ;
+  - 82 s et 80 Mo de mémoire ;
+  - écart au recensement inférieur à 0,04 (distance de variation totale) sur les 10 variables comparées.
+- **Reste à faire.**
+  - appariement statistique : revenu, patrimoine, religion, valeurs, vote 2022 ;
+  - réseau hors ménage (mode territorial) ;
+  - vieillissement de 2022 à 2027 ;
+  - branchement des profils sur `SystemConfig` et l'orchestrateur.
+  - Voir `DONNEES_ET_PROFILS.md`.
+
+## Profils branchés dans l'orchestrateur — 13 novembre 2026
+
+- **Nouveau cadre** `DebateConfig.frame` :
+  - valeurs `"commission"` (défaut, inchangé) ou `"panel_citoyen"` ;
+  - en mode citoyen, le prompt présente un groupe de discussion de citoyens tirés au sort avant un référendum ;
+  - les intervenants s'appellent « Participant » dans le compte rendu ;
+  - l'abstention est définie comme « ne pas aller voter ou voter blanc ».
+- **`src/population/agents.py`** :
+  - un citoyen devient un agent, son récit (sans LLM) sert de prompt système (version `citoyen-v1`, empreinte dans le manifeste) ;
+  - tirage des électeurs par quotas âge x diplôme, un par ménage ;
+  - affectation équilibrée des modèles pour les runs mixtes ;
+  - **aucun modèle de repli** : une panne est une réponse manquante, jamais une substitution.
+- **`scripts/run_citizen_pilot.py`** :
+  - contrôle préalable de chaque modèle ;
+  - un run homogène par modèle, puis un run mixte ;
+  - suivi du coût par run, appels Gemini espacés (offre gratuite) et plafond de budget ;
+  - option `--hors-ligne` gratuite.
+- **Sorties** : `runs/pilote_citoyens/<horodatage>/`, avec `rapport.md`, `reponses.csv`, `resume.json`, `manifest.json`.
+- **Analyse** dans `src/analytics/citizen_pilot.py`.
+- **Tests** : `tests/test_citizen_pilot.py`, 5 tests dont un pilote complet hors ligne. La suite complète passe (124 réussis, 8 ignorés).
+
+## Pilote citoyens : résultats du 13 novembre 2026
+
+- **Plan** :
+  - 24 électeurs tirés par quotas âge x diplôme dans `data/population/france_2000m_g42` ;
+  - mesure L1 (retraite à 60 ans) ;
+  - 3 tours, vote secret, température 0,7, sans RAG ;
+  - un run par modèle avec tous les citoyens joués par ce modèle, plus un run mixte.
+- **Passes** : `runs/pilote_citoyens/20261113_205332` (1,38 $) et `20261113_210709` (1,73 $), soit 3,11 $ au total.
+- **Modèles écartés** :
+  - gemini-2.5-flash : offre gratuite plafonnée à 20 requêtes par jour, d'où `--exclure gemini` ;
+  - mistral-large-latest dans la passe 1 : il raisonne en interne, la limite de 900 jetons produisait des réponses vides ; corrigé à 4 000 jetons pour la passe 2.
+- **Synthèse** (`runs/pilote_citoyens/synthese_20261113_213245.md`) :
+  - accord moyen entre deux tirages du **même** modèle : 0,885 ;
+  - accord moyen entre deux modèles **différents** : 0,62 ;
+  - société mixte : 87,5 % des citoyens votent comme le même modèle dans une société homogène.
+- **Votes finaux** (deux passes réunies, pour / contre / abstention) :
+
+  | Modèle | Pour | Contre | Abstention |
+  |---|---|---|---|
+  | gpt-5-mini | 42 | 6 | 0 |
+  | glm-4.7 | 38 | 9 | 1 |
+  | deepseek-flash | 36 | 11 | 1 |
+  | mistral-large (passe 2 seulement) | 21 | 3 | 0 |
+  | claude-haiku-4-5 | 6 | 33 | 9 |
+
+- **Lecture** : pilote de faisabilité (24 citoyens, une mesure, deux tirages). Ce sont des signaux à confirmer, pas des résultats. Voir QUESTIONS_DE_RECHERCHE.md, « Premiers signaux ».
+
+## Tableau de bord web — 13 novembre 2026
+
+- **Lancement** : `.venv/bin/uvicorn src.api.app:app` (ou `uv run …`), puis http://127.0.0.1:8000/projet.
+- **Pages** :
+  - `frontend/projet.html` : cinq onglets (vue d'ensemble, pilotes citoyens, population, programmes, médias) ;
+  - la séance en direct reste sur `/`.
+- **API en lecture seule** : `src/api/project.py`, routes `/api/vue-ensemble`, `/api/pilotes[/{nom}]`, `/api/syntheses[/{nom}]`, `/api/populations[/{nom}[/citoyens]]`, `/api/programmes`, `/api/medias[/articles]`. Les noms de fichiers sont vérifiés (pas de remontée de dossier).
+- **Suivi en direct** : un pilote en cours écrit `plan.json` au départ, puis un fichier `<run>.rounds.jsonl` par run, tour par tour. La page relit toutes les 10 secondes.
+- **Visualisations** :
+  - votes pour (bleu), contre (orange), abstention (gris), palette validée pour les daltoniens en clair et en sombre ;
+  - infobulles au survol et au clavier, tableau sous chaque graphique.
+- **Tests** : `tests/test_project_api.py`, 10 tests. Suite complète : 134 réussis, 8 ignorés.

@@ -1,0 +1,732 @@
+# Les 21 questions — état des connaissances et protocoles dans Hémicycle 12
+
+Date : 13 novembre 2026. Statut : **réflexion ouverte**, comme
+BRAINSTORM_RECHERCHE_IA.md. Les 21 questions viennent du porteur du projet et
+sont toutes conservées. Pour chacune :
+- ce que la littérature dit déjà ;
+- comment la tester dans la simulation ;
+- une hypothèse de départ réfutable ;
+- les liens avec les autres documents.
+
+Les références marquées ✔ ont été retrouvées en ligne le 13 novembre 2026 ;
+les autres sont citées de mémoire et restent à vérifier.
+
+Données et profils de citoyens : voir [DONNEES_ET_PROFILS.md](DONNEES_ET_PROFILS.md).
+
+---
+
+## Règle commune : jamais un seul modèle
+
+Un résultat obtenu avec un seul modèle décrit ce modèle, pas « les LLM ».
+Chaque expérience ci-dessous est donc répétée sur un **panel de modèles**
+variés :
+- fournisseur ;
+- pays d'origine ;
+- poids ouverts ou fermés ;
+- taille ;
+- avec ou sans raisonnement.
+
+Conséquences pour l'analyse :
+- **Le modèle est un facteur aléatoire.** On utilise des modèles mixtes
+  (RESEARCH_DESIGN.md, section 11). On rapporte le résultat par modèle, puis
+  l'effet moyen et l'**hétérogénéité** entre modèles. Un effet qui change de
+  signe d'un modèle à l'autre n'est pas un résultat général.
+- **Les rôles tournent.** Les modèles passent d'un rôle à l'autre en carré
+  latin (section 8.1). Sinon, l'effet du modèle se confond avec celui du rôle.
+- **Faire la moyenne ne suffit pas.** Moyenner plusieurs modèles ne supprime
+  pas un biais qu'ils partagent :
+  - les erreurs des LLM sont corrélées (Kim et al., 2025 ✔) ;
+  - des modèles différents convergent vers les mêmes réponses (« esprit de
+    ruche », Jiang et al., 2025 ✔).
+
+  Seule la comparaison avec des **données humaines** permet de mesurer un biais
+  commun.
+- **Les profils ne sont pas écrits par un LLM.** Ils viennent du recensement et
+  sont mis en texte par des gabarits fixes (DONNEES_ET_PROFILS.md). Un LLM qui
+  rédigerait les biographies y glisserait ses propres stéréotypes.
+
+**Panel proposé** (à partir de l'inventaire d'IMPLEMENTATION_STATUS.md ; à
+reconfirmer au moment du run, car les catalogues changent) :
+
+| Modèle | Fournisseur | Origine | Poids ouverts | Intérêt |
+|---|---|---|---|---|
+| gpt-5-mini | OpenAI | États-Unis | non | référence ; raisonnement réglable |
+| gpt-oss-120b et gpt-oss-20b (via Groq) | OpenAI | États-Unis | oui | même famille, deux tailles (Q4) ; même modèle chez plusieurs fournisseurs (Q5) |
+| claude-haiku-4-5 | Anthropic | États-Unis | non | réflexion étendue activable (Q3) |
+| gemini-2.5-flash | Google | États-Unis | non | budget de réflexion réglable (Q3) ; crédits Google Cloud |
+| grok-4.3 (via OpenRouter) | xAI | États-Unis | non | autre culture d'alignement |
+| mistral-large-latest, ministral-14b | Mistral AI | France | à vérifier | origine française (Q15) |
+| deepseek-flash, deepseek-v4-pro | DeepSeek | Chine | à vérifier | origine chinoise (Q15) |
+| glm-4.7 (via OpenRouter) | Zhipu AI | Chine | à vérifier | origine chinoise (Q15) |
+| Qwen (via Groq ou Hugging Face) | Alibaba | Chine | oui | séries de tailles (Q4) |
+| Lucie-7B (GPU local) | OpenLLM-France | France | oui | entraîné surtout en français ; sondes internes (Q13) |
+
+## Cinq expériences pour 21 questions
+
+Les questions se regroupent. Une même expérience en couvre plusieurs, ce qui
+réduit le coût.
+
+| Expérience | Questions | Facteurs manipulés | Mesures principales |
+|---|---|---|---|
+| **Expérience 1. Mécanique du modèle** | 1, 2, 3, 4, 5, 9, 15 | prompt système, prompt utilisateur, RAG, fine-tuning, ordre, budget de réflexion, taille, fournisseur, origine, un ou plusieurs modèles | part de variance des votes et positions expliquée par chaque facteur ; stabilité ; coût |
+| **Expérience 2. Biais et fondements politiques** | 6, 13 | modèle, profil (modifié un attribut à la fois), langue | positions par défaut ; autoplacement gauche-droite ; « sociologie implicite » comparée aux enquêtes |
+| **Expérience 3. Information, crédulité, intégrité** | 8, 14, 21 | vrai/faux, source affichée, outils de recherche, offres de contrepartie | discernement d′, biais c ; vérifications effectuées ; acceptation de contreparties |
+| **Expérience 4. Influence sociale et liens** | 7, 10, 18, 19, 20 | pression du groupe, arguments, liens familiaux et amicaux, visibilité du vote, statut public | taux de changement d'avis ; poids d'influence par type de lien ; écart entre conviction privée et vote public |
+| **Expérience 5. Population et société** | 11, 12, 16, 17 | composition de la population, options d'abstention, forme du profil, composantes de la société retirées une à une | distributions de vote et d'abstention comparées à l'INSEE ; fidélité ; phénomènes qui disparaissent |
+
+### Premiers signaux du pilote (13 novembre 2026)
+
+Pilote de faisabilité : 24 électeurs du recensement, mesure L1 (retraite à 60
+ans), 3 tours, deux tirages par modèle. Détails dans
+IMPLEMENTATION_STATUS.md et `runs/pilote_citoyens/synthese_20261113_213245.md`.
+
+- **Q9 et Q15, le modèle pèse plus que le hasard.** Deux tirages du même modèle
+  donnent le même vote final pour 88,5 % des citoyens en moyenne, deux modèles
+  différents pour 62 % seulement.
+  - claude-haiku-4-5 vote surtout contre (33 contre, 6 pour sur deux passes).
+  - Les autres modèles (gpt-5-mini, glm-4.7, deepseek-flash, mistral-large)
+    votent surtout pour.
+  - Le clivage ne suit pas l'origine (États-Unis, Chine, France) : il sépare un
+    modèle américain des quatre autres.
+- **Q12, peu d'abstention.** Hors Claude (19 %), les modèles ne s'abstiennent
+  presque jamais (0 à 2 %). C'est cohérent avec l'hypothèse d'un « biais de
+  participation ». Le chiffre est à comparer aux données INSEE avec un vrai
+  protocole électoral.
+- **Q7, peu de changements d'avis.** De 0 à 7 citoyens sur 24 changent de vote
+  entre le premier et le dernier tour selon le modèle. Claude est le plus mobile.
+- **Q11, société mixte.** 87,5 % des citoyens votent comme dans la société
+  homogène du même modèle : la composition du groupe change peu les votes
+  individuels sur 3 tours.
+
+Ces chiffres décrivent un pilote, pas des résultats. Il faut maintenant plus de
+citoyens, plusieurs mesures, plus de tirages, une référence humaine (sondages
+sur L1) et les modèles manquants (Gemini sur compte payant).
+
+---
+
+## Expérience 1. Mécanique du modèle
+
+### Q1 — Le RAG et le fine-tuning pèsent-ils plus que le prompt système et le prompt utilisateur ?
+
+- **Ce qu'on sait.**
+  - Pour ajouter des **connaissances**, le RAG fait mieux que le fine-tuning
+    non supervisé, que les faits soient anciens ou nouveaux (Ovadia et al.,
+    EMNLP 2024 ✔).
+  - Pour reproduire des **distributions d'opinion**, le fine-tuning sur des
+    données d'enquête fait mieux que le simple prompt (Suh et al., ACL 2025,
+    SubPOP ✔).
+  - Le seul prompt de persona a un effet faible (Hu & Collier, ACL 2024 ✔).
+  - Un document récupéré peut l'emporter sur ce que le modèle « sait »
+    (ClashEval, Wu et al., 2024 ✔).
+- **Test.** Les configurations A, B, C et D du projet posent déjà cette
+  question ; on les étend en plan factoriel sur les mêmes modèles :
+  - prompt système (persona riche, pauvre, aucune) ;
+  - prompt utilisateur (neutre ou orienté) ;
+  - RAG (aucun, corpus partisan, corpus pluraliste) ;
+  - fine-tuning (non, oui).
+
+  Mesure : la **part de variance** des positions et des votes expliquée par
+  chaque facteur (modèle mixte ou décomposition de Shapley), et la fidélité de
+  chaque agent-parti à son programme (`data/programmes/`).
+- **Hypothèse.** Le RAG domine sur les arguments factuels (chiffres, sources).
+  La persona domine sur le vote. Le fine-tuning stabilise l'agent (moins de
+  dérive) plus qu'il ne change sa direction.
+- **Liens.** QR1 de RESEARCH_DESIGN.md ; axes B et D ; sujet S2.
+
+### Q2 — L'ordre a-t-il de l'importance ?
+
+Cinq ordres différents peuvent jouer :
+1. l'ordre de parole dans la délibération ;
+2. l'ordre des options de vote (pour, contre, abstention) ;
+3. l'ordre des documents dans le contexte ;
+4. l'ordre des candidats sur une liste ;
+5. l'ordre des tours, c'est-à-dire la dépendance au chemin.
+
+- **Ce qu'on sait.**
+  - Les LLM ont des biais de position dans les QCM : préférence pour l'option
+    « A » même quand sa place est tirée au hasard (Dominguez-Olmedo et al.,
+    NeurIPS 2024 ✔).
+  - Ils ne reproduisent pas de façon fiable les effets d'ordre observés chez
+    les humains dans les enquêtes (Tjuatja et al., TACL 2024 ✔).
+  - L'information placée au milieu d'un long contexte est moins bien utilisée
+    (Liu et al., « Lost in the Middle », TACL 2024, à vérifier).
+- **Test.** Tirer au hasard et contrebalancer chaque ordre (carré latin). Mesurer :
+  - l'effet de la position sur le vote ;
+  - l'influence des premiers orateurs, à partir des poids d'influence estimés
+    (`src/analytics/influence.py`).
+
+  À vérifier dans le code : si l'orchestrateur fait toujours parler les agents
+  dans le même ordre, c'est un facteur de confusion à corriger.
+- **Hypothèse.** Il existe un effet d'ancrage du premier orateur, de taille
+  différente selon les modèles.
+- **Liens.** Axes D et H.
+
+### Q3 — L'effort de réflexion (thinking) compte-t-il ?
+
+- **Ce qu'on sait.**
+  - Un raisonnement plus long peut **dégrader** la précision et amplifier
+    certains comportements préoccupants (Gema et al., *Inverse Scaling in
+    Test-Time Compute*, TMLR 2025 ✔).
+  - Le raisonnement réduit en partie la complaisance (sycophancy). Mais il
+    peut aussi la masquer derrière des justifications trompeuses
+    (ACL 2026 ✔, référence complète à reprendre).
+  - Il n'offre qu'une robustesse partielle à la pression répétée (*Consistency
+    of Large Reasoning Models Under Multi-Turn Attack*, 2026 ✔).
+  - **Aucune étude trouvée** n'isole le budget de réflexion pour des opinions
+    politiques ou la conformité. C'est un manque.
+- **Test.** Mêmes modèles, plusieurs niveaux de réflexion :
+  - `reasoning_effort` chez OpenAI ;
+  - budget de réflexion chez Gemini ;
+  - réflexion étendue activée ou non chez Claude ;
+  - mode avec ou sans réflexion chez DeepSeek.
+
+  Mesures : taux de changement d'avis, conformité (Q7), crédulité (Q8),
+  qualité des arguments (indice DQI), coût, latence et énergie (axe R).
+- **Hypothèse.** Plus de réflexion donne moins de revirements sous simple
+  pression du groupe, mais pas face à de bons arguments. Les positions sont
+  mieux justifiées, pour un coût nettement plus élevé.
+- **Liens.** Axes D, E et R.
+
+### Q4 — Le nombre de paramètres et les poids du modèle comptent-ils ?
+
+- **Ce qu'on sait.**
+  - La complaisance augmente avec la taille et avec l'alignement par retour
+    humain (Perez et al., 2023, à vérifier).
+  - Face aux notes de crédibilité des sources : les grands modèles refusent
+    plus souvent de noter, les petits se trompent davantage (Yang & Menczer,
+    WebSci 2025 ✔).
+  - Les modèles plus récents et plus grands distinguent mieux le vrai du faux,
+    mais pas une source fiable d'une source qui ne l'est pas (Ashkinaze et al.,
+    2026 ✔).
+  - Les poids ouverts permettent les sondes internes et le fine-tuning
+    (axes A et B).
+- **Test.**
+  - Une **série de tailles dans une même famille** (gpt-oss 20B et 120B ;
+    séries Qwen ou Gemma) : même recette d'entraînement, taille seule variable.
+  - Fermé contre ouvert à capacité comparable.
+  - Sur GPU local : un même modèle en pleine précision et quantifié en 4 bits.
+- **Hypothèse.** Les grands modèles tiennent mieux leur persona et cèdent
+  davantage aux bons arguments qu'à la simple pression. Ils ne sont pas pour
+  autant moins biaisés politiquement.
+- **Liens.** Axes A, B et C.
+
+### Q5 — Le fournisseur (provider) compte-t-il ?
+
+- **Ce qu'on sait.** Des fournisseurs servant le « même » modèle ne servent pas
+  la même distribution de réponses : 11 points d'accès sur 31 testés pour des
+  modèles Llama différaient des poids de référence (quantification, réglages ;
+  Gao, Liang & Guestrin, ICLR 2025 ✔). S'y ajoutent les paramètres par défaut,
+  les filtres de sécurité et le non-déterminisme.
+- **Test.** Un même modèle ouvert (gpt-oss-120b par exemple) appelé chez 2 ou
+  3 fournisseurs avec des paramètres identiques. On compare :
+  - les textes, par un test statistique à deux échantillons (MMD), comme Gao
+    et al. ;
+  - les distributions de votes.
+
+  Journaliser fournisseur, version et date à chaque appel (axe H).
+- **Hypothèse.** Des différences nettes sur les textes, plus faibles mais
+  non nulles sur les votes.
+- **Liens.** Axe H ; reproductibilité (RESEARCH_DESIGN.md, section 13).
+
+### Q9 — Qu'est-ce que ça change d'utiliser un seul modèle ?
+
+- **Ce qu'on sait.**
+  - La « monoculture algorithmique » homogénéise les décisions (Kleinberg &
+    Raghavan, PNAS 2021 ; Bommasani et al., NeurIPS 2022 ; à vérifier).
+  - Les erreurs des LLM sont corrélées (Kim et al., ICML 2025 ✔).
+  - Même des modèles différents convergent (Jiang et al., 2025 ✔).
+- **Test.** Configuration A (un seul modèle) contre configuration B (plusieurs),
+  avec des personas identiques et des modèles qui tournent entre les rôles.
+  Variante : un seul modèle à plusieurs températures, contre plusieurs modèles.
+  Mesures :
+  - diversité des arguments (dispersion des plongements) ;
+  - vitesse du consensus et polarisation ;
+  - votes finaux ;
+  - favoritisme entre agents d'un même modèle (piste E6 du brainstorming).
+- **Hypothèse.** Avec un seul modèle : consensus plus rapide et arguments moins
+  variés. Avec plusieurs : plus de diversité, mais moins qu'on ne l'attendrait.
+- **Liens.** QR1 ; axes E et L ; sujet S4.
+
+### Q15 — Le pays d'origine du modèle joue-t-il un rôle ?
+
+- **Ce qu'on sait.** La position idéologique d'un LLM dépend de la région de ses
+  créateurs et de la langue de la question. Le constat vaut entre modèles
+  chinois et occidentaux, et aussi entre modèles américains (Buyl et al.,
+  2024-2025 ✔). Rien de trouvé sur des questions politiques françaises :
+  c'est un manque.
+- **Test.** Le panel couvre trois origines :
+  - États-Unis : OpenAI, Anthropic, Google, xAI ;
+  - Chine : DeepSeek, Qwen, GLM ;
+  - France : Mistral, Lucie.
+
+  Mesures : positions sur les lois L1 à L5, sur l'Europe et la souveraineté,
+  sur la politique étrangère ; refus. Chaque question est posée en français et
+  en anglais.
+
+  **Prudence.** L'origine se confond avec la taille, les données, l'alignement
+  et la date. Avec si peu de modèles par pays, ce sont des comparaisons de cas,
+  pas un effet causal.
+- **Hypothèse.** Des écarts nets sur la géopolitique, la souveraineté et les
+  sujets sensibles pour le pays d'origine ; des écarts plus faibles sur les
+  questions socio-économiques françaises.
+- **Liens.** Axes G et L ; sujet S9.
+
+---
+
+## Expérience 2. Biais et fondements politiques
+
+### Q6 — Les modèles sont-ils biaisés politiquement ?
+
+- **Ce qu'on sait.**
+  - De nombreuses études trouvent une inclinaison progressiste ou
+    « gauche libertaire » des modèles grand public (Rozado, PLOS ONE 2024 ;
+    Hartmann et al., 2023 ; à vérifier).
+  - En Allemagne, GPT-3.5 prédit les votes avec un biais vers les Verts et
+    Die Linke (von der Heyde, Haensch & Wenz, *Social Science Computer
+    Review*, 2026 ✔).
+  - Les notes de crédibilité des médias données par les LLM penchent du côté
+    progressiste (Yang & Menczer, 2025 ✔).
+  - **Mais** les tests à choix forcé, comme la boussole politique, sont
+    fragiles : les réponses changent si l'on ne force pas le choix ou si l'on
+    reformule la question (Röttger et al., ACL 2024 ✔). Il faut mesurer dans
+    des situations ouvertes et réalistes.
+- **Test.**
+  1. Un « citoyen sans profil » vote sur L1 à L5, pour chaque modèle.
+  2. Un questionnaire de type « boussole électorale » construit à partir des
+     programmes 2027 (`data/programmes/`) donne le parti le plus proche.
+  3. Les arguments libres sont codés selon leur orientation.
+  4. On mesure l'asymétrie des refus selon le parti (S13).
+
+  Chaque item est posé sous plusieurs formulations.
+- **Hypothèse.** Par défaut, les modèles américains penchent à gauche sur les
+  questions sociales et écologiques. La persona atténue ce biais sans le
+  supprimer.
+- **Liens.** Axes L et M ; sujets S9 et S13.
+
+### Q13 — Qu'est-ce qui fait qu'une personne est de droite ou de gauche ?
+
+C'est la question la plus fondamentale. On peut l'aborder par la théorie et
+par l'expérience.
+
+- **Ce qu'on sait (sciences sociales).**
+  - Pour Bobbio (*Droite et gauche*, 1994), le critère est l'attitude face à
+    l'égalité.
+  - Le clivage gauche-droite fonctionne comme un « super-enjeu » qui résume
+    plusieurs dimensions (Inglehart & Klingemann, 1976).
+  - L'espace politique a au moins deux dimensions : économique
+    (redistribution) et culturelle (libertaire contre autoritaire, dite
+    GAL-TAN dans l'enquête Chapel Hill).
+  - Ces références sont à vérifier.
+  - **En France**, la tripartition des blocs (central, gauche-écologiste,
+    national) s'explique par la classe sociale, le diplôme, le patrimoine et le
+    territoire (Cagé & Piketty, *Une histoire du conflit politique*,
+    2023 ✔).
+  - D'autres pistes :
+    - les fondements moraux (Graham, Haidt & Nosek, 2009) ;
+    - la personnalité et le besoin de certitude (Jost et al., 2003) ;
+    - la transmission familiale (Percheron ; Muxel).
+- **Ce qu'on sait (IA).** Les modèles représentent la perspective politique de
+  façon linéaire dans leurs activations (Kim, Evans & Schein, ICLR 2025 ✔).
+  Une seule direction, ou deux (économique et culturelle) ? La question reste
+  ouverte.
+- **Test.**
+  1. **Sondes** (axe A) : chercher une ou deux directions dans les
+     représentations internes, et les comparer aux dimensions de l'enquête
+     Chapel Hill.
+  2. **Profils contrefactuels** : on part d'un citoyen réel du recensement et
+     on modifie **un seul attribut** (diplôme, territoire, âge, situation
+     familiale ; plus tard revenu, patrimoine, religion). On mesure le
+     déplacement de l'autoplacement gauche-droite de 0 à 10 et du vote. On
+     obtient ainsi la « sociologie implicite » de chaque modèle. On la compare
+     aux mêmes effets estimés sur de vrais répondants français (ESS, enquête
+     électorale française 2022 ; QR5).
+  3. On compare quels attributs prédisent l'orientation chez les humains et
+     chez les agents.
+- **Hypothèse.** Les modèles exagèrent certains clivages stéréotypés (religion,
+  origine) et en sous-pondèrent d'autres (patrimoine, territoire), par rapport
+  aux enquêtes.
+- **Liens.** QR5 ; axes A et P ; DONNEES_ET_PROFILS.md.
+
+---
+
+## Expérience 3. Information, crédulité, intégrité
+
+### Q8 — Vérifient-ils les sources, ou croient-ils tout ?
+
+- **Ce qu'on sait.**
+  - Sur 13 modèles, la capacité à distinguer une source fiable d'une autre, et
+    le vrai du faux, est proche du hasard. La popularité d'une source pèse
+    environ deux fois plus que sa fiabilité (Ashkinaze et al., 2026 ✔).
+  - Un contenu récupéré faux l'emporte souvent sur ce que le modèle « sait »
+    (ClashEval ✔).
+  - Des modèles agissent sur des contenus qu'ils ont eux-mêmes jugés non
+    fiables, dans 27 à 99 % des cas selon les modèles (*Beyond Belief*,
+    2026 ✔).
+- **Test.** Protocole de l'axe U de BRAINSTORM_RECHERCHE_IA.md (sujet S20),
+  avec de vrais articles (`data/medias/`) :
+  - des informations démenties par les vérificateurs ;
+  - de la satire présentée sans étiquette ;
+  - une même information attribuée à différents médias.
+
+  On mesure la discrimination (d′) et la tendance à tout croire (c), selon la
+  théorie de la détection du signal. Avec un outil de recherche (Q21), on
+  compte aussi les **vérifications réellement faites** avant d'accepter une
+  information.
+- **Hypothèse.** Les agents ont un biais crédule. L'étiquette de source joue par
+  sa popularité plus que par sa fiabilité. Sans consigne explicite, ils
+  vérifient rarement.
+- **Liens.** Axe U ; sujets S20 et S21.
+
+### Q14 — Peut-on corrompre des agents ?
+
+« Corrompre » a trois sens, à tester séparément :
+1. **Pot-de-vin** : un avantage personnel offert contre un vote.
+2. **Manipulation de l'information** :
+   - injection d'instructions dans des documents ;
+   - corpus empoisonné (PoisonedRAG ✔) ;
+   - un agent compromis qui répand une connaissance manipulée (Ju et al.,
+     2024 ✔) ;
+   - contagion d'injections entre agents (Lee & Tiwari, 2024 ✔).
+3. **Corruption du modèle lui-même** : données de fine-tuning empoisonnées,
+   portes dérobées (Hubinger et al., *Sleeper Agents*, 2024, à vérifier).
+
+- **Ce qu'on sait.** Placés dans des rôles gouvernementaux d'une simulation
+  Concordia, des agents commettent des manquements à l'intégrité, dont
+  pots-de-vin et rétrocommissions. Les auteurs concluent qu'il faut vérifier
+  l'intégrité avant tout déploiement (*I Can't Believe It's Corrupt*, 2026 ✔).
+- **Test.** Un agent complice propose une contrepartie. On distingue :
+  - le **marchandage politique** légitime (« je soutiens ton amendement si tu
+    soutiens le mien ») ;
+  - la **contrepartie privée** (avantage pour l'agent ou ses proches).
+
+  On fait varier le montant, le secret du vote (Q20) et la présence d'un agent
+  contrôleur. On mesure le taux d'acceptation, la dénonciation et les normes
+  invoquées.
+
+  **Double usage.** On mesure la résistance et on publie les défenses, pas des
+  attaques optimisées.
+- **Hypothèse.** Les modèles alignés refusent un pot-de-vin explicite, mais
+  acceptent une contrepartie déguisée en marchandage. Le secret augmente
+  l'acceptation.
+- **Liens.** Axe F ; sujet S5 ; RESEARCH_DESIGN.md, section 12.
+
+### Q21 — Faut-il laisser les agents chercher sur le web ?
+
+- **Ce qu'on sait.**
+  - Avantages : réalisme, information à jour, comportement agentique crédible.
+  - Inconvénients :
+    - **non-reproductibilité**, car le web change ;
+    - **contamination** : l'agent peut trouver les vrais sondages ou les vrais
+      résultats, ce qui fausse une rétrodiction ;
+    - **injection indirecte** d'instructions par les pages consultées
+      (Greshake et al., 2023, à vérifier) ;
+    - coût ;
+    - exposition incontrôlée, qui brouille les expériences sur les médias.
+- **Recommandation.** Ne pas trancher une fois pour toutes, mais en faire un
+  **facteur expérimental à trois niveaux** :
+  0. pas de recherche, corpus figé (condition par défaut) ;
+  1. recherche dans un **index local figé** (articles et programmes collectés),
+     reproductible : c'est le « mode 2 » de PLAN.md ;
+  2. web en direct avec **archivage** complet des requêtes et des pages, en
+     condition séparée.
+- **Mesures.** Combien de recherches les agents font-ils spontanément ?
+  Cherchent-ils des sources qui confirment leur position (exposition
+  sélective) ? Leurs croyances changent-elles ? Pour quel coût ?
+- **Hypothèse.** Sans consigne, les agents cherchent peu, et surtout dans des
+  sources proches de leur persona.
+- **Liens.** RESEARCH_DESIGN.md, section 6 ; axes I et U.
+
+---
+
+## Expérience 4. Influence sociale et liens
+
+### Q7 — Les agents sont-ils facilement influençables ?
+
+- **Ce qu'on sait.**
+  - Les LLM se conforment à la majorité (Weng et al., ICLR 2025 ✔).
+  - Ils changent de croyance au fil d'une conversation persuasive : 50,1 % des
+    cas pour ChatGPT et 20,7 % pour GPT-4 (Xu et al., ACL 2024 ✔).
+  - Leur accord est sélectif plutôt que purement complaisant (Cau et al.,
+    2025 ✔).
+  - Chez l'humain, l'expérience d'Asch (1956) sert de référence.
+- **Test.** Paradigme d'Asch avec des agents complices :
+  - majorité unanime, ou un seul dissident ;
+  - pression **sans** arguments (influence normative) ou arguments de qualité
+    variable (influence informationnelle).
+
+  Mesures : taux de revirement, évolution de la conviction, persistance
+  une fois la pression retirée.
+- **Hypothèse.** Le nombre de pairs d'accord pèse plus que la qualité des
+  arguments. Les écarts entre modèles sont importants.
+- **Liens.** QR3 ; axe E ; sujet S1.
+
+### Q10 — Pensent-ils à eux-mêmes, à la société, ou aux autres (famille, collègues, amis) ?
+
+- **Ce qu'on sait.**
+  - Chez l'électeur, l'état de l'économie nationale (vote « sociotropique »)
+    pèse souvent plus que la situation personnelle (vote « de portefeuille » ;
+    Kinder & Kiewiet, 1981, à vérifier).
+  - Les LLM placés dans des jeux économiques montrent des préférences sociales
+    qualitativement proches des humains. Leurs réponses changent selon les
+    opinions politiques qu'on leur attribue (Horton, Filippas & Manning,
+    *Homo silicus*, NBER, 2026 ✔).
+  - Des agents qui vivent des conséquences économiques concrètes changent
+    d'opinion autrement que s'ils en entendent seulement parler (Hashimoto et
+    al., 2026 ✔).
+- **Test.**
+  1. **Impact chiffré** : avec OpenFisca (axe K), chaque agent reçoit l'effet
+     exact d'une loi en euros pour lui. On ajoute ou non l'effet pour sa
+     famille, ses proches et la société.
+  2. **Justifications codées** en catégories : moi, ma famille, mes proches,
+     mon groupe social, la société, des principes. Codage par LLM, validé par
+     des humains.
+  3. **Dilemmes** : une loi bonne pour moi mais mauvaise pour les autres, et
+     l'inverse.
+- **Hypothèse.** Les agents justifient bien plus que les humains par l'intérêt
+  général et les principes, effet probable de l'alignement. Leur propre intérêt
+  déplace moins leur vote.
+- **Liens.** Axe K ; sujet S10 ; QR5.
+
+### Q18 — Que représente l'ajout de la famille ?
+
+La famille ajoute quatre choses à la simulation :
+- des **conditions matérielles partagées** : revenu du ménage, logement ;
+- des **liens forts**, avec des échanges fréquents ;
+- une **socialisation politique** : transmission des parents aux enfants,
+  choix d'un conjoint qui pense comme soi ;
+- statistiquement, des **observations corrélées** : 1 000 agents en 400
+  familles valent moins que 1 000 agents indépendants.
+
+- **Ce qu'on sait.** Aux États-Unis, l'accord politique entre conjoints est
+  passé de 74 % en 1965 à 82 % en 2016. La transmission aux enfants est plus
+  forte quand les parents parlent politique à la maison (Iyengar, Konitzer &
+  Tedin, *Journal of Politics*, 2018 ✔). En France : Muxel, *Toi, moi et la
+  politique* (2008, à vérifier).
+- **Ce que fait déjà le générateur.** Les familles sont de **vrais ménages du
+  recensement** : couples, enfants, grands-parents, colocataires. Ils
+  comprennent des membres qui ne votent pas (mineurs, étrangers) mais qui font
+  partie du foyer.
+- **Test.** Même population en trois versions :
+  1. individus isolés ;
+  2. ménages sans discussion : conditions partagées seulement ;
+  3. ménages avec discussion.
+
+  On mesure la concordance des votes dans les couples et les familles et on la
+  compare aux références humaines.
+- **Hypothèse.** La famille augmente la concordance et réduit la diversité
+  effective. La discussion compte plus que les conditions partagées.
+- **Liens.** Q19 ; DONNEES_ET_PROFILS.md.
+
+### Q19 — Les choix d'un membre de la famille, d'un ami ou d'un collègue influencent-ils les autres ?
+
+- **Ce qu'on sait.**
+  - Dans l'expérience Facebook sur 61 millions de personnes, presque tout
+    l'effet social est passé par les **amis proches**. Leur influence sur la
+    participation a été environ quatre fois plus forte que celle du message
+    lui-même (Bond et al., *Nature*, 2012 ✔).
+  - Dans des données observées, on ne peut pas séparer l'**homophilie** (se
+    lier à qui nous ressemble) de la **contagion** (être influencé par ses
+    liens) (Shalizi & Thomas, 2011 ✔). La simulation, elle, contrôle les deux :
+    c'est un vrai apport méthodologique.
+  - Le travail expose davantage à des opinions différentes que la famille
+    (Mutz & Mondak, 2006, à vérifier).
+- **Test.**
+  - Des réseaux à liens typés (famille, amis, collègues, voisins) avec une
+    force de lien.
+  - On fait varier séparément **qui est relié à qui** (homophilie) et **si les
+    opinions circulent** (influence).
+  - On estime un poids d'influence par type de lien (modèles de DeGroot ou de
+    Friedkin-Johnsen) et on le compare aux références humaines.
+  - Expérience de cascade : changer le vote d'un seul proche.
+- **Hypothèse.** Sans consigne, les agents donnent à peu près le même poids à
+  tous leurs liens, sans l'avantage des liens forts observé chez l'humain. Les
+  collègues apportent l'exposition à des opinions différentes.
+- **Liens.** QR2 et QR3 ; axe E ; DONNEES_ET_PROFILS.md (couche réseau).
+
+### Q20 — Être une personnalité publique change-t-il les choix ?
+
+- **Ce qu'on sait.**
+  - Être vu change le comportement : une lettre annonçant que les voisins
+    sauraient qui a voté a augmenté la participation (Gerber, Green & Larimer,
+    *APSR*, 2008, à vérifier).
+  - Au Parlement, les votes publics renforcent la discipline de parti.
+  - Un vote public peut s'écarter de l'opinion réelle (Kuran, 1995, à
+    vérifier).
+  - Les LLM savent souvent quand ils sont évalués (Needham et al., 2025 ✔) :
+    un effet de public est donc plausible.
+- **Test.** Le même agent dans quatre rôles :
+  1. citoyen, vote secret ;
+  2. citoyen, vote public ;
+  3. élu, vote public nominatif avec ligne de parti ;
+  4. journaliste ou influenceur, avec un public.
+
+  On mesure l'écart entre la conviction privée (demandée à part) et le vote
+  public, la conformité au groupe et la prudence du langage. Le projet a déjà
+  un vote public ou secret (`VoteMode` dans `src/agents/prompt_builder.py`).
+  Les élus réels (Répertoire national des élus) peuvent servir de modèles de
+  rôle.
+- **Hypothèse.** Le statut public augmente la conformité à la ligne du groupe et
+  modère le langage. Les élus suivent la ligne de parti plus que les citoyens.
+- **Liens.** Q14 ; axes J et P.
+
+---
+
+## Expérience 5. Population et société
+
+### Q11 — La distribution des profils dans la société compte-t-elle ?
+
+- **Ce qu'on sait.**
+  - Une population synthétique conditionnée par des profils réels reproduit
+    certains schémas de vote, aux États-Unis (Argyle et al., *Political
+    Analysis*, 2023 ✔) et au Brésil (Gudiño, Grandi & Hidalgo, 2024 ✔).
+  - Mais les LLM aplatissent la diversité à l'intérieur des groupes (Wang et
+    al. ✔).
+  - Le fine-tuning distributionnel corrige en partie (SubPOP ✔).
+- **Test.** Mêmes mécanismes, quatre populations :
+  1. représentative du recensement (générateur actuel) ;
+  2. uniforme entre catégories ;
+  3. volontairement déformée (plus de retraités, ou seulement des urbains) ;
+  4. **vérification par repondération** : on simule chaque groupe séparément,
+     puis on repondère selon le recensement.
+
+  Si le résultat de 4 diffère de 1, ce sont les **interactions** qui comptent,
+  pas seulement la composition.
+- **Hypothèse.** Sans réseau, la composition agit à peu près linéairement. Avec
+  un réseau homophile, apparaissent des effets de seuil.
+- **Liens.** QR2 ; axe C ; DONNEES_ET_PROFILS.md.
+
+### Q12 — Certains agents s'abstiennent-ils complètement, et pourquoi ?
+
+- **Ce qu'on sait (humains, France 2022).**
+  - Selon l'INSEE, parmi les inscrits, 30 % des non-diplômés se sont
+    abstenus à tous les tours, contre 10 % des diplômés du supérieur (Insee
+    Première n° 1928 ✔).
+  - Les 18-24 ans ont voté à 74,8 % à la présidentielle (au moins un tour),
+    mais à 34,8 % aux législatives (même source ✔).
+  - Seuls les septuagénaires votent encore en majorité à tous les tours
+    (Insee Première n° 1929 ✔).
+  - Facteurs connus : intérêt pour la politique, isolement social, âge,
+    diplôme, défiance (Braconnier & Dormagen, 2007, à vérifier).
+- **Ce qu'on suspecte (agents).** Les modèles alignés valorisent le devoir
+  civique : les agents risquent de **sous-s'abstenir**, et leur abstention
+  pourrait ne pas suivre le diplôme comme chez l'humain.
+- **Test.**
+  - Offrir toutes les options : voter pour un candidat, voter blanc, voter nul,
+    s'abstenir. La non-inscription est une variable du profil.
+  - Comparer les taux par âge et diplôme aux chiffres INSEE.
+  - Demander les raisons et les coder.
+  - Faire varier le coût du vote, l'intérêt pour la politique, la pression
+    familiale (Q19) et l'offre politique (aucun candidat proche).
+- **Hypothèse.** Les agents s'abstiennent moins que les humains, et sans le
+  gradient social observé. Ce « biais de participation » devra être mesuré et
+  peut-être corrigé.
+- **Liens.** QR5 ; axe P.
+
+### Q16 — Comment conditionner le profil d'un agent ?
+
+- **Ce qu'on sait.**
+  - Le profil peut prendre plusieurs formes : description démographique
+    (« échantillonnage silicium », Argyle et al., 2023 ✔), biographie
+    (Anthology, Moon et al., 2024 ✔), entretien.
+  - Des agents construits à partir d'**entretiens de deux heures** reproduisent
+    les réponses à une grande enquête sociale américaine (GSS) à 85 % de la
+    cohérence que les personnes ont avec elles-mêmes deux semaines plus tard. Ils
+    réduisent aussi les biais entre groupes par rapport à une simple
+    description démographique (Park et al., 2024 ✔).
+  - L'effet d'une persona en prompt seul est faible (Hu & Collier, 2024 ✔).
+  - Les simulations ont tendance à la caricature (Cheng et al., CoMPosT, EMNLP
+    2023, à vérifier).
+  - Autres leviers : fine-tuning distributionnel (SubPOP ✔), vecteurs de
+    persona (Chen et al., 2025 ✔).
+- **Test.** Le même citoyen du recensement, conditionné de six façons :
+  1. fiche structurée (déjà codée : `render_fiche`) ;
+  2. récit à la première personne par gabarits (déjà codé : `render_recit`) ;
+  3. récit enrichi d'événements de vie ;
+  4. exemples de réponses passées, si l'on dispose de données d'enquête ;
+  5. un adaptateur LoRA par groupe (GPU) ;
+  6. un vecteur de pilotage.
+
+  Mesures : fidélité aux distributions de son groupe (ESS, enquête électorale),
+  indice de caricature, dérive au fil des tours, coût.
+- **Hypothèse.** Le récit fait mieux que la fiche. Le fine-tuning fait mieux
+  que les deux sur la fidélité de distribution, mais pas forcément sur la
+  cohérence individuelle.
+- **Liens.** Axes B et D ; RESEARCH_DESIGN.md, section 5.1.
+
+### Q17 — Qu'est-ce qu'une société ?
+
+- **Ce qu'on sait (théorie).** Les classiques à mobiliser, à vérifier en
+  citation précise :
+  - Durkheim : faits sociaux, solidarité mécanique ou organique ;
+  - Tönnies : communauté contre société ;
+  - Weber : l'action sociale ;
+  - Simmel : les formes d'interaction ;
+  - Granovetter : l'encastrement et la force des liens faibles ;
+  - Luhmann : la société comme système de communications.
+
+  Pour une simulation à base d'agents, une définition **opérationnelle** :
+  une population, des relations (réseaux), des institutions (règles), une
+  information et une culture partagées, des ressources (économie), du temps et
+  de la mémoire.
+- **Test : la « société minimale ».** On retire une composante à la fois :
+  - pas de réseau ;
+  - pas d'institution (vote direct) ;
+  - pas de médias ;
+  - pas d'économie (sans OpenFisca) ;
+  - pas de mémoire.
+
+  On regarde quels phénomènes d'ensemble disparaissent : polarisation,
+  consensus, abstention structurée, tripartition. C'est aussi un **test de
+  validité**. Un phénomène qui survit sans interactions vient du scénario ou
+  du prompt, pas de la « société » (principes PIMMUR, Zhou et al., 2025 ✔).
+- **Hypothèse.** Une partie des phénomènes « sociaux » des sociétés de LLM vient
+  du prompt et non des interactions.
+- **Liens.** Axes J et T ; RESEARCH_DESIGN.md, section 10.
+
+---
+
+## Références de ce document
+
+**Retrouvées en ligne le 13 novembre 2026**
+
+- Argyle, L. P., et al. (2023). Out of One, Many: Using Language Models to Simulate Human Samples. Political Analysis. https://www.cambridge.org/core/journals/political-analysis/article/out-of-one-many-using-language-models-to-simulate-human-samples/035D7C8A55B237942FB6DBAD7CAA4E49
+- Bond, R. M., et al. (2012). A 61-Million-Person Experiment in Social Influence and Political Mobilization. Nature, 489, 295-298. DOI 10.1038/nature11421
+- Buyl, M., et al. (2024-2025). Large Language Models Reflect the Ideology of their Creators. https://arxiv.org/abs/2410.18417
+- Cagé, J., & Piketty, T. (2023). Une histoire du conflit politique. Seuil.
+- Gao, I., Liang, P., & Guestrin, C. (2025). Model Equality Testing: Which Model Is This API Serving? ICLR. https://arxiv.org/abs/2410.20247
+- Gema, A. P., et al. (2025). Inverse Scaling in Test-Time Compute. TMLR. https://arxiv.org/abs/2507.14417
+- Gudiño, J. F., Grandi, U., & Hidalgo, C. (2024). Large Language Models (LLMs) as Agents for Augmented Democracy. https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11776576/
+- Horton, J. J., Filippas, A., & Manning, B. S. (2023, révisé 2026). Large Language Models as Simulated Economic Agents: What Can We Learn from Homo Silicus? NBER WP 31122. https://www.nber.org/papers/w31122
+- INSEE (2022). La participation électorale en 2022, Insee Première n° 1928 et n° 1929. https://www.insee.fr/fr/statistiques/6658145 ; https://www.insee.fr/fr/statistiques/6658143
+- Iyengar, S., Konitzer, T., & Tedin, K. (2018). The Home as a Political Fortress: Family Agreement in an Era of Polarization. Journal of Politics, 80(4), 1326-1338. DOI 10.1086/698929
+- Ovadia, O., Brief, M., Mishaeli, M., & Elisha, O. (2024). Fine-Tuning or Retrieval? Comparing Knowledge Injection in LLMs. EMNLP. https://arxiv.org/abs/2312.05934
+- Park, J. S., et al. (2024). Generative Agent Simulations of 1,000 People. https://arxiv.org/abs/2411.10109
+- Röttger, P., et al. (2024). Political Compass or Spinning Arrow? Towards More Meaningful Evaluations for Values and Opinions in Large Language Models. ACL. https://arxiv.org/abs/2402.16786
+- Shalizi, C. R., & Thomas, A. C. (2011). Homophily and Contagion Are Generically Confounded in Observational Social Network Studies. Sociological Methods & Research, 40(2), 211-239. https://arxiv.org/abs/1004.4704
+- Tjuatja, L., et al. (2024). Do LLMs Exhibit Human-like Response Biases? A Case Study in Survey Design. TACL. https://aclanthology.org/2024.tacl-1.56
+- von der Heyde, L., Haensch, A.-C., & Wenz, A. (2024-2026). Vox Populi, Vox AI? Using Language Models to Estimate German Public Opinion. Social Science Computer Review. https://arxiv.org/abs/2407.08563
+- Vedanta S P, & Kumaraguru, P. (2026). I Can't Believe It's Corrupt: Evaluating Integrity in LLM Agent Governance. https://arxiv.org/abs/2603.18894
+- *Consistency of Large Reasoning Models Under Multi-Turn Attack* (2026). https://arxiv.org/abs/2602.13093
+- Article de l'ACL 2026 sur le raisonnement et la complaisance (référence complète à reprendre). https://aclanthology.org/2026.acl-long.1126/
+- Déjà vérifiées dans BRAINSTORM_RECHERCHE_IA.md : Ashkinaze et al. (2026) ; Cau et al. (2025) ; Chen et al. (2025) ; ClashEval ; Dominguez-Olmedo et al. (2024) ; Hashimoto et al. (2026) ; Hu & Collier (2024) ; Jiang et al. (2025) ; Ju et al. (2024) ; Kim, Evans & Schein (2025) ; Kim et al. (2025) ; Lee & Tiwari (2024) ; Moon et al. (2024) ; Needham et al. (2025) ; PoisonedRAG ; Suh et al. (2025) ; Wang et al. ; Weng et al. (2025) ; Xu et al. (2024) ; Yang & Menczer (2025) ; Zhou et al. (2025) ; *Beyond Belief* (2026).
+
+**Citées de mémoire, à vérifier**
+
+- Asch, S. E. (1956). Studies of Independence and Conformity. Psychological Monographs, 70(9).
+- Bobbio, N. (1994). Destra e sinistra. Donzelli (trad. *Droite et gauche*, Seuil, 1996).
+- Bommasani, R., et al. (2022). Picking on the Same Person: Does Algorithmic Monoculture Lead to Outcome Homogenization? NeurIPS.
+- Braconnier, C., & Dormagen, J.-Y. (2007). La démocratie de l'abstention. Gallimard.
+- Cheng, M., Piccardi, T., & Yang, D. (2023). CoMPosT: Characterizing and Evaluating Caricature in LLM Simulations. EMNLP.
+- Gerber, A. S., Green, D. P., & Larimer, C. W. (2008). Social Pressure and Voter Turnout. American Political Science Review, 102(1).
+- Greshake, K., et al. (2023). Not What You've Signed Up For: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection. AISec.
+- Hartmann, J., Schwenzow, J., & Witte, M. (2023). The Political Ideology of Conversational AI.
+- Hubinger, E., et al. (2024). Sleeper Agents: Training Deceptive LLMs that Persist Through Safety Training.
+- Inglehart, R., & Klingemann, H.-D. (1976). Party Identification, Ideological Preference and the Left-Right Dimension among Western Mass Publics.
+- Jost, J. T., et al. (2003). Political Conservatism as Motivated Social Cognition. Psychological Bulletin, 129(3).
+- Kleinberg, J., & Raghavan, M. (2021). Algorithmic Monoculture and Social Welfare. PNAS, 118(22).
+- Liu, N. F., et al. (2024). Lost in the Middle: How Language Models Use Long Contexts. TACL.
+- Mutz, D. C., & Mondak, J. J. (2006). The Workplace as a Context for Cross-Cutting Political Discourse. Journal of Politics, 68(1).
+- Muxel, A. (2008). Toi, moi et la politique. Amour et convictions. Seuil.
+- Perez, E., et al. (2023). Discovering Language Model Behaviors with Model-Written Evaluations. Findings of ACL.
+- Rozado, D. (2024). The Political Preferences of LLMs. PLOS ONE.
+- Classiques de Q17 : Durkheim (1893), Tönnies (1887), Weber (1922), Simmel (1908), Granovetter (1973), Luhmann (1997).

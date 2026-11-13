@@ -103,7 +103,12 @@ class DebateService:
         max_rounds: int = 5,
         convergence_threshold: int | None = None,
     ) -> str:
-        ids = agent_ids or sorted(self._agents)
+        ids = sorted(self._agents) if agent_ids is None else agent_ids
+        if not ids or len(ids) != len(set(ids)):
+            raise ValueError("Population must be nonempty with unique agent ids")
+        threshold = len(ids) if convergence_threshold is None else convergence_threshold
+        if not 1 <= threshold <= len(ids):
+            raise ValueError("Convergence threshold must be between 1 and population size")
         missing = [i for i in ids if i not in self._agents]
         if missing:
             raise KeyError(f"unknown agent ids: {missing}")
@@ -113,7 +118,7 @@ class DebateService:
             topic_id,
             configuration=configuration,
             max_rounds=max_rounds,
-            convergence_threshold=convergence_threshold or len(agents),
+            convergence_threshold=threshold,
             use_rag=configuration in (Configuration.C_HETERO_RAG, Configuration.D_HETERO_RAG_FT),
         )
 

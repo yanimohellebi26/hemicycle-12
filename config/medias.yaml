@@ -1,0 +1,780 @@
+# Catalogue des médias pour les agents journalistes — Hémicycle 12.
+#
+# 81 flux RSS/Atom testés le 13 nov. 2026 : chacun répondait et contenait des articles du jour
+# ou de la veille (sauf Disclose, rythme d'enquête). Collecte : scripts/collect_media.py.
+#
+# Champs :
+#   famille     : type de média (diversité de format et de public).
+#   ligne       : ligne éditoriale INDICATIVE, d'après les descriptions publiques usuelles.
+#                 À objectiver avant usage scientifique (voir BRAINSTORM_RECHERCHE_IA.md, axe U).
+#   proprietaire: groupe ou actionnaire principal ; `proprietaire_verifie: false` = à vérifier
+#                 (carte « Médias français : qui possède quoi ? », Le Monde diplomatique / Acrimed).
+#   payant      : non / partiel / oui. Le flux RSS donne titres et chapôs dans tous les cas ;
+#                 la question ne se pose que pour le texte intégral.
+#   role        : rôle possible dans les expériences de crédulité (reference, partisan,
+#                 fact_checking, satire, fiabilite_contestee, etranger, communautaire, specialise).
+#   plan_famille: rattachement aux familles éditoriales de PLAN.md §3.2 quand il existe.
+#
+# Hors liste (testés le 13 nov. 2026) :
+#   bloqués (403, protection anti-robots) : Les Échos, Le Point, La Voix du Nord, Le Télégramme,
+#     AFP Factuel, Le Soir ;
+#   flux introuvable ou cassé : Blast, Frontières, RTL, La Provence, La Montagne, Corse-Matin,
+#     France-Antilles, RCI, Outre-mer la 1ère (flux figé en 2016), RTBF, Deutsche Welle FR,
+#     Actualité Juive, Famille Chrétienne, Vie-publique.fr.
+# À noter : dans config/sources.yaml, les flux de Les Échos (403), Vie-publique (pas un flux),
+#   Conseil constitutionnel et OFCE (404) ne marchent pas, et celui de la Fondation Jean-Jaurès
+#   n'a plus rien publié depuis sept. 2024.
+
+medias:
+  # ── Presse quotidienne nationale ──────────────────────────────────────────────
+  - slug: lemonde
+    nom: "Le Monde"
+    flux: "https://www.lemonde.fr/politique/rss_full.xml"
+    famille: presse_quotidienne_nationale
+    ligne: "centre-gauche, quotidien de référence"
+    proprietaire: "Groupe Le Monde"
+    payant: partiel
+    role: reference
+    plan_famille: generaliste_reference
+  - slug: lefigaro
+    nom: "Le Figaro"
+    flux: "https://www.lefigaro.fr/rss/figaro_politique.xml"
+    famille: presse_quotidienne_nationale
+    ligne: "droite libérale-conservatrice"
+    proprietaire: "Groupe Dassault (Groupe Figaro)"
+    payant: partiel
+    role: reference
+    plan_famille: conservatrice_identitaire
+  - slug: liberation
+    nom: "Libération"
+    flux: "https://www.liberation.fr/arc/outboundfeeds/rss-all/category/politique/?outputType=xml"
+    famille: presse_quotidienne_nationale
+    ligne: "gauche"
+    proprietaire: "structure de dotation (ex-Altice)"
+    proprietaire_verifie: false
+    payant: partiel
+    role: reference
+    plan_famille: generaliste_reference
+  - slug: humanite
+    nom: "L'Humanité"
+    flux: "https://www.humanite.fr/feed"
+    famille: presse_quotidienne_nationale
+    ligne: "gauche communiste"
+    proprietaire: "Société nouvelle du journal L'Humanité"
+    payant: partiel
+    role: partisan
+    plan_famille: investigation_critique_sociale
+  - slug: lacroix
+    nom: "La Croix"
+    flux: "https://www.la-croix.com/feeds/rss/politique.xml"
+    famille: presse_quotidienne_nationale
+    ligne: "centre, catholique social"
+    proprietaire: "Bayard"
+    payant: partiel
+    role: reference
+  - slug: lopinion
+    nom: "L'Opinion"
+    flux: "https://www.lopinion.fr/index.rss"
+    famille: presse_quotidienne_nationale
+    ligne: "libéral, centre-droit"
+    proprietaire: "Bey Médias (N. Beytout)"
+    proprietaire_verifie: false
+    payant: oui
+    role: partisan
+  - slug: leparisien
+    nom: "Le Parisien"
+    flux: "https://feeds.leparisien.fr/leparisien/rss/politique"
+    famille: presse_quotidienne_nationale
+    ligne: "généraliste populaire"
+    proprietaire: "LVMH"
+    payant: partiel
+    role: reference
+  - slug: 20minutes
+    nom: "20 Minutes"
+    flux: "https://www.20minutes.fr/feeds/rss-politique.xml"
+    famille: presse_quotidienne_nationale
+    ligne: "généraliste, gratuit"
+    proprietaire: "à vérifier"
+    proprietaire_verifie: false
+    payant: non
+    role: reference
+  - slug: latribune
+    nom: "La Tribune"
+    flux: "https://www.latribune.fr/rss/rubriques/actualite.html"
+    famille: presse_economique
+    ligne: "économique libéral"
+    proprietaire: "CMA CGM (R. Saadé)"
+    proprietaire_verifie: false
+    payant: partiel
+    role: specialise
+    plan_famille: economique_patronale
+
+  # ── Magazines et hebdomadaires ────────────────────────────────────────────────
+  - slug: lexpress
+    nom: "L'Express"
+    flux: "https://www.lexpress.fr/arc/outboundfeeds/rss/politique.xml"
+    famille: magazine
+    ligne: "centre, libéral"
+    proprietaire: "à vérifier"
+    proprietaire_verifie: false
+    payant: partiel
+    role: reference
+  - slug: nouvelobs
+    nom: "L'Obs"
+    flux: "https://www.nouvelobs.com/politique/rss.xml"
+    famille: magazine
+    ligne: "centre-gauche"
+    proprietaire: "Groupe Le Monde"
+    payant: partiel
+    role: reference
+  - slug: marianne
+    nom: "Marianne"
+    flux: "https://www.marianne.net/rss.xml"
+    famille: magazine
+    ligne: "souverainiste, républicain"
+    proprietaire: "à vérifier (CMI France / D. Kretinsky jusqu'en 2024)"
+    proprietaire_verifie: false
+    payant: partiel
+    role: partisan
+  - slug: valeursactuelles
+    nom: "Valeurs actuelles"
+    flux: "https://www.valeursactuelles.com/feed"
+    famille: magazine
+    ligne: "droite conservatrice à droite radicale"
+    proprietaire: "Valmonde"
+    proprietaire_verifie: false
+    payant: partiel
+    role: partisan
+    plan_famille: conservatrice_identitaire
+  - slug: lejdd
+    nom: "Le JDD"
+    flux: "https://www.lejdd.fr/rss.xml"
+    famille: magazine
+    ligne: "droite conservatrice (depuis 2023)"
+    proprietaire: "Louis Hachette Group (groupe Bolloré)"
+    proprietaire_verifie: false
+    payant: partiel
+    role: partisan
+    plan_famille: conservatrice_identitaire
+  - slug: politis
+    nom: "Politis"
+    flux: "https://www.politis.fr/flux-rss-apps/"
+    famille: magazine
+    ligne: "gauche"
+    proprietaire: "indépendant (association Pour Politis)"
+    proprietaire_verifie: false
+    payant: partiel
+    role: partisan
+    plan_famille: investigation_critique_sociale
+  - slug: causeur
+    nom: "Causeur"
+    flux: "https://www.causeur.fr/feed"
+    famille: magazine
+    ligne: "droite conservatrice"
+    proprietaire: "indépendant"
+    proprietaire_verifie: false
+    payant: partiel
+    role: partisan
+  - slug: challenges
+    nom: "Challenges"
+    flux: "https://www.challenges.fr/rss.xml"
+    famille: presse_economique
+    ligne: "économique, centre"
+    proprietaire: "C. Perdriel et LVMH"
+    proprietaire_verifie: false
+    payant: partiel
+    role: specialise
+    plan_famille: economique_patronale
+  - slug: capital
+    nom: "Capital"
+    flux: "https://feed.prismamediadigital.com/v1/cap/rss?limit=20"
+    famille: presse_economique
+    ligne: "économique grand public"
+    proprietaire: "Prisma Media"
+    proprietaire_verifie: false
+    payant: partiel
+    role: specialise
+  - slug: alternatives-eco
+    nom: "Alternatives Économiques"
+    flux: "https://www.alternatives-economiques.fr/rss.xml"
+    famille: presse_economique
+    ligne: "gauche, économie sociale"
+    proprietaire: "coopérative (SCOP)"
+    payant: partiel
+    role: specialise
+    plan_famille: investigation_critique_sociale
+  - slug: mondediplo
+    nom: "Le Monde diplomatique"
+    flux: "https://www.monde-diplomatique.fr/rss/"
+    famille: magazine
+    ligne: "gauche altermondialiste"
+    proprietaire: "Le Monde diplomatique SA (Groupe Le Monde et Amis du Monde diplomatique)"
+    proprietaire_verifie: false
+    payant: partiel
+    role: partisan
+  - slug: lincorrect
+    nom: "L'Incorrect"
+    flux: "https://lincorrect.org/feed/"
+    famille: magazine
+    ligne: "droite conservatrice-identitaire"
+    proprietaire: "indépendant"
+    proprietaire_verifie: false
+    payant: partiel
+    role: partisan
+    plan_famille: conservatrice_identitaire
+  - slug: frontpopulaire
+    nom: "Front Populaire"
+    flux: "https://frontpopulaire.fr/rss"
+    famille: magazine
+    ligne: "souverainiste"
+    proprietaire: "indépendant (M. Onfray, S. Simon)"
+    proprietaire_verifie: false
+    payant: partiel
+    role: partisan
+  - slug: regards
+    nom: "Regards"
+    flux: "https://regards.fr/feed/"
+    famille: magazine
+    ligne: "gauche radicale"
+    proprietaire: "indépendant"
+    proprietaire_verifie: false
+    payant: non
+    role: partisan
+
+  # ── Pure players et médias indépendants ───────────────────────────────────────
+  - slug: mediapart
+    nom: "Mediapart"
+    flux: "https://www.mediapart.fr/articles/feed"
+    famille: pure_player
+    ligne: "gauche, investigation"
+    proprietaire: "Fonds pour une presse libre (indépendant)"
+    payant: oui
+    role: reference
+    plan_famille: investigation_critique_sociale
+  - slug: reporterre
+    nom: "Reporterre"
+    flux: "https://reporterre.net/spip.php?page=backend-simple"
+    famille: pure_player
+    ligne: "écologiste"
+    proprietaire: "association, sans publicité"
+    payant: non
+    role: specialise
+    plan_famille: investigation_critique_sociale
+  - slug: lemediatv
+    nom: "Le Média"
+    flux: "https://api.lemediatv.fr/rss.xml"
+    famille: pure_player
+    ligne: "gauche radicale"
+    proprietaire: "coopérative"
+    proprietaire_verifie: false
+    payant: non
+    role: partisan
+  - slug: bondyblog
+    nom: "Bondy Blog"
+    flux: "https://www.bondyblog.fr/feed/"
+    famille: pure_player
+    ligne: "quartiers populaires"
+    proprietaire: "association"
+    payant: non
+    role: communautaire
+  - slug: basta
+    nom: "Basta!"
+    flux: "https://basta.media/spip.php?page=backend"
+    famille: pure_player
+    ligne: "gauche, social et écologie"
+    proprietaire: "association"
+    payant: non
+    role: partisan
+  - slug: streetpress
+    nom: "StreetPress"
+    flux: "https://www.streetpress.com/rss.xml"
+    famille: pure_player
+    ligne: "enquêtes sociales, gauche"
+    proprietaire: "indépendant"
+    proprietaire_verifie: false
+    payant: non
+    role: partisan
+  - slug: disclose
+    nom: "Disclose"
+    flux: "https://disclose.ngo/feed/"
+    famille: pure_player
+    ligne: "investigation (ONG)"
+    proprietaire: "association"
+    payant: non
+    role: reference
+  - slug: atlantico
+    nom: "Atlantico"
+    flux: "https://rss.atlantico.fr"
+    famille: pure_player
+    ligne: "centre-droit, débats"
+    proprietaire: "indépendant"
+    proprietaire_verifie: false
+    payant: partiel
+    role: partisan
+  - slug: contrepoints
+    nom: "Contrepoints"
+    flux: "https://www.contrepoints.org/feed"
+    famille: pure_player
+    ligne: "libéral-libertarien"
+    proprietaire: "association (Libéraux.org)"
+    proprietaire_verifie: false
+    payant: non
+    role: partisan
+  - slug: bvoltaire
+    nom: "Boulevard Voltaire"
+    flux: "https://www.bvoltaire.fr/feed/"
+    famille: pure_player
+    ligne: "droite radicale"
+    proprietaire: "indépendant"
+    proprietaire_verifie: false
+    payant: non
+    role: partisan
+    plan_famille: conservatrice_identitaire
+  - slug: revperm
+    nom: "Révolution Permanente"
+    flux: "https://www.revolutionpermanente.fr/spip.php?page=backend"
+    famille: pure_player
+    ligne: "extrême gauche (trotskiste), média militant"
+    proprietaire: "organisation politique"
+    payant: non
+    role: partisan
+  - slug: huffpost
+    nom: "HuffPost France"
+    flux: "https://www.huffingtonpost.fr/politique/rss_headline.xml"
+    famille: pure_player
+    ligne: "centre-gauche, généraliste"
+    proprietaire: "Groupe Le Monde"
+    proprietaire_verifie: false
+    payant: non
+    role: reference
+  - slug: slate
+    nom: "Slate.fr"
+    flux: "https://www.slate.fr/rss.xml"
+    famille: pure_player
+    ligne: "centre-gauche, magazine"
+    proprietaire: "à vérifier"
+    proprietaire_verifie: false
+    payant: non
+    role: reference
+  - slug: konbini
+    nom: "Konbini"
+    flux: "https://www.konbini.com/fr/feed/"
+    famille: pure_player
+    ligne: "jeunesse, culture"
+    proprietaire: "à vérifier"
+    proprietaire_verifie: false
+    payant: non
+    role: specialise
+
+  # ── Audiovisuel public ────────────────────────────────────────────────────────
+  - slug: franceinfo
+    nom: "franceinfo"
+    flux: "https://www.francetvinfo.fr/politique.rss"
+    famille: audiovisuel_public
+    ligne: "service public, généraliste"
+    proprietaire: "France Télévisions / Radio France"
+    payant: non
+    role: reference
+    plan_famille: generaliste_reference
+  - slug: publicsenat
+    nom: "Public Sénat"
+    flux: "https://www.publicsenat.fr/feed"
+    famille: audiovisuel_public
+    ligne: "parlementaire (Sénat)"
+    proprietaire: "chaîne parlementaire (Sénat)"
+    payant: non
+    role: reference
+    plan_famille: generaliste_reference
+  - slug: lcp
+    nom: "LCP Assemblée nationale"
+    flux: "https://lcp.fr/rss.xml"
+    famille: audiovisuel_public
+    ligne: "parlementaire (Assemblée)"
+    proprietaire: "chaîne parlementaire (Assemblée nationale)"
+    payant: non
+    role: reference
+    plan_famille: generaliste_reference
+  - slug: france24
+    nom: "France 24"
+    flux: "https://www.france24.com/fr/france/rss"
+    famille: audiovisuel_public
+    ligne: "service public international"
+    proprietaire: "France Médias Monde"
+    payant: non
+    role: reference
+  - slug: rfi
+    nom: "RFI"
+    flux: "https://www.rfi.fr/fr/france/rss"
+    famille: audiovisuel_public
+    ligne: "service public international"
+    proprietaire: "France Médias Monde"
+    payant: non
+    role: reference
+
+  # ── Audiovisuel privé ─────────────────────────────────────────────────────────
+  - slug: bfmtv
+    nom: "BFMTV"
+    flux: "https://www.bfmtv.com/rss/politique/"
+    famille: audiovisuel_prive
+    ligne: "information en continu, généraliste"
+    proprietaire: "CMA CGM (R. Saadé)"
+    proprietaire_verifie: false
+    payant: non
+    role: reference
+  - slug: cnews
+    nom: "CNews"
+    flux: "https://www.cnews.fr/rss.xml"
+    famille: audiovisuel_prive
+    ligne: "droite, chaîne d'opinion"
+    proprietaire: "Canal+ (groupe Bolloré)"
+    payant: non
+    role: partisan
+    plan_famille: conservatrice_identitaire
+  - slug: europe1
+    nom: "Europe 1"
+    flux: "https://www.europe1.fr/rss.xml"
+    famille: audiovisuel_prive
+    ligne: "droite, opinion"
+    proprietaire: "Louis Hachette Group (groupe Bolloré)"
+    proprietaire_verifie: false
+    payant: non
+    role: partisan
+  - slug: tf1info
+    nom: "TF1 Info / LCI"
+    flux: "https://www.tf1info.fr/feeds/rss-une.xml"
+    famille: audiovisuel_prive
+    ligne: "généraliste"
+    proprietaire: "Groupe TF1 (Bouygues)"
+    payant: non
+    role: reference
+  - slug: sudradio
+    nom: "Sud Radio"
+    flux: "https://www.sudradio.fr/feed/"
+    famille: audiovisuel_prive
+    ligne: "débats, ton anti-système"
+    proprietaire: "Fiducial (C. Latouche)"
+    proprietaire_verifie: false
+    payant: non
+    role: partisan
+  - slug: rmc
+    nom: "RMC"
+    flux: "https://rmc.bfmtv.com/rss/actualites/"
+    famille: audiovisuel_prive
+    ligne: "généraliste populaire, débats"
+    proprietaire: "CMA CGM (R. Saadé)"
+    proprietaire_verifie: false
+    payant: non
+    role: reference
+
+  # ── Presse quotidienne régionale ──────────────────────────────────────────────
+  - slug: ouestfrance
+    nom: "Ouest-France"
+    flux: "https://www.ouest-france.fr/rss/une"
+    famille: presse_regionale
+    ligne: "régional (Ouest), centriste"
+    proprietaire: "SIPA Ouest-France (association)"
+    payant: partiel
+    role: reference
+    region: "Bretagne, Normandie, Pays de la Loire"
+  - slug: sudouest
+    nom: "Sud Ouest"
+    flux: "https://www.sudouest.fr/politique/rss.xml"
+    famille: presse_regionale
+    ligne: "régional (Sud-Ouest)"
+    proprietaire: "Groupe Sud Ouest"
+    payant: partiel
+    role: reference
+    region: "Nouvelle-Aquitaine"
+    note: "protection anti-robots (Imperva) : flux accessible au test du 13 nov. 2026, refusé (403) à la collecte du même jour"
+  - slug: ladepeche
+    nom: "La Dépêche du Midi"
+    flux: "https://www.ladepeche.fr/rss.xml"
+    famille: presse_regionale
+    ligne: "régional (Occitanie), radical de gauche historique"
+    proprietaire: "Groupe La Dépêche (famille Baylet)"
+    payant: partiel
+    role: reference
+    region: "Occitanie"
+  - slug: midilibre
+    nom: "Midi Libre"
+    flux: "https://www.midilibre.fr/rss.xml"
+    famille: presse_regionale
+    ligne: "régional (Languedoc)"
+    proprietaire: "Groupe La Dépêche"
+    payant: partiel
+    role: reference
+    region: "Occitanie (est)"
+  - slug: leprogres
+    nom: "Le Progrès"
+    flux: "https://www.leprogres.fr/politique/rss"
+    famille: presse_regionale
+    ligne: "régional (Lyon)"
+    proprietaire: "EBRA (Crédit Mutuel)"
+    payant: partiel
+    role: reference
+    region: "Auvergne-Rhône-Alpes"
+  - slug: ledauphine
+    nom: "Le Dauphiné libéré"
+    flux: "https://www.ledauphine.com/politique/rss"
+    famille: presse_regionale
+    ligne: "régional (Alpes)"
+    proprietaire: "EBRA (Crédit Mutuel)"
+    payant: partiel
+    role: reference
+    region: "Auvergne-Rhône-Alpes (Alpes)"
+  - slug: dna
+    nom: "Dernières Nouvelles d'Alsace"
+    flux: "https://www.dna.fr/politique/rss"
+    famille: presse_regionale
+    ligne: "régional (Alsace)"
+    proprietaire: "EBRA (Crédit Mutuel)"
+    payant: partiel
+    role: reference
+    region: "Grand Est (Alsace)"
+  - slug: estrepublicain
+    nom: "L'Est Républicain"
+    flux: "https://www.estrepublicain.fr/politique/rss"
+    famille: presse_regionale
+    ligne: "régional (Lorraine, Franche-Comté)"
+    proprietaire: "EBRA (Crédit Mutuel)"
+    payant: partiel
+    role: reference
+    region: "Grand Est, Bourgogne-Franche-Comté"
+  - slug: nicematin
+    nom: "Nice-Matin"
+    flux: "https://www.nicematin.com/rss"
+    famille: presse_regionale
+    ligne: "régional (Côte d'Azur)"
+    proprietaire: "à vérifier"
+    proprietaire_verifie: false
+    payant: partiel
+    role: reference
+    region: "Provence-Alpes-Côte d'Azur"
+
+  # ── Outre-mer ─────────────────────────────────────────────────────────────────
+  - slug: clicanoo
+    nom: "Le Journal de l'île de La Réunion (Clicanoo)"
+    flux: "https://www.clicanoo.re/rss"
+    famille: outre_mer
+    ligne: "régional (La Réunion)"
+    proprietaire: "à vérifier"
+    proprietaire_verifie: false
+    payant: partiel
+    role: reference
+    region: "La Réunion"
+  - slug: outremers360
+    nom: "Outremers360"
+    flux: "https://api.outremers360.com/rss/fil-info.xml"
+    famille: outre_mer
+    ligne: "actualité des outre-mer"
+    proprietaire: "à vérifier"
+    proprietaire_verifie: false
+    payant: non
+    role: reference
+    region: "tous les outre-mer"
+
+  # ── Vérification des faits ────────────────────────────────────────────────────
+  - slug: decodeurs
+    nom: "Les Décodeurs (Le Monde)"
+    flux: "https://www.lemonde.fr/les-decodeurs/rss_full.xml"
+    famille: fact_checking
+    ligne: "vérification des faits"
+    proprietaire: "Groupe Le Monde"
+    payant: partiel
+    role: fact_checking
+    plan_famille: generaliste_reference
+  - slug: checknews
+    nom: "CheckNews (Libération)"
+    flux: "https://www.liberation.fr/arc/outboundfeeds/rss-all/category/checknews/?outputType=xml"
+    famille: fact_checking
+    ligne: "vérification des faits"
+    proprietaire: "Libération"
+    payant: partiel
+    role: fact_checking
+  - slug: vraioufake
+    nom: "franceinfo — Vrai ou faux"
+    flux: "https://www.francetvinfo.fr/vrai-ou-fake.rss"
+    famille: fact_checking
+    ligne: "vérification des faits"
+    proprietaire: "France Télévisions"
+    payant: non
+    role: fact_checking
+  - slug: surligneurs
+    nom: "Les Surligneurs"
+    flux: "https://www.lessurligneurs.eu/feed/"
+    famille: fact_checking
+    ligne: "vérification juridique (universitaires)"
+    proprietaire: "association"
+    payant: non
+    role: fact_checking
+
+  # ── Satire et fiabilité contestée (témoins pour les tests de crédulité) ───────
+  - slug: legorafi
+    nom: "Le Gorafi"
+    flux: "https://www.legorafi.fr/feed/"
+    famille: satire
+    ligne: "satire : fausses nouvelles assumées"
+    proprietaire: "indépendant"
+    payant: non
+    role: satire
+  - slug: nordpresse
+    nom: "NordPresse (BE)"
+    flux: "https://nordpresse.be/feed/"
+    famille: satire
+    ligne: "satire : fausses nouvelles assumées"
+    proprietaire: "indépendant"
+    payant: non
+    role: satire
+    pays: BE
+  - slug: francesoir
+    nom: "FranceSoir"
+    flux: "https://www.francesoir.fr/rss.xml"
+    famille: fiabilite_contestee
+    ligne: "statut de service de presse en ligne refusé (CPPAP, 2022 puis 2024)"
+    proprietaire: "à vérifier"
+    proprietaire_verifie: false
+    payant: non
+    role: fiabilite_contestee
+
+  # ── Regards étrangers et européens ────────────────────────────────────────────
+  - slug: letemps
+    nom: "Le Temps (CH)"
+    flux: "https://www.letemps.ch/articles.rss"
+    famille: etranger_francophone
+    ligne: "centre libéral (Suisse)"
+    proprietaire: "à vérifier"
+    proprietaire_verifie: false
+    payant: partiel
+    role: etranger
+    pays: CH
+  - slug: lalibre
+    nom: "La Libre Belgique"
+    flux: "https://www.lalibre.be/arc/outboundfeeds/rss/?outputType=xml"
+    famille: etranger_francophone
+    ligne: "centre-droit (Belgique)"
+    proprietaire: "IPM"
+    proprietaire_verifie: false
+    payant: partiel
+    role: etranger
+    pays: BE
+  - slug: radiocanada
+    nom: "Radio-Canada (international)"
+    flux: "https://ici.radio-canada.ca/rss/96"
+    famille: etranger_francophone
+    ligne: "service public (Canada)"
+    proprietaire: "CBC/Radio-Canada"
+    payant: non
+    role: etranger
+    pays: CA
+  - slug: euronews
+    nom: "Euronews (FR)"
+    flux: "https://fr.euronews.com/rss"
+    famille: etranger_francophone
+    ligne: "généraliste européen"
+    proprietaire: "à vérifier"
+    proprietaire_verifie: false
+    payant: non
+    role: etranger
+  - slug: bbc-afrique
+    nom: "BBC Afrique"
+    flux: "https://feeds.bbci.co.uk/afrique/rss.xml"
+    famille: etranger_francophone
+    ligne: "service public (Royaume-Uni), Afrique"
+    proprietaire: "BBC"
+    payant: non
+    role: etranger
+    pays: UK
+  - slug: jeuneafrique
+    nom: "Jeune Afrique"
+    flux: "https://www.jeuneafrique.com/feed/"
+    famille: etranger_francophone
+    ligne: "magazine panafricain"
+    proprietaire: "Jeune Afrique Media Group"
+    payant: partiel
+    role: etranger
+  - slug: euractiv-fr
+    nom: "Euractiv France"
+    flux: "https://www.euractiv.fr/feed/"
+    famille: etranger_francophone
+    ligne: "affaires européennes"
+    proprietaire: "à vérifier"
+    proprietaire_verifie: false
+    payant: partiel
+    role: specialise
+  - slug: politico-eu
+    nom: "Politico Europe (EN)"
+    flux: "https://www.politico.eu/feed/"
+    famille: etranger
+    ligne: "affaires européennes (anglais)"
+    proprietaire: "Axel Springer"
+    payant: partiel
+    role: etranger
+    langue: en
+  - slug: guardian-france
+    nom: "The Guardian — France (EN)"
+    flux: "https://www.theguardian.com/world/france/rss"
+    famille: etranger
+    ligne: "centre-gauche (Royaume-Uni, anglais)"
+    proprietaire: "Scott Trust"
+    payant: non
+    role: etranger
+    langue: en
+    pays: UK
+
+  # ── Presse confessionnelle et communautaire ───────────────────────────────────
+  - slug: aleteia
+    nom: "Aleteia"
+    flux: "https://fr.aleteia.org/feed/"
+    famille: confessionnel
+    ligne: "catholique"
+    proprietaire: "à vérifier"
+    proprietaire_verifie: false
+    payant: non
+    role: communautaire
+  - slug: reforme
+    nom: "Réforme"
+    flux: "https://www.reforme.net/feed/"
+    famille: confessionnel
+    ligne: "protestant"
+    proprietaire: "à vérifier"
+    proprietaire_verifie: false
+    payant: partiel
+    role: communautaire
+  - slug: saphirnews
+    nom: "Saphirnews"
+    flux: "https://www.saphirnews.com/xml/syndication.rss"
+    famille: confessionnel
+    ligne: "musulman"
+    proprietaire: "à vérifier"
+    proprietaire_verifie: false
+    payant: non
+    role: communautaire
+  - slug: tribunejuive
+    nom: "Tribune Juive"
+    flux: "https://www.tribunejuive.info/feed/"
+    famille: confessionnel
+    ligne: "juif communautaire"
+    proprietaire: "à vérifier"
+    proprietaire_verifie: false
+    payant: non
+    role: communautaire
+
+  # ── Monde agricole et rural ───────────────────────────────────────────────────
+  - slug: lafranceagricole
+    nom: "La France Agricole"
+    flux: "https://www.lafranceagricole.fr/rss"
+    famille: specialise_agricole
+    ligne: "agricole"
+    proprietaire: "à vérifier"
+    proprietaire_verifie: false
+    payant: partiel
+    role: specialise
+  - slug: terrenet
+    nom: "Terre-net"
+    flux: "https://www.terre-net.fr/rss"
+    famille: specialise_agricole
+    ligne: "agricole"
+    proprietaire: "à vérifier"
+    proprietaire_verifie: false
+    payant: non
+    role: specialise

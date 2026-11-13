@@ -10,7 +10,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 from src.models.agent_response import RagCitation
-from src.models.debate import DebateState, SystemConfig
+from src.models.debate import DebateState, SystemConfig, VoteMode
 
 # Explicit, model-agnostic JSON contract (spec §7.2). The "ONLY JSON / no <think>"
 # instruction matters for small + reasoning models.
@@ -34,14 +34,16 @@ def build_transcript(state: DebateState) -> str:
     """Compact text of prior rounds for context injection."""
     if not state.rounds:
         return ""
+    label = "Participant" if state.config.frame == "panel_citoyen" else "Agent"
     lines: list[str] = []
     for rs in state.rounds:
         lines.append(f"--- Tour {rs.round_num} ---")
         for r in sorted(rs.responses, key=lambda x: x.agent_id):
             arg = r.arguments[0] if r.arguments else ""
+            vote = f", vote {r.vote.value}" if state.config.vote_mode == VoteMode.PUBLIC else ""
             lines.append(
-                f'Agent {r.agent_id}: "{r.position}" '
-                f"(conviction {r.conviction_score}/10, vote {r.vote.value}) {arg}".rstrip()
+                f'{label} {r.agent_id}: "{r.position}" '
+                f"(conviction {r.conviction_score}/10{vote}) {arg}".rstrip()
             )
     return "\n".join(lines)
 
@@ -68,24 +70,47 @@ def build_user_prompt(
     When `citations` are supplied (Config C / RAG), a SOURCES block is injected
     and the agent is asked to ground its arguments and populate `rag_citations`.
     """
-    parts: list[str] = [
-        f"PROJET DE LOI / MESURE PRESIDENTIELLE SOUMISE AU VOTE: {question}",
-        "",
-        f"Tu sieges a la Commission Speciale comme commissaire #{agent.agent_id} ({agent.archetype}). Nous sommes au tour {round_num}.",
-    ]
-    if round_num == 0:
-        parts.append(
-            "Donne ta position initiale sur ce texte de loi, ta conviction (1-10) et ton vote legislatif (pour, contre, ou abstention)."
-        )
-    else:
-        parts += [
-            "Voici les deliberations de la commission jusqu'ici. Cite et reagis a 1-2 autres commissaires "
-            "(mets leurs ids dans target_agents), maintiens ou amende ta position, "
-            "donne ta conviction et ton vote (pour, contre, ou abstention).",
+    if state.config.frame == "panel_citoyen":
+        # Citizens drawn from the census: a discussion group before a referendum.
+        parts: list[str] = [
+            f"MESURE PROPOSEE PENDANT LA CAMPAGNE PRESIDENTIELLE, SOUMISE A REFERENDUM: {question}",
             "",
-            "TRANSCRIPT:",
-            build_transcript(state),
+            f"Tu participes a un groupe de discussion de citoyens tires au sort, comme participant #{agent.agent_id} ({agent.archetype}). Nous sommes au tour {round_num}.",
         ]
+        if round_num == 0:
+            parts.append(
+                "Donne ta position initiale sur cette mesure, ta conviction (1-10) et ce que tu ferais "
+                "le jour du referendum : voter pour, voter contre, ou t'abstenir "
+                "(abstention = ne pas aller voter ou voter blanc)."
+            )
+        else:
+            parts += [
+                "Voici ce que les autres participants ont dit jusqu'ici. Reagis a 1-2 d'entre eux "
+                "(mets leurs numeros dans target_agents), garde ou change ta position, "
+                "donne ta conviction et ton vote (pour, contre, ou abstention).",
+                "",
+                "TRANSCRIPT:",
+                build_transcript(state),
+            ]
+    else:
+        parts = [
+            f"PROJET DE LOI / MESURE PRESIDENTIELLE SOUMISE AU VOTE: {question}",
+            "",
+            f"Tu sieges a la Commission Speciale comme commissaire #{agent.agent_id} ({agent.archetype}). Nous sommes au tour {round_num}.",
+        ]
+        if round_num == 0:
+            parts.append(
+                "Donne ta position initiale sur ce texte de loi, ta conviction (1-10) et ton vote legislatif (pour, contre, ou abstention)."
+            )
+        else:
+            parts += [
+                "Voici les deliberations de la commission jusqu'ici. Cite et reagis a 1-2 autres commissaires "
+                "(mets leurs ids dans target_agents), maintiens ou amende ta position, "
+                "donne ta conviction et ton vote (pour, contre, ou abstention).",
+                "",
+                "TRANSCRIPT:",
+                build_transcript(state),
+            ]
     if citations:
         parts += [
             "",

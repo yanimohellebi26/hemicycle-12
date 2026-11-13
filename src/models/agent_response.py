@@ -15,7 +15,7 @@ from typing import Self
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-NUM_AGENTS = 12
+NUM_AGENTS = 12  # Size of the bundled example, not a population limit.
 MIN_CONVICTION = 1
 MAX_CONVICTION = 10
 
@@ -52,7 +52,7 @@ class AgentResponse(BaseModel):
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    agent_id: int = Field(..., ge=1, le=NUM_AGENTS)
+    agent_id: int = Field(..., ge=1)
     round: int = Field(..., ge=0)
     position: str = Field(..., min_length=1)
     conviction_score: int = Field(..., ge=MIN_CONVICTION, le=MAX_CONVICTION)
@@ -66,11 +66,10 @@ class AgentResponse(BaseModel):
     @field_validator("target_agents")
     @classmethod
     def _validate_targets(cls, agents: list[int]) -> list[int]:
-        """Targets must reference real agents (1..12) and not the agent itself
-        is checked at the orchestrator level (needs agent_id context)."""
+        """Population membership is checked by the orchestrator."""
         for target in agents:
-            if not (1 <= target <= NUM_AGENTS):
-                raise ValueError(f"target_agent {target} out of range 1..{NUM_AGENTS}")
+            if target < 1:
+                raise ValueError(f"target_agent {target} must be positive")
         return agents
 
     @model_validator(mode="after")

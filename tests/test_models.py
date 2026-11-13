@@ -50,7 +50,7 @@ class TestAgentResponse:
                 round=0,
                 position="x",
                 conviction_score=5,
-                target_agents=[13],
+                target_agents=[0],
                 vote=Vote.ABSTENTION,
             )
 

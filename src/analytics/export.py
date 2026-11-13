@@ -28,6 +28,9 @@ ROUND_FIELDS = (
     "votes_pour",
     "votes_contre",
     "votes_abstention",
+    "missing_responses",
+    "observed_responses",
+    "convergence_sample_size",
 )
 
 RESPONSE_FIELDS = (
@@ -40,6 +43,8 @@ RESPONSE_FIELDS = (
     "n_targets",
     "n_citations",
     "position",
+    "status",
+    "failure_reason",
 )
 
 SUMMARY_FIELDS = (
@@ -66,13 +71,16 @@ def metrics_round_rows(metrics: DebateMetrics) -> list[dict]:
         {
             "debate_id": metrics.debate_id,
             "round_num": r.round_num,
-            "convergence_index": round(r.convergence_index, 6),
+            "convergence_index": round(r.convergence_index, 6) if r.convergence_index is not None else None,
             "shannon_entropy": round(r.shannon_entropy, 6),
             "polarization": round(r.polarization, 6),
             "mean_conviction": round(r.mean_conviction, 6),
             "votes_pour": r.votes.get("pour", 0),
             "votes_contre": r.votes.get("contre", 0),
             "votes_abstention": r.votes.get("abstention", 0),
+            "missing_responses": r.missing_responses,
+            "observed_responses": r.observed_responses,
+            "convergence_sample_size": r.convergence_sample_size,
         }
         for r in metrics.rounds
     ]
@@ -91,9 +99,22 @@ def response_rows(state: DebateState) -> list[dict]:
             "n_targets": len(resp.target_agents),
             "n_citations": len(resp.rag_citations),
             "position": resp.position,
+            "status": "observed",
+            "failure_reason": "",
         }
         for rs in state.rounds
         for resp in rs.responses
+    ] + [
+        {
+            "debate_id": state.debate_id,
+            "round_num": rs.round_num,
+            "agent_id": failure.agent_id,
+            "status": "missing",
+            "failure_reason": failure.reason,
+            "vote": None,
+            "conviction_score": None,
+        }
+        for rs in state.rounds for failure in rs.failures
     ]
 
 
@@ -107,7 +128,7 @@ def summary_row(state: DebateState, metrics: DebateMetrics | None = None) -> dic
         "configuration": state.config.configuration.value,
         "n_rounds": metrics.n_rounds,
         "converged": metrics.converged,
-        "final_convergence_index": round(last.convergence_index, 6) if last else 0.0,
+        "final_convergence_index": round(last.convergence_index, 6) if last and last.convergence_index is not None else None,
         "final_polarization": round(last.polarization, 6) if last else 0.0,
         "final_entropy": round(last.shannon_entropy, 6) if last else 0.0,
         "most_influential_agent": metrics.most_influential_agent,

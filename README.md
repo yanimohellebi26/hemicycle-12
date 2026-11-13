@@ -6,6 +6,47 @@ Les dynamiques d'opinion et de coalition sont analysées via un cadre mathémati
 
 ---
 
+## Pilote de population sans API
+
+Un premier socle permet de dépasser les 12 agents de la configuration fournie.
+Le pilote suivant utilise **des réponses synthétiques déterministes**, sans clé
+API, sans appel de modèle et sans coût d'inférence. Il valide l'ordonnancement et
+les exports ; ses votes ne constituent pas des résultats de recherche politique.
+
+```bash
+python -m scripts.pilot_population --agents 50 --rounds 3
+python -m scripts.pilot_population --agents 1000 --rounds 3 --concurrency 20
+python -m scripts.pilot_population --agents 10000 --rounds 3 --concurrency 20
+# Injecter des réponses invalides chez un agent sur dix :
+python -m scripts.pilot_population --agents 50 --rounds 3 --fail-every 10
+```
+
+Utiliser le Python de l'environnement installé (`.venv/bin/python` ou `uv run python`).
+Chaque exécution écrit un manifeste avec empreintes du code et de la population,
+un journal `rounds.jsonl` vidé sur disque à chaque tour, et un `report.json` dans
+`runs/offline/<empreinte>/`. Un dossier déjà existant n'est jamais écrasé : changer
+`--output` pour répéter exactement le même essai. Le manifeste rend la configuration
+auditable ; la reprise automatique d'une exécution interrompue reste à développer.
+
+Le pilote fixe huit voisins par agent (graphe dirigé aléatoire reproductible),
+deux tours de mémoire et un horizon fixe. Il garde l'état complet en mémoire :
+ce n'est pas encore un ordonnanceur distribué. `--max-calls` plafonne les appels
+**synthétiques**, pas les dépenses des fournisseurs. Les budgets monétaires et
+la validation des quotas restent nécessaires avant une grande expérience réelle.
+
+Les erreurs sont désormais conservées dans `round.failures`, séparément des
+bulletins valides dans `round.responses`. Les exports CSV incluent un statut et
+un motif d'échec ; les observations manquantes n'ont ni vote ni conviction.
+L'indice de convergence peut être nul au sens JSON (`null`) lorsqu'il est non
+calculable ; son effectif apparié est exporté. Les transitions de vote ne relient
+pas artificiellement deux tours séparés par une observation manquante.
+
+Le prototype conserve son scrutin législatif. Le générateur de profils sociaux,
+le scrutin présidentiel, le RAG par agent et le fine-tuning sont des étapes suivantes.
+Voir [le protocole proposé](RESEARCH_DESIGN.md).
+
+---
+
 ## Les 12 Commissaires (`config/agents.yaml`)
 
 | # | Archétype | Modèle principal | Rôle dans la Commission |
@@ -56,6 +97,29 @@ uv run pytest
 uv run python scripts/smoke_debate.py
 uv run python scripts/serve.py   # -> http://127.0.0.1:8000
 ```
+
+Sans `uv`, l'environnement du projet suffit : remplacer `uv run` par `.venv/bin/`,
+par exemple `.venv/bin/python scripts/serve.py` ou `.venv/bin/uvicorn src.api.app:app`.
+
+### Tableau de bord du projet
+
+Après le lancement du serveur, ouvrir http://127.0.0.1:8000/projet. Il lit les fichiers
+locaux et comporte cinq onglets : vue d'ensemble, pilotes citoyens (suivi en direct et
+synthèse des passes), population, programmes, médias. La séance de la commission en
+direct reste sur http://127.0.0.1:8000/.
+
+### Données et pilote citoyens
+
+```bash
+.venv/bin/python -m scripts.collect_media                      # nouveaux articles des 81 médias
+.venv/bin/python -m scripts.build_population --menages 2000    # citoyens tirés du recensement INSEE
+.venv/bin/python -m scripts.run_citizen_pilot --hors-ligne     # essai gratuit, sans appel aux API
+.venv/bin/python -m scripts.run_citizen_pilot --budget-usd 5 --exclure gemini   # appels payants
+.venv/bin/python -m scripts.compare_citizen_pilots runs/pilote_citoyens/<passe1> runs/pilote_citoyens/<passe2>
+```
+
+Le recensement (`RP2022_indcvi.zip`) se télécharge sur https://www.insee.fr/fr/statistiques/8647104
+et se place dans `data/insee/rp2022/`.
 
 ---
 

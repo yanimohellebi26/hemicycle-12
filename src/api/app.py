@@ -13,6 +13,7 @@ from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse, PlainTextResponse, Response
 
 from src.analytics.export import debate_to_csv, debate_to_json
+from src.api.project import build_project_router
 from src.api.schemas import DebateStatus, StartDebateRequest, StartDebateResponse
 from src.api.service import DebateService
 from src.config_loader import load_topics
@@ -29,6 +30,7 @@ from src.persistence import (
 logger = structlog.get_logger(__name__)
 
 _FRONTEND = Path(__file__).resolve().parents[2] / "frontend" / "index.html"
+_PROJECT_PAGE = _FRONTEND.with_name("projet.html")
 
 
 async def _resolve_state(service: DebateService, debate_id: str) -> DebateState:
@@ -65,7 +67,9 @@ async def _lifespan(app: FastAPI):
 
 
 def create_app(service: DebateService) -> FastAPI:
-    app = FastAPI(title="Hémicycle 12 — Commission Présidentielle", version="0.1.0", lifespan=_lifespan)
+    app = FastAPI(
+        title="Hémicycle 12 — Commission Présidentielle", version="0.1.0", lifespan=_lifespan
+    )
     app.state.service = service
     app.state.db_engine = None
 
@@ -87,6 +91,15 @@ def create_app(service: DebateService) -> FastAPI:
             raise HTTPException(status_code=404, detail="dashboard not built")
         return FileResponse(_FRONTEND)
 
+    @app.get("/projet", include_in_schema=False)
+    async def project_dashboard():
+        """Tableau de bord du projet : pilotes, population, programmes, médias."""
+        if not _PROJECT_PAGE.exists():
+            raise HTTPException(status_code=404, detail="dashboard not built")
+        return FileResponse(_PROJECT_PAGE)
+
+    app.include_router(build_project_router())
+
     @app.post("/debates", response_model=StartDebateResponse)
     async def start_debate(req: StartDebateRequest) -> StartDebateResponse:
         try:
@@ -97,7 +110,7 @@ def create_app(service: DebateService) -> FastAPI:
                 max_rounds=req.max_rounds,
                 convergence_threshold=req.convergence_threshold,
             )
-        except KeyError as exc:
+        except (KeyError, ValueError) as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
         return StartDebateResponse(debate_id=debate_id, status=DebateStatus.RUNNING)
 

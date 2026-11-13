@@ -19,6 +19,19 @@ def _row(cfg, *, converged, rounds, ic, pol, entropy=1.0, comms=1):
 
 
 class TestAggregate:
+    def test_missing_convergence_is_not_zero(self):
+        rows = [
+            _row("A", converged=False, rounds=1, ic=None, pol=0),
+            _row("A", converged=False, rounds=1, ic="", pol=0),
+            _row("A", converged=False, rounds=1, ic=0.6, pol=0),
+        ]
+        aggregate = aggregate_runs(rows)[0]
+        assert aggregate.mean_convergence_index == 0.6
+        assert aggregate.n_valid_convergence == 1
+        empty = aggregate_runs(rows[:2])[0]
+        assert empty.mean_convergence_index is None
+        assert "N/A" in aggregates_to_markdown([empty])
+
     def test_groups_by_configuration(self):
         rows = [
             _row("A", converged=True, rounds=1, ic=0.0, pol=0.5),

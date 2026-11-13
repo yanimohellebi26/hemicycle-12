@@ -6,7 +6,6 @@ from pathlib import Path
 
 import yaml
 
-from src.models.agent_response import NUM_AGENTS
 from src.models.debate import DebateConfig, SystemConfig
 
 CONFIG_DIR = Path(__file__).resolve().parent.parent / "config"
@@ -23,15 +22,14 @@ def _read_yaml(path: Path) -> dict:
 
 
 def load_agents(path: Path | None = None) -> tuple[SystemConfig, ...]:
-    """Load the 12 agent configs, validating completeness and unique ids."""
+    """Load a nonempty population with unique positive identifiers."""
     data = _read_yaml(path or CONFIG_DIR / "agents.yaml")
     raw = data.get("agents", [])
     agents = tuple(SystemConfig(**entry) for entry in raw)
 
     ids = sorted(a.agent_id for a in agents)
-    expected = list(range(1, NUM_AGENTS + 1))
-    if ids != expected:
-        raise ValueError(f"agents.yaml must define agents {expected}, got {ids}")
+    if not ids or len(set(ids)) != len(ids):
+        raise ValueError("agents.yaml must define a nonempty population with unique ids")
     return agents
 
 

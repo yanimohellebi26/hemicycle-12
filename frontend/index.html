@@ -45,6 +45,7 @@
   <header>
     <h1>Hémicycle 12</h1>
     <span class="sub">Commission Présidentielle & Législative Française — délibération multi-agents live</span>
+    <a href="/projet" style="margin-left:auto;color:var(--accent);font-size:13px">Tableau de bord du projet →</a>
   </header>
 
   <div class="controls">
@@ -191,11 +192,12 @@
 
     function renderScalars(m, metrics) {
       const rows = [
-        ["Indice de convergence", m.convergence_index.toFixed(2)],
+        ["Indice de convergence", m.convergence_index == null ? "Non calculable" : m.convergence_index.toFixed(2)],
         ["Polarisation (bimodalité)", m.polarization.toFixed(2)],
         ["Entropie de Shannon", m.shannon_entropy.toFixed(2)],
         ["Conviction moyenne", m.mean_conviction.toFixed(1)],
         ["Scrutin", `Pour ${m.votes.pour || 0} / Contre ${m.votes.contre || 0} / Abst. ${m.votes.abstention || 0}`],
+        ["Réponses manquantes (erreurs techniques)", m.missing_responses || 0],
         ["Coalitions (Louvain)", (metrics.communities||[]).map(c=>"{"+c.join(",")+"}").join(" ")],
       ];
       document.getElementById("scalars").innerHTML = rows
@@ -215,7 +217,7 @@
       };
       svg.append("line").attr("x1",pad).attr("y1",H-pad).attr("x2",W-8).attr("y2",H-pad).attr("stroke","#2a2e38");
       Object.entries(lines).forEach(([name,cfg],i) => {
-        const line = d3.line().x((_,j)=>x(j)).y(d=>y(Math.max(0,Math.min(1,cfg.f(d)))));
+        const line = d3.line().defined(d=>cfg.f(d) != null).x((_,j)=>x(j)).y(d=>y(Math.max(0,Math.min(1,cfg.f(d)))));
         svg.append("path").datum(series).attr("fill","none").attr("stroke",cfg.c)
           .attr("stroke-width",2).attr("d",line);
         svg.append("text").attr("x",pad+i*100).attr("y",12).attr("font-size","10px")
