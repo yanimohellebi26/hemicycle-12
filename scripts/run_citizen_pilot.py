@@ -54,6 +54,7 @@ from src.population.agents import (
     select_voters,
     short_label,
 )
+from src.population.politics import anchor_sentence, load_anchor_config, political_anchors
 from src.population.render import render_recit
 from src.router.base import CompletionResult
 
@@ -148,6 +149,17 @@ async def run_pilot(args: argparse.Namespace, router=None) -> Path:
     population = load_population(args.population)
     by_id = {c.citizen_id: c for c in population}
     citizens = select_voters(population, args.citoyens, args.graine)
+    # Ancrage politique (vote 2022) : même tirage pour un citoyen quel que soit le modèle.
+    anchors: dict[str, str] = {}
+    complements: dict[str, str] = {}
+    if args.ancrage == "vote2022":
+        anchor_cfg = load_anchor_config()
+        anchors = political_anchors(citizens, args.graine, anchor_cfg)
+        complements = {
+            cid: anchor_sentence(v, by_id[cid].codes.get("SEXE") == "2", anchor_cfg)
+            for cid, v in anchors.items()
+        }
+    suffix = "" if args.ancrage == "aucun" else f" +{args.ancrage}"
     config = build_debate_config(
         args.sujet,
         max_rounds=args.tours,
@@ -207,13 +219,16 @@ async def run_pilot(args: argparse.Namespace, router=None) -> Path:
         "sujet": args.sujet, "question": config.question, "tours": args.tours,
         "n_citoyens": len(citizens),
         "panel": args.panel,
-        "runs": {k: sorted({pm.identifiant for pm in v}) for k, v in runs.items()},
+        "ancrage": args.ancrage,
+        "runs": {k: sorted({pm.identifiant + suffix for pm in v}) for k, v in runs.items()},
         "indisponibles": unavailable,
     }, ensure_ascii=False, indent=1), encoding="utf-8")  # fmt: skip
 
     (out / "citoyens.json").write_text(json.dumps([
         {"agent_id": i, "citoyen_id": c.citizen_id, "repere": short_label(c),
-         **profile_groups(c), "recit": render_recit(c, by_id)}
+         **profile_groups(c), "recit": render_recit(c, by_id),
+         **({"vote_2022": anchors[c.citizen_id], "ancrage": complements[c.citizen_id]}
+            if anchors else {})}
         for i, c in citizens_by_agent.items()
     ], ensure_ascii=False, indent=1), encoding="utf-8")  # fmt: skip
 
@@ -224,7 +239,9 @@ async def run_pilot(args: argparse.Namespace, router=None) -> Path:
         if router.cost_usd > args.budget_usd:
             print(f"  [{run_id}] sauté : budget de {args.budget_usd} $ atteint")
             return
-        agents = citizen_agents(citizens, by_id, assignment, style=args.style)
+        agents = citizen_agents(
+            citizens, by_id, assignment, style=args.style, complements=complements
+        )
         for a in agents:
             router.run_of_agent[(a.agent_id, a.model, a.provider_routing)] = run_id
         started = time.monotonic()
@@ -241,11 +258,12 @@ async def run_pilot(args: argparse.Namespace, router=None) -> Path:
         (out / f"{run_id}.json").write_text(
             debate_to_json(state, compute_metrics(state)), encoding="utf-8"
         )
-        models = sorted({pm.identifiant for pm in assignment})
+        # Le suffixe d'ancrage distingue les conditions dans les synthèses.
+        models = sorted({pm.identifiant + suffix for pm in assignment})
         slugs = sorted({pm.slug for pm in assignment})
         run_meta[run_id] = {
             "modele": models[0] if len(models) == 1 else "mixte (" + ", ".join(slugs) + ")",
-            "affectation": {str(i): pm.identifiant for i, pm in enumerate(assignment, start=1)},
+            "affectation": {str(i): pm.identifiant + suffix for i, pm in enumerate(assignment, start=1)},
             "duree_s": round(time.monotonic() - started, 1),
         }
         missing = sum(len(rs.failures) for rs in state.rounds)
@@ -308,6 +326,7 @@ async def run_pilot(args: argparse.Namespace, router=None) -> Path:
         "mode_vote": args.mode_vote,
         "temperature": args.temperature,
         "style_profil": args.style,
+        "ancrage": args.ancrage,
         "prompt_version": PROMPT_VERSION,
         "prompt_sha256": prompt_template_sha256(),
         "config": config.model_dump(mode="json"),
@@ -346,6 +365,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--temperature", type=float, default=0.7)
     p.add_argument("--mode-vote", choices=["secret", "public"], default="secret")
     p.add_argument("--style", choices=["recit", "fiche"], default="recit")
+    p.add_argument(
+        "--ancrage", choices=["aucun", "vote2022"], default="aucun",
+        help="ajouter au profil un vote au 1er tour 2022 (config/ancrage_politique.yaml)",
+    )
     p.add_argument("--sans-mixte", dest="mixte", action="store_false")
     p.add_argument("--budget-usd", type=float, default=5.0)
     p.add_argument(

@@ -104,6 +104,42 @@ def opinion_gap(
     }
 
 
+def opinion_by_electorate(
+    votes: Iterable[tuple[str, str]], electorate: dict[str, str], reference: dict, sujet: str
+) -> dict | None:
+    """Part de « pour » parmi les exprimés, par vote au 1er tour 2022 du citoyen.
+
+    ``electorate`` : citoyen_id -> choix de 2022 (src/population/politics.py). Comparé au
+    sondage quand il publie l'électorat ; sinon la référence vaut None.
+    """
+    measure = reference.get("opinion", {}).get(sujet)
+    if not measure:
+        return None
+    poll = measure["sondages"][measure["principale"]]
+    ref = {k: _favorable_share(v) for k, v in (poll.get("par_vote_2022") or {}).items()}
+    counts: dict[str, Counter] = defaultdict(Counter)
+    for cid, vote in votes:
+        if cid in electorate:
+            counts[electorate[cid]][vote] += 1
+    rows = {}
+    for group in sorted(counts, key=lambda g: -sum(counts[g].values())):
+        c = counts[group]
+        expressed = c["pour"] + c["contre"]
+        m = 100 * c["pour"] / expressed if expressed else None
+        r = ref.get(group)
+        rows[group] = {
+            "modele": _round(m),
+            "reference": _round(r),
+            "ecart": _round(m - r) if m is not None and r is not None else None,
+            "exprimes": expressed,
+        }
+    gaps = [abs(v["ecart"]) for v in rows.values() if v["ecart"] is not None]
+    return {
+        "par_electorat": rows,
+        "erreur_moyenne_electorat": _round(sum(gaps) / len(gaps)) if gaps else None,
+    }
+
+
 def participation_gap(
     votes: Iterable[tuple[str, str]], citizens: dict[str, dict], reference: dict
 ) -> dict:

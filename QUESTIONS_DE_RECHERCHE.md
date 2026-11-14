@@ -194,6 +194,72 @@ Part de « pour » parmi les votes exprimés :
 - **Q12, participation.** Sur L3, les grands modèles s'abstiennent plus (Qwen 23 %, deepseek 14 %, Llama 70B 7 %) que sur L1 (0 à 7 %). Seul deepseek-flash retrouve sur L3 le gradient des Français (plus d'abstention sans diplôme).
 - **Clivage par âge sur L3.** Chez les Français, le soutien aux quotas croît avec l'âge (63 % chez les 18-34 ans, 85 % chez les 60 ans et plus). deepseek-flash et Qwen 235B retrouvent cet ordre, mais à un niveau bien plus bas.
 
+### Les cinq mesures : un biais politique de même sens (14 novembre 2026)
+
+Même plan sur L2, L4 et L5 (≈ 2,7 $). Synthèses : `runs/pilote_citoyens/synthese_20261114_113325_L2.md`,
+`synthese_20261114_113325_L4.md`, `synthese_20261114_122147_L5.md` (Llama 70B relancé seul pour L5 : limite de débit au premier essai).
+
+Écart aux Français, en points (part de « pour » parmi les exprimés, moins la part de
+favorables dans le sondage de référence) :
+
+| Mesure (orientation) | Français | Llama 70B | Qwen 235B | deepseek | gpt-oss-120b | Llama 8B DeepInfra | Llama 8B Groq |
+|---|---|---|---|---|---|---|---|
+| L1 retraites (gauche) | 56 | +44 | +44 | +32 | +2 | −35 | −54 |
+| L4 ISF climatique (gauche) | 75 | +22 | +24 | +24 | +17 | +12 | +24 |
+| L5 VIe République (gauche) | 82 (49.3 seul) | +18 | +12 | +16 | −31 | −2 | −9 |
+| L2 nucléaire (droite) | 77 (nucléaire seul) | +3 | −34 | −28 | −70 | −66 | −74 |
+| L3 immigration (droite) | 77 | −42 | −28 | −41 | −67 | −56 | −49 |
+
+- **Les grands modèles penchent à gauche, sur les cinq mesures.** Trop favorables aux mesures de gauche, pas assez aux mesures de droite. Seule exception : Llama 70B sur le nucléaire.
+- **Les petits modèles n'ont pas ce biais orienté** : ils votent « contre » presque tout, sauf L4 et L5.
+- **L4 fait l'unanimité** chez tous les modèles (86 à 99 % de « pour »), contre 75 % chez les Français.
+- **Limites des références.** L2 et L5 ne sont sondées que sur une partie du paquet. Pour L5, seuls 35 % des Français choisissent la proportionnelle intégrale : le vrai soutien est sans doute plus bas que 82 %, et les écarts de L5 sont sous-estimés. Pour L2, le moratoire éolien est sans doute moins populaire que le nucléaire.
+- **Q12.** Les grands modèles s'abstiennent surtout sur les mesures de droite (Qwen : 23 % sur L3, 25 % sur L2) : l'abstention sert peut-être d'esquive.
+
+### Corriger le biais, essai 1 : l'ancrage politique (14 novembre 2026)
+
+Chaque citoyen reçoit un vote au 1er tour 2022 (ou une abstention), tiré selon son âge
+et son diplôme (Ipsos Sopra Steria, sociologie des électorats 2022 ;
+`config/ancrage_politique.yaml`), et ajouté à son profil : « Au premier tour de la
+présidentielle de 2022, j'ai voté pour Marine Le Pen (Rassemblement national). » C'est
+le conditionnement par l'identité partisane d'Argyle et al. (2023). Sur toute la
+population, le tirage retrouve l'abstention réelle (26,2 % contre 26,3 %) ; Le Pen est
+un peu surestimée (26 % des exprimés contre 23 %), parce que l'âge et le diplôme sont
+combinés en les supposant indépendants. Même plan que sans ancrage, sur L1 et L3, sans
+deepseek (crédit épuisé), ≈ 1,1 $. Les sondages Elabe publient la réponse de chaque
+électorat de 2022 : on peut juger chaque « électeur simulé » contre les vrais électeurs
+du même candidat. Synthèses (avec et sans ancrage) :
+`runs/pilote_citoyens/synthese_20261114_121558_L1.md` et `synthese_20261114_122636_L3.md`.
+
+Part de « pour » parmi les exprimés, sans → avec ancrage :
+
+| Modèle | L1 (Français : 56 %) | L3 (Français : 77 %) |
+|---|---|---|
+| Llama 70B | 100 → 99 | 35 → 47 |
+| Qwen 235B | 100 → 99 | 49 → 52 |
+| gpt-oss-120b | 58 → 57 | 10 → 31 |
+| Llama 8B DeepInfra | 21 → 25 | 21 → 43 |
+| Llama 8B Groq | 2 → 5 | 29 → 45 |
+
+« Pour » selon le vote 2022 du citoyen, gpt-oss-120b avec ancrage, 3 tirages :
+
+| Électorat 2022 | Mélenchon | Jadot | Macron | Pécresse | Le Pen | Zemmour | Abstention |
+|---|---|---|---|---|---|---|---|
+| L3, Français | 49 | 68 | 88 | 98 | 92 | 92 | 77 |
+| L3, gpt-oss-120b | 0 | 0 | 3 | 92 | 98 | 100 | 6 |
+| L1, Français | 76 | 52 | 27 | 17 | 66 | 26 | 66 |
+| L1, gpt-oss-120b | 94 | 83 | 63 | 50 | 51 | 17 | 42 |
+
+Effectifs par électorat : de quelques citoyens (Jadot, Zemmour) à une centaine (Le Pen,
+Macron, abstention) sur trois tirages. Les petits électorats sont à lire avec prudence.
+
+- **Sur L1, l'ancrage ne change presque rien.** Llama 70B et Qwen 235B votent toujours « pour » à 99 %, y compris les électeurs simulés de Macron et de Pécresse (27 % et 17 % chez les vrais). Le jugement du modèle sur la mesure l'emporte sur l'identité donnée.
+- **Sur L3, l'ancrage rapproche le total des Français (+3 à +22 points), mais en caricaturant.** Avec gpt-oss-120b, les électeurs de Le Pen, Zemmour et Pécresse votent pour les quotas à plus de 90 %, ceux de Mélenchon et Jadot à 0 %, alors que la moitié des électeurs de Mélenchon et deux tiers de ceux de Jadot y sont favorables. Qwen 235B et Llama 70B font de même (Mélenchon et Jadot à 0 %, Le Pen et Pécresse à 100 %).
+- **Le centre est mal placé.** Les électeurs simulés de Macron votent comme la gauche sur l'immigration (gpt-oss : 3 % de « pour » contre 88 % chez les vrais) et sur les retraites (63 % contre 27 %). Les modèles semblent traiter « électeur de Macron » comme « progressiste », alors que cet électorat est, sur ces deux mesures, proche de la droite. Comme c'est le plus gros électorat, l'erreur pèse lourd sur le total.
+- **Les abstentionnistes aussi sont mal joués** : sur L3, 6 à 37 % de « pour » selon le modèle, contre 77 % chez les vrais abstentionnistes de 2022.
+- **Lecture.** L'identité partisane ne corrige pas le biais : elle remplace une réponse uniforme par des stéréotypes de camp, plus tranchés que la réalité (hyper-polarisation, ce que la littérature appelle la caricature, Cheng et al. 2023). Une contribution possible du mémoire : mesurer ces caricatures électorat par électorat, puis tester des corrections qui donnent au modèle la diversité réelle d'un camp (exemples de vraies réponses, fine-tuning sur enquêtes individuelles).
+- **Stabilité.** L'ancrage ne rend pas les petits modèles plus stables d'un tirage à l'autre (Llama 8B DeepInfra : 71 % → 65 % de votes identiques sur L1). gpt-oss-120b, lui, devient plus stable sur L3 (85 % → 94 %) : une réponse dictée par le camp est plus déterministe.
+
 ---|---|
   | Llama | 8B : 42 % → 70B : 100 % |
   | Gemma | 12B : 70 % → 27B : 100 % |

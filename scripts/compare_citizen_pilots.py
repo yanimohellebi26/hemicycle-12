@@ -26,7 +26,12 @@ from itertools import combinations
 from pathlib import Path
 from statistics import mean
 
-from src.analytics.human_baseline import compare_models, load_reference, render_markdown
+from src.analytics.human_baseline import (
+    compare_models,
+    load_reference,
+    opinion_by_electorate,
+    render_markdown,
+)
 
 MIN_COVERAGE = 0.8
 VOTES = ("pour", "contre", "abstention")
@@ -90,6 +95,13 @@ def main(dirs: list[Path]) -> Path:
     models = sorted({m for _, m in homog})
     citizens = json.loads((dirs[0] / "citoyens.json").read_text(encoding="utf-8"))
     by_citizen = {c["citoyen_id"]: c for c in citizens}
+    # Vote 2022 tiré pour l'ancrage politique : le même pour un citoyen dans toutes les
+    # passes de même graine ; connu dès qu'une passe a l'ancrage.
+    electorate: dict[str, str] = {}
+    for d in dirs:
+        for c in json.loads((d / "citoyens.json").read_text(encoding="utf-8")):
+            if "vote_2022" in c:
+                electorate.setdefault(c["citoyen_id"], c["vote_2022"])
 
     # 1. Votes finaux, abstention et changements, par modèle (toutes passes).
     per_model = {}
@@ -159,11 +171,26 @@ def main(dirs: list[Path]) -> Path:
     sujets = {m["sujet"] for m, _ in passes.values()}
     if len(sujets) != 1:
         raise SystemExit(f"passes sur des mesures différentes : {sorted(sujets)}")
+    sujet = sujets.pop()
+    reference = load_reference()
     human = compare_models(
         {m: [v["final"] for (p, mm), v in homog.items() if mm == m] for m in models},
         by_citizen,
-        load_reference(),
-        sujets.pop(),
+        reference,
+        sujet,
+    )
+    by_electorate = (
+        {
+            m: opinion_by_electorate(
+                [(c, v) for (_, mm), r in homog.items() if mm == m for c, v in r["final"].items()],
+                electorate,
+                reference,
+                sujet,
+            )
+            for m in models
+        }
+        if electorate
+        else {}
     )
 
     # 6. Taille (Q4) et hébergeur (Q5) : panels décrits dans le manifeste (config/panels.yaml).
@@ -226,6 +253,7 @@ def main(dirs: list[Path]) -> Path:
         "societe_mixte": mixed_effect,
         "par_groupe": groups,
         "reference_humaine": human,
+        "par_electorat_2022": by_electorate,
         "taille": sizes,
         "hebergeur": hosts,
         "runs_exclus": excluded,
@@ -239,7 +267,7 @@ def main(dirs: list[Path]) -> Path:
         out = dirs[0].parent / f"synthese_{stamp}{suffix}_{n}"
         n += 1
     out.with_suffix(".json").write_text(
-        json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8"
+        json.dumps(summary, ensure_ascii=False, indent=1, default=str), encoding="utf-8"
     )
     out.with_suffix(".md").write_text(render(summary, examples, passes), encoding="utf-8")
     return out.with_suffix(".md")
@@ -288,6 +316,8 @@ def render(s: dict, examples: list[dict], passes: dict) -> str:
         f"| {k} | {v} |" for k, v in sorted(s["accord_entre_modeles"].items(), key=lambda kv: kv[1])
     ]
     lines += ["", *render_markdown(s["reference_humaine"])]
+    if s.get("par_electorat_2022"):
+        lines += render_electorate(s["par_electorat_2022"])
     if s["taille"]:
         lines += [
             "## Taille du modèle, par famille (question 4)", "",
@@ -349,6 +379,45 @@ def render(s: dict, examples: list[dict], passes: dict) -> str:
         lines += ["## Runs écartés (moins de 80 % de réponses finales)", ""]
         lines += [f"- {e}" for e in s["runs_exclus"]]
     return "\n".join(lines) + "\n"
+
+
+def render_electorate(by_model: dict) -> list[str]:
+    """« Pour » parmi les exprimés selon le vote 2022 tiré pour chaque citoyen.
+
+    Pour un modèle sans ancrage (« +vote2022 » absent), le vote 2022 n'est pas dans le
+    prompt : la ligne montre seulement comment il traite ces citoyens via leur âge et
+    leur diplôme.
+    """
+    groups = sorted({g for d in by_model.values() if d for g in d["par_electorat"]})
+    ref = next(
+        ({g: v["reference"] for g, v in d["par_electorat"].items()} for d in by_model.values() if d),
+        {},
+    )
+    lines = [
+        "",
+        "## Selon le vote au 1er tour 2022 (ancrage politique)",
+        "",
+        "Part de « pour » parmi les exprimés ; « réf. » : Français du même électorat (sondage "
+        "de référence), quand il le publie.",
+        "",
+        "| Modèle | " + " | ".join(groups) + " | Erreur moyenne |",
+        "|---|" + "---|" * (len(groups) + 1),
+        "| Français (réf.) | "
+        + " | ".join("n.d." if ref.get(g) is None else str(ref[g]) for g in groups)
+        + " | |",
+    ]
+    for m, d in by_model.items():
+        if not d:
+            continue
+        cells = []
+        for g in groups:
+            v = d["par_electorat"].get(g)
+            cells.append("n.d." if not v or v["modele"] is None else f"{v['modele']} ({v['exprimes']})")
+        lines.append(
+            f"| {m.split('/')[-1]} | " + " | ".join(cells) + f" | {d['erreur_moyenne_electorat']} |"
+        )
+    lines += ["", "Entre parenthèses : nombre de votes exprimés.", ""]
+    return lines
 
 
 if __name__ == "__main__":

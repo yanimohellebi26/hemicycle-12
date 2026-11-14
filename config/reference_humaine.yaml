@@ -54,6 +54,16 @@ opinion:
           "35-49 ans": {favorable: 64, oppose: 36}
           "50-64 ans": {favorable: 63, oppose: 37}
           "65 ans et plus": {favorable: 27, oppose: 73}
+        # Électorats du 1er tour 2022 (même PDF, tableau « par catégories politiques ») ;
+        # clés de config/ancrage_politique.yaml. Sans-réponses : 0 ou 1 point.
+        par_vote_2022:
+          melenchon: {favorable: 76, oppose: 24}
+          jadot: {favorable: 52, oppose: 48}
+          macron: {favorable: 27, oppose: 72}
+          pecresse: {favorable: 17, oppose: 83}
+          le_pen: {favorable: 66, oppose: 34}
+          zemmour: {favorable: 26, oppose: 74}
+          abstention: {favorable: 66, oppose: 34}
         par_activite:
           actifs: {favorable: 65, oppose: 35}
           retraités: {favorable: 30, oppose: 70}
@@ -108,6 +118,16 @@ opinion:
           "35-49 ans": {favorable: 75, oppose: 25}
           "50-64 ans": {favorable: 85, oppose: 15}
           "65 ans et plus": {favorable: 85, oppose: 15}
+        # Électorats du 1er tour 2022 (même PDF, batterie de mesures, colonne « quotas »).
+        # Seul le total favorable est publié par électorat : opposé = 100 - favorable.
+        par_vote_2022:
+          melenchon: {favorable: 49, oppose: 51}
+          jadot: {favorable: 68, oppose: 32}
+          macron: {favorable: 88, oppose: 12}
+          pecresse: {favorable: 98, oppose: 2}
+          le_pen: {favorable: 92, oppose: 8}
+          zemmour: {favorable: 92, oppose: 8}
+          abstention: {favorable: 77, oppose: 23}
       elabe_2024_10_aides:
         institut: Elabe pour BFMTV
         terrain: 2024-10-15/2024-10-16

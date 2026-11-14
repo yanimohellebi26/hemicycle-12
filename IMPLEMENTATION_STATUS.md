@@ -243,3 +243,21 @@ DeepSeek ou OpenAI.
   - le nom des synthèses porte la mesure (`synthese_<horodatage>_<sujets>`) et deux synthèses lancées dans la même seconde ne s'écrasent plus.
 - La clé OpenRouter du projet a désormais un plafond de 15 $ (`/api/v1/key` pour le reste disponible).
 
+## Étape 2 et ancrage politique — 14 novembre 2026
+
+- **Étape 2** (L2, L4, L5 ; mêmes options que l'étape 1) :
+  - L2 : `20261114_103501` (6 modèles), `20261114_104435`, `20261114_104929` ;
+  - L4 : `20261114_105400`, `20261114_110406`, `20261114_110746` ;
+  - L5 : `20261114_111137`, `20261114_112434`, `20261114_112842`. Llama 70B y est exclu (42 réponses finales sur 100 : limite de débit chez DeepInfra) et relancé seul avec `--concurrence 8` (`20261114_121618`, 0,11 $, aucune réponse manquante).
+  - Synthèses : `synthese_20261114_113325_L2.md`, `synthese_20261114_113325_L4.md`, `synthese_20261114_122147_L5.md`.
+- **Ancrage politique** (`--ancrage vote2022` de `scripts/run_citizen_pilot.py`) :
+  - données et méthode : `config/ancrage_politique.yaml` (Ipsos Sopra Steria 2022, PDF dans `data/reference/sondages/brut/ipsos2022/`) ;
+  - code : `src/population/politics.py` ; la phrase est ajoutée au profil par `citizen_agents(..., complements=...)` ;
+  - tirage reproductible par (graine, citoyen) : le même citoyen a le même vote 2022 dans toutes les passes ;
+  - le vote tiré est écrit dans `citoyens.json` (`vote_2022`, `ancrage`) ; les runs ancrés portent le suffixe ` +vote2022` dans le nom du modèle, pour les distinguer dans les synthèses ;
+  - référence par électorat : `par_vote_2022` dans `config/reference_humaine.yaml` (L1 et L3, Elabe) ; `opinion_by_electorate` dans `src/analytics/human_baseline.py` ; nouvelle section « Selon le vote au 1er tour 2022 » des synthèses.
+  - Passes ancrées : L1 `20261114_113335`, `20261114_114519`, `20261114_115032` ; L3 `20261114_115615`, `20261114_120401`, `20261114_120910` (Llama 70B limité en débit au contrôle, relancé seul avec `--concurrence 8` : `20261114_122156`).
+  - Synthèses avec et sans ancrage : `synthese_20261114_121558_L1.md`, `synthese_20261114_122636_L3.md`.
+- **Correctif** : les synthèses acceptent une date de terrain unique dans la référence (`default=str`).
+- **Tests** : `tests/test_politics.py` (5 tests). Suite complète : 148 réussis, 8 ignorés.
+

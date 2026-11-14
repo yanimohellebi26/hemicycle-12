@@ -1,0 +1,79 @@
+# Ancrage politique des citoyens : vote au 1er tour de la présidentielle 2022.
+#
+# Chaque citoyen reçoit un vote passé (ou une abstention), tiré au hasard selon son âge
+# et son diplôme, puis l'indique dans son profil (« Au premier tour de 2022, j'ai voté
+# pour ... »). C'est le conditionnement par l'identité partisane d'Argyle et al. (2023,
+# « Out of One, Many », Political Analysis). Le vote de 2022 n'est pas la cible : les
+# mesures L1-L5 sont jugées sur d'autres sondages (config/reference_humaine.yaml).
+#
+# Source : Ipsos Sopra Steria pour France Télévisions et Radio France, « Sociologie des
+# électorats », 1er tour du 10 avril 2022, 4 000 inscrits interrogés du 6 au 9 avril.
+# PDF copié dans data/reference/sondages/brut/ipsos2022/ (non versionné).
+#
+# Combinaison âge x diplôme : Ipsos ne publie que les tableaux à une entrée. On suppose
+# l'âge et le diplôme indépendants à vote donné (même hypothèse qu'un classifieur bayésien
+# naïf) : P(vote | âge, diplôme) proportionnel à P(vote | âge) x P(vote | diplôme) / P(vote).
+# L'hypothèse est fausse en partie (les plus âgés sont moins diplômés) : c'est une
+# approximation, à remplacer par une enquête individuelle (CDSP, ESS) quand elle sera
+# disponible.
+
+source:
+  institut: Ipsos Sopra Steria
+  titre: Sociologie des électorats, 1er tour de l'élection présidentielle 2022
+  terrain: 2022-04-06/2022-04-09
+  echantillon: 4000
+  url: https://www.ipsos.com/sites/default/files/ct/news/documents/2023-10/Ipsos%20Sopra%20Steria_Sociologie%20des%20electorats_11%20Avril%2011h30.pdf
+
+# Libellé utilisé dans le profil (à la première personne), par choix.
+libelles:
+  extreme_gauche: "pour Philippe Poutou ou Nathalie Arthaud (extrême gauche)"
+  melenchon: "pour Jean-Luc Mélenchon (La France insoumise)"
+  roussel: "pour Fabien Roussel (Parti communiste)"
+  jadot: "pour Yannick Jadot (écologistes)"
+  hidalgo: "pour Anne Hidalgo (Parti socialiste)"
+  macron: "pour Emmanuel Macron (La République en marche)"
+  pecresse: "pour Valérie Pécresse (Les Républicains)"
+  lassalle: "pour Jean Lassalle (Résistons !)"
+  dupont_aignan: "pour Nicolas Dupont-Aignan (Debout la France)"
+  le_pen: "pour Marine Le Pen (Rassemblement national)"
+  zemmour: "pour Éric Zemmour (Reconquête)"
+
+# Part des abstentionnistes parmi les inscrits (Ipsos, profil des abstentionnistes).
+abstention:
+  ensemble: 26.3
+  par_age:
+    "18-24 ans": 42
+    "25-34 ans": 46
+    "35-49 ans": 23
+    "50-59 ans": 20
+    "60-69 ans": 12
+    "70 ans et plus": 24
+  par_diplome:
+    inferieur_bac: 24
+    bac: 28
+    bac_plus_2: 26
+    bac_plus_3: 27
+
+# Répartition des suffrages exprimés (%), dans l'ordre des libellés ci-dessus.
+choix: [extreme_gauche, melenchon, roussel, jadot, hidalgo, macron, pecresse, lassalle, dupont_aignan, le_pen, zemmour]
+exprimes:
+  ensemble: [1.4, 22, 2.3, 4.6, 1.8, 27.8, 4.8, 3.1, 2.1, 23.2, 7.1]
+  par_age:
+    "18-24 ans": [1, 34, 2, 6, 1, 20, 2, 1, 0, 25, 8]
+    "25-34 ans": [3, 36, 0, 4, 1, 22, 3, 2, 0, 24, 5]
+    "35-49 ans": [3, 24, 3, 5, 2, 24, 2, 4, 2, 27, 4]
+    "50-59 ans": [0, 24, 2, 4, 1, 23, 3, 4, 2, 30, 7]
+    "60-69 ans": [1, 18, 3, 5, 2, 30, 4, 4, 2, 22, 9]
+    "70 ans et plus": [1, 9, 2, 4, 3, 41, 12, 2, 3, 13, 10]
+  par_diplome:
+    inferieur_bac: [2, 16, 2, 4, 1, 23, 5, 3, 3, 34, 7]
+    bac: [0, 24, 3, 3, 1, 25, 4, 4, 2, 26, 8]
+    bac_plus_2: [0, 18, 2, 5, 2, 31, 6, 4, 1, 23, 8]
+    bac_plus_3: [2, 28, 2, 7, 2, 32, 5, 3, 2, 12, 5]
+
+# Codes DIPL du recensement -> tranches Ipsos.
+diplome_recensement:
+  inferieur_bac: ["01", "02", "03", "11", "12", "13"]
+  bac: ["14", "15"]
+  bac_plus_2: ["16"]
+  bac_plus_3: ["17", "18", "19"]

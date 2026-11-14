@@ -149,8 +149,13 @@ def citizen_agents(
     assignment: Sequence[PanelModel],
     *,
     style: str = "recit",
+    complements: dict[str, str] | None = None,
 ) -> list[SystemConfig]:
-    """Un agent par citoyen ; ``assignment[i]`` est le modèle qui incarne ``citizens[i]``."""
+    """Un agent par citoyen ; ``assignment[i]`` est le modèle qui incarne ``citizens[i]``.
+
+    ``complements`` : phrase ajoutée au profil, par citoyen (ex. ancrage politique).
+    """
+    complements = complements or {}
     if len(citizens) != len(assignment):
         raise ValueError("une affectation de modèle par citoyen est nécessaire")
     render = render_recit if style == "recit" else render_fiche
@@ -164,7 +169,11 @@ def citizen_agents(
             json_mode=pm.json_mode,
             max_tokens=pm.max_tokens,
             provider_routing=pm.hebergeurs,
-            system_prompt=SYSTEM_TEMPLATE.format(profil=render(citizen, population)),
+            system_prompt=SYSTEM_TEMPLATE.format(
+                profil=" ".join(
+                    x for x in (render(citizen, population), complements.get(citizen.citizen_id)) if x
+                )
+            ),
         )
         for i, (citizen, pm) in enumerate(zip(citizens, assignment, strict=True), start=1)
     ]
