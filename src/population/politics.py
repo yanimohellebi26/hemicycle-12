@@ -93,3 +93,58 @@ def anchor_sentence(choice: str, female: bool, cfg: dict) -> str:
             f"allé{'e' if female else ''} voter."
         )
     return f"Au premier tour de la présidentielle de 2022, j'ai voté {cfg['libelles'][choice]}."
+
+
+# --- Opinions réelles des électorats (config/attitudes.yaml) -------------------------
+
+DEFAULT_ATTITUDES = ROOT / "config" / "attitudes.yaml"
+
+
+def load_attitudes(path: Path = DEFAULT_ATTITUDES) -> dict:
+    return yaml.safe_load(path.read_text(encoding="utf-8"))
+
+
+def attitudes_for(sujet: str, cfg: dict, *, domaines: str = "tous") -> dict[str, dict]:
+    """Questions utilisables pour une mesure : jamais sa cible ; « autres » retire son domaine."""
+    own = cfg["domaine_mesure"].get(sujet)
+    return {
+        key: a
+        for key, a in cfg["attitudes"].items()
+        if a.get("cible") != sujet and not (domaines == "autres" and a["domaine"] == own)
+    }
+
+
+def electorate_share(attitude: dict, choice: str, cfg: dict) -> float:
+    """Part (0-1) de l'électorat ``choice`` qui partage l'opinion."""
+    row = choice if choice in attitude["part_oui"] else cfg["repli"][choice]
+    return attitude["part_oui"][row] / 100
+
+
+def draw_opinions(
+    anchors: dict[str, str], seed: int, questions: dict[str, dict], cfg: dict
+) -> dict[str, dict[str, bool]]:
+    """citoyen_id -> {question: partage l'opinion ?}, tiré avec les parts de son électorat."""
+    out: dict[str, dict[str, bool]] = {}
+    for cid, choice in anchors.items():
+        out[cid] = {
+            key: random.Random(f"opinion:{seed}:{cid}:{key}").random()
+            < electorate_share(a, choice, cfg)
+            for key, a in questions.items()
+        }
+    return out
+
+
+def opinions_sentence(opinions: dict[str, bool], questions: dict[str, dict]) -> str:
+    return " ".join(questions[k]["oui" if yes else "non"] for k, yes in opinions.items())
+
+
+def stats_sentence(choice: str, questions: dict[str, dict], cfg: dict) -> str:
+    parts = [
+        f"{round(100 * electorate_share(a, choice, cfg))} % {a['stat']}" for a in questions.values()
+    ]
+    who = (
+        "Parmi les personnes qui, comme moi, n'ont pas voté en 2022"
+        if choice == ABSTENTION
+        else "Parmi les personnes qui ont voté comme moi en 2022"
+    )
+    return f"{who}, les avis sont partagés : " + " ; ".join(parts) + "."

@@ -67,3 +67,46 @@ def test_opinion_by_electorate_compares_to_poll():
     assert out["par_electorat"]["le_pen"]["exprimes"] == 1
     assert out["par_electorat"]["macron"]["reference"] == pytest.approx(27.3, abs=0.1)
     assert out["erreur_moyenne_electorat"] is not None
+
+
+def test_attitudes_config_is_complete_and_never_leaks_target():
+    from src.population.politics import attitudes_for, load_attitudes
+
+    att = load_attitudes()
+    rows = {"ensemble", "gauche", "ps", "melenchon", "jadot", "macron", "pecresse", "le_pen",
+            "zemmour", "abstention"}  # fmt: skip
+    for a in att["attitudes"].values():
+        assert set(a["part_oui"]) == rows
+        assert all(0 <= v <= 100 for v in a["part_oui"].values())
+        assert a["domaine"] in att["sources"]
+    # Tout choix de 2022 a une ligne, directe ou par repli.
+    assert all(c in rows or att["repli"][c] in rows for c in CFG["choix"])
+    every = attitudes_for("L1", att)
+    others = attitudes_for("L1", att, domaines="autres")
+    assert len(others) < len(every)
+    assert all(a["domaine"] != "retraites" for a in others.values())
+    assert all(a["domaine"] != "immigration" for a in attitudes_for("L3", att, domaines="autres").values())  # fmt: skip
+
+
+def test_opinions_follow_electorate_shares_and_are_reproducible():
+    from src.population.politics import (
+        attitudes_for,
+        draw_opinions,
+        load_attitudes,
+        opinions_sentence,
+        stats_sentence,
+    )
+
+    att = load_attitudes()
+    q = attitudes_for("L1", att)
+    anchors = {f"c{i}": "le_pen" for i in range(400)} | {f"m{i}": "melenchon" for i in range(400)}
+    drawn = draw_opinions(anchors, 42, q, att)
+    assert drawn == draw_opinions(anchors, 42, q, att)
+    share = lambda prefix: sum(o["trop_immigres"] for c, o in drawn.items() if c[0] == prefix) / 400  # noqa: E731
+    assert share("c") == pytest.approx(0.92, abs=0.05)
+    assert share("m") == pytest.approx(0.39, abs=0.08)
+    # Repli : un électeur de Hidalgo reçoit la ligne « ps ».
+    assert "39 % trouvent qu'il y a trop d'immigrés" in stats_sentence("hidalgo", q, att)
+    assert "n'ont pas voté" in stats_sentence("abstention", q, att)
+    text = opinions_sentence(drawn["c0"], q)
+    assert text.count("Je ") + text.count("J'") == len(q)

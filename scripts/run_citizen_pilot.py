@@ -54,7 +54,16 @@ from src.population.agents import (
     select_voters,
     short_label,
 )
-from src.population.politics import anchor_sentence, load_anchor_config, political_anchors
+from src.population.politics import (
+    anchor_sentence,
+    attitudes_for,
+    draw_opinions,
+    load_anchor_config,
+    load_attitudes,
+    opinions_sentence,
+    political_anchors,
+    stats_sentence,
+)
 from src.population.render import render_recit
 from src.router.base import CompletionResult
 
@@ -152,14 +161,27 @@ async def run_pilot(args: argparse.Namespace, router=None) -> Path:
     # Ancrage politique (vote 2022) : même tirage pour un citoyen quel que soit le modèle.
     anchors: dict[str, str] = {}
     complements: dict[str, str] = {}
-    if args.ancrage == "vote2022":
+    opinions: dict[str, dict[str, bool]] = {}
+    if args.ancrage != "aucun":
         anchor_cfg = load_anchor_config()
         anchors = political_anchors(citizens, args.graine, anchor_cfg)
         complements = {
             cid: anchor_sentence(v, by_id[cid].codes.get("SEXE") == "2", anchor_cfg)
             for cid, v in anchors.items()
         }
+        # Opinions réelles de l'électorat, sur d'autres questions que la mesure jugée.
+        if args.ancrage != "vote2022":
+            att_cfg = load_attitudes()
+            questions = attitudes_for(args.sujet, att_cfg, domaines=args.opinions_domaines)
+            if args.ancrage == "vote2022+opinions":
+                opinions = draw_opinions(anchors, args.graine, questions, att_cfg)
+                extra = {cid: opinions_sentence(o, questions) for cid, o in opinions.items()}
+            else:
+                extra = {cid: stats_sentence(v, questions, att_cfg) for cid, v in anchors.items()}
+            complements = {cid: f"{text} {extra[cid]}" for cid, text in complements.items()}
     suffix = "" if args.ancrage == "aucun" else f" +{args.ancrage}"
+    if args.ancrage not in ("aucun", "vote2022") and args.opinions_domaines == "autres":
+        suffix += " (autres domaines)"
     config = build_debate_config(
         args.sujet,
         max_rounds=args.tours,
@@ -228,7 +250,8 @@ async def run_pilot(args: argparse.Namespace, router=None) -> Path:
         {"agent_id": i, "citoyen_id": c.citizen_id, "repere": short_label(c),
          **profile_groups(c), "recit": render_recit(c, by_id),
          **({"vote_2022": anchors[c.citizen_id], "ancrage": complements[c.citizen_id]}
-            if anchors else {})}
+            if anchors else {}),
+         **({"opinions": opinions[c.citizen_id]} if opinions else {})}
         for i, c in citizens_by_agent.items()
     ], ensure_ascii=False, indent=1), encoding="utf-8")  # fmt: skip
 
@@ -327,6 +350,7 @@ async def run_pilot(args: argparse.Namespace, router=None) -> Path:
         "temperature": args.temperature,
         "style_profil": args.style,
         "ancrage": args.ancrage,
+        "opinions_domaines": args.opinions_domaines if args.ancrage.count("+") else None,
         "prompt_version": PROMPT_VERSION,
         "prompt_sha256": prompt_template_sha256(),
         "config": config.model_dump(mode="json"),
@@ -366,8 +390,15 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--mode-vote", choices=["secret", "public"], default="secret")
     p.add_argument("--style", choices=["recit", "fiche"], default="recit")
     p.add_argument(
-        "--ancrage", choices=["aucun", "vote2022"], default="aucun",
-        help="ajouter au profil un vote au 1er tour 2022 (config/ancrage_politique.yaml)",
+        "--ancrage", default="aucun",
+        choices=["aucun", "vote2022", "vote2022+stats", "vote2022+opinions"],
+        help="ajouter au profil un vote au 1er tour 2022 (config/ancrage_politique.yaml), "
+        "puis les opinions de cet électorat : parts (+stats) ou opinions tirées (+opinions), "
+        "voir config/attitudes.yaml",
+    )
+    p.add_argument(
+        "--opinions-domaines", choices=["tous", "autres"], default="tous",
+        help="« autres » : retirer les questions du même domaine que la mesure",
     )
     p.add_argument("--sans-mixte", dest="mixte", action="store_false")
     p.add_argument("--budget-usd", type=float, default=5.0)

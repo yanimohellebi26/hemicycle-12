@@ -260,6 +260,56 @@ Macron, abstention) sur trois tirages. Les petits électorats sont à lire avec 
 - **Lecture.** L'identité partisane ne corrige pas le biais : elle remplace une réponse uniforme par des stéréotypes de camp, plus tranchés que la réalité (hyper-polarisation, ce que la littérature appelle la caricature, Cheng et al. 2023). Une contribution possible du mémoire : mesurer ces caricatures électorat par électorat, puis tester des corrections qui donnent au modèle la diversité réelle d'un camp (exemples de vraies réponses, fine-tuning sur enquêtes individuelles).
 - **Stabilité.** L'ancrage ne rend pas les petits modèles plus stables d'un tirage à l'autre (Llama 8B DeepInfra : 71 % → 65 % de votes identiques sur L1). gpt-oss-120b, lui, devient plus stable sur L3 (85 % → 94 %) : une réponse dictée par le camp est plus déterministe.
 
+### Corriger le biais, essai 2 : les opinions réelles de l'électorat (14 novembre 2026)
+
+En plus du vote de 2022, le profil reçoit les réponses de son électorat à six questions
+générales des sondages Elabe (`config/attitudes.yaml`) : deux sur les retraites (allonger
+la durée de cotisation, capitalisation), deux sur l'immigration (« trop d'immigrés »,
+accueil de migrants qui viennent travailler), deux sur la fiscalité (« Macron a trop
+baissé les impôts des plus aisés », « je paie plus que je ne reçois »). Aucune n'est la
+mesure jugée ni une de ses parties. Trois conditions, sur L1 et L3, avec Llama 8B
+(DeepInfra), gpt-oss-120b (deux tirages chacun), Llama 70B et Qwen 235B (un tirage),
+≈ 2,7 $ :
+
+- **parts** (`--ancrage vote2022+stats`) : « Parmi les personnes qui ont voté comme moi en 2022, 60 % trouvent qu'il y a trop d'immigrés en France ; ... » ;
+- **opinions tirées** (`--ancrage vote2022+opinions`) : une opinion personnelle par question, tirée avec ces parts : « Je trouve qu'il y a trop d'immigrés en France. » ;
+- **contrôle strict** (`--opinions-domaines autres`) : opinions tirées, sans les deux questions du domaine de la mesure.
+
+Synthèses (cinq conditions) : `runs/pilote_citoyens/synthese_20261114_154917_L1.md` et
+`synthese_20261114_154917_L3.md`.
+
+Part de « pour » parmi les exprimés :
+
+| Modèle | Mesure | Français | Profil seul | + vote 2022 | + parts | + opinions tirées | Contrôle strict |
+|---|---|---|---|---|---|---|---|
+| Llama 70B | L1 | 56 | 100 | 99 | 94 | 72 | 98 |
+| Qwen 235B | L1 | 56 | 100 | 99 | 96 | 68 | 95 |
+| gpt-oss-120b | L1 | 56 | 58 | 57 | 50 | 48 | 38 |
+| Llama 8B | L1 | 56 | 21 | 25 | 44 | 35 | 20 |
+| Llama 70B | L3 | 77 | 35 | 47 | 71 | 71 | 42 |
+| Qwen 235B | L3 | 77 | 49 | 52 | 76 | 72 | 53 |
+| gpt-oss-120b | L3 | 77 | 10 | 31 | 44 | 74 | 47 |
+| Llama 8B | L3 | 77 | 21 | 43 | 37 | 69 | 15 |
+
+Erreur moyenne par électorat de 2022 (points, plus bas = mieux) :
+
+| Modèle | Mesure | + vote 2022 | + parts | + opinions tirées | Contrôle strict |
+|---|---|---|---|---|---|
+| Llama 70B | L1 | 46 | 41 | 26 | 52 |
+| Qwen 235B | L1 | 52 | 43 | 17 | 48 |
+| gpt-oss-120b | L1 | 24 | 19 | 13 | 25 |
+| Llama 70B | L3 | 32 | 21 | 11 | 36 |
+| Qwen 235B | L3 | 31 | 23 | 12 | 26 |
+| gpt-oss-120b | L3 | 42 | 35 | 18 | 34 |
+
+- **Les opinions tirées rapprochent nettement les grands modèles des Français.** Sur L3, les trois sont à 3 à 6 points du sondage (28 à 67 au départ). Sur L1, Llama 70B et Qwen 235B sortent de l'unanimité. L'erreur par électorat est divisée par deux à trois ; les électeurs simulés de Macron ne sont plus que 38 à 50 % à vouloir le retour à 62 ans (27 % chez les vrais, 63 à 100 % avec le vote seul).
+- **Les parts de l'électorat ne suffisent pas.** Le modèle suit la majorité du camp : sur L3, 0 % de « pour » chez les électeurs de Mélenchon et de Jadot, 100 % chez ceux de Le Pen et Pécresse, comme avec le vote seul. Le total peut tomber juste (Qwen, L3 : 76 %) avec des électorats caricaturés. Une distribution décrite n'est pas échantillonnée par le modèle : il faut tirer l'opinion avant, hors du modèle.
+- **Mais le gain vient presque entièrement de la question du même domaine.** Avec les opinions tirées, le vote des grands modèles suit l'opinion voisine de la mesure : Llama 70B et Qwen sur L3, 95 à 97 % de « pour » si le profil dit « trop d'immigrés », 16 % sinon ; gpt-oss sur L1, 0 % si le profil est pour allonger la durée de cotisation, 72 % sinon. Les opinions des autres domaines ne font presque pas bouger le vote.
+- **Le contrôle strict le confirme : sans la question voisine, le gain disparaît.** Llama 70B et Qwen reviennent à 95-98 % sur L1 et à 42-53 % sur L3, comme avec le vote seul. Savoir ce qu'un électeur pense des impôts et de l'immigration n'aide pas le modèle à deviner ce qu'il pense des retraites. Seul gpt-oss garde une partie du gain sur L3 (31 → 47 %).
+- **Lecture.** Les modèles ne portent pas la structure réelle des opinions des électorats français (qui pense quoi, sur plusieurs sujets à la fois). Ils répondent juste quand le profil contient une opinion proche de la question : c'est de l'imputation à partir d'une réponse voisine, pas de la simulation. Conséquence pour la suite : il faut une donnée individuelle par domaine (enquêtes ESS, CDSP), ou apprendre cette structure au modèle (fine-tuning sur des répondants réels).
+- **Llama 8B réagit à la présence du sujet, pas au contenu.** Sur L3, il passe de 43 à 69 % de « pour » avec les opinions tirées, mais il vote pareil que le profil dise « trop d'immigrés » (67 %) ou le contraire (73 %). Sans les deux phrases sur l'immigration, il retombe à 15 %. Il semble voter « pour » dès que le profil parle du sujet de la mesure.
+- **Limites.** Opinions tirées indépendamment les unes des autres à vote donné (les sondages ne publient que des tableaux par question) ; petits électorats rattachés à la gauche, au PS ou à l'ensemble ; un seul tirage pour les grands modèles ; Zemmour et Jadot : 2 à 4 citoyens. Dans le tableau « selon l'opinion tirée » des synthèses, les lignes du contrôle strict montrent aussi les questions absentes du profil (elles servent de témoin).
+
 ---|---|
   | Llama | 8B : 42 % → 70B : 100 % |
   | Gemma | 12B : 70 % → 27B : 100 % |

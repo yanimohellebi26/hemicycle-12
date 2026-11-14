@@ -1,0 +1,113 @@
+# Opinions réelles des électorats de 2022, pour compléter l'ancrage politique.
+#
+# Le vote de 2022 seul produit des caricatures (QUESTIONS_DE_RECHERCHE.md, « Corriger le
+# biais, essai 1 »). Ici, chaque citoyen reçoit en plus des opinions sur des questions
+# générales, telles que les ont réellement les Français qui ont voté comme lui. Deux
+# façons de les donner, comparées entre elles (option --ancrage du pilote) :
+#   - « vote2022+stats » : les parts dans son électorat (« 60 % trouvent que ... ») ;
+#   - « vote2022+opinions » : une opinion personnelle par question, tirée au hasard avec
+#     ces parts (« Je trouve que ... »). La diversité vient alors du tirage, pas du modèle.
+#
+# Règles pour ne pas souffler la réponse :
+#   - aucune question n'est la mesure jugée, ni une partie de cette mesure ;
+#   - « cible » : mesure dont la question est la référence ; elle est alors retirée ;
+#   - avec --opinions-domaines autres, tout le domaine de la mesure est retiré
+#     (contrôle strict : retraites pour L1, immigration pour L3, fiscalité pour L4).
+#
+# Limites : les sondages publient chaque question séparément par électorat. Les opinions
+# d'un citoyen sont donc tirées indépendamment les unes des autres à vote donné, ce qui
+# sous-estime leur cohérence réelle. Les petits électorats n'ont pas de ligne dans les
+# sondages : voir « repli ».
+#
+# Sources : Elabe pour BFMTV, tableaux « par catégories politiques », ligne « vote à la
+# présidentielle 2022 (1er tour) ». PDF dans data/reference/sondages/brut/.
+
+sources:
+  retraites:
+    institut: Elabe pour BFMTV
+    terrain: 2025-03-18/2025-03-19
+    url: https://elabe.fr/wp-content/uploads/2025/03/19032025_elabe_bfmtv_les-francais-et-la-reforme-des-retraites_les-francais-et-bruno-retailleau.pdf
+  immigration:
+    institut: Elabe pour BFMTV
+    terrain: 2024-10-15/2024-10-16
+    url: https://elabe.fr/wp-content/uploads/2024/10/16102024_elabe_bfmtv_les-francais-et-limmigration.pdf
+  fiscalite:
+    institut: Elabe pour BFMTV
+    terrain: 2025-09-23/2025-09-24
+    url: https://elabe.fr/wp-content/uploads/2025/09/25092025_elabe_bfmtv_les-francais-et-les-impots.pdf
+
+# Domaine de chaque mesure (pour --opinions-domaines autres).
+domaine_mesure:
+  L1: retraites
+  L2: energie
+  L3: immigration
+  L4: fiscalite
+  L5: institutions
+
+# Électorats sans ligne dans les sondages -> ligne utilisée à la place.
+#   gauche = « total gauche » (préférence partisane) ; ps = « Parti socialiste »
+#   (préférence partisane) ; ensemble = tous les Français.
+repli:
+  extreme_gauche: gauche
+  roussel: gauche
+  hidalgo: ps
+  lassalle: ensemble
+  dupont_aignan: ensemble
+
+# part_oui : % qui partagent l'opinion, par électorat (clés de config/ancrage_politique.yaml).
+attitudes:
+  duree_cotisation:
+    domaine: retraites
+    question: >-
+      Favorable ou opposé : augmenter le nombre d'années de cotisation nécessaire pour
+      percevoir une retraite à taux plein (de 43 à 44 ans). Part de favorables.
+    oui: "Je suis pour allonger la durée de cotisation (de 43 à 44 ans) pour financer les retraites."
+    non: "Je suis contre l'allongement de la durée de cotisation (de 43 à 44 ans) pour financer les retraites."
+    stat: "sont pour allonger la durée de cotisation (de 43 à 44 ans) pour financer les retraites"
+    part_oui: {ensemble: 35, gauche: 28, ps: 31, melenchon: 22, jadot: 35, macron: 52, pecresse: 65, le_pen: 31, zemmour: 55, abstention: 29}
+  capitalisation:
+    domaine: retraites
+    question: >-
+      Favorable ou opposé : introduire une dose de capitalisation dans le système des
+      retraites. Part de favorables.
+    oui: "Je suis pour introduire une part de capitalisation (épargne individuelle) dans le système de retraite."
+    non: "Je suis contre l'introduction d'une part de capitalisation (épargne individuelle) dans le système de retraite."
+    stat: "sont pour introduire une part de capitalisation (épargne individuelle) dans le système de retraite"
+    part_oui: {ensemble: 60, gauche: 53, ps: 52, melenchon: 41, jadot: 40, macron: 76, pecresse: 71, le_pen: 62, zemmour: 77, abstention: 57}
+  trop_immigres:
+    domaine: immigration
+    question: >-
+      Avez-vous le sentiment qu'il y a aujourd'hui en France trop d'immigrés, pas assez
+      ou juste ce qu'il faut ? Part de « trop ».
+    oui: "Je trouve qu'il y a trop d'immigrés en France."
+    non: "Je ne trouve pas qu'il y ait trop d'immigrés en France."
+    stat: "trouvent qu'il y a trop d'immigrés en France"
+    part_oui: {ensemble: 61, gauche: 34, ps: 39, melenchon: 39, jadot: 49, macron: 60, pecresse: 74, le_pen: 92, zemmour: 94, abstention: 56}
+  migrants_travail:
+    domaine: immigration
+    question: >-
+      Favorable ou opposé à l'accueil en France des migrants économiques (pour venir
+      travailler) ? Part de favorables.
+    oui: "Je suis pour l'accueil en France de migrants qui viennent travailler."
+    non: "Je suis contre l'accueil en France de migrants qui viennent travailler."
+    stat: "sont pour l'accueil en France de migrants qui viennent travailler"
+    part_oui: {ensemble: 52, gauche: 74, ps: 67, melenchon: 77, jadot: 58, macron: 57, pecresse: 35, le_pen: 27, zemmour: 38, abstention: 54}
+  impots_aises:
+    domaine: fiscalite
+    question: >-
+      Depuis son élection en 2017, Emmanuel Macron a-t-il trop baissé les impôts des
+      foyers les plus aisés ? Part de oui.
+    oui: "Je pense qu'Emmanuel Macron a trop baissé les impôts des foyers les plus aisés."
+    non: "Je ne pense pas qu'Emmanuel Macron ait trop baissé les impôts des foyers les plus aisés."
+    stat: "pensent qu'Emmanuel Macron a trop baissé les impôts des foyers les plus aisés"
+    part_oui: {ensemble: 60, gauche: 73, ps: 68, melenchon: 77, jadot: 68, macron: 53, pecresse: 40, le_pen: 59, zemmour: 34, abstention: 59}
+  contribue_plus:
+    domaine: fiscalite
+    question: >-
+      Entre les impôts et taxes que vous payez et les services et aides dont vous
+      bénéficiez, avez-vous le sentiment de contribuer plus au système que vous n'en
+      bénéficiez ? Part de « contribue plus ».
+    oui: "J'ai le sentiment de payer plus d'impôts et de cotisations que je ne reçois de services et d'aides."
+    non: "Je n'ai pas le sentiment de payer plus d'impôts et de cotisations que je ne reçois de services et d'aides."
+    stat: "ont le sentiment de payer plus d'impôts et de cotisations qu'ils ne reçoivent de services et d'aides"
+    part_oui: {ensemble: 58, gauche: 52, ps: 54, melenchon: 52, jadot: 58, macron: 43, pecresse: 72, le_pen: 68, zemmour: 84, abstention: 57}

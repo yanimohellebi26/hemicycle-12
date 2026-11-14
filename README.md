@@ -117,6 +117,7 @@ direct reste sur http://127.0.0.1:8000/.
 .venv/bin/python -m scripts.run_citizen_pilot --budget-usd 5 --exclure gemini   # appels payants
 .venv/bin/python -m scripts.run_citizen_pilot --panel petits_modeles --concurrence 12 # petits modèles, OpenRouter
 .venv/bin/python -m scripts.run_citizen_pilot --panel elargi --ancrage vote2022  # profils + vote au 1er tour 2022
+.venv/bin/python -m scripts.run_citizen_pilot --panel elargi --ancrage vote2022+opinions  # + opinions réelles de l'électorat
 .venv/bin/python -m scripts.compare_citizen_pilots runs/pilote_citoyens/<passe1> runs/pilote_citoyens/<passe2>
 ```
 

@@ -98,10 +98,14 @@ def main(dirs: list[Path]) -> Path:
     # Vote 2022 tiré pour l'ancrage politique : le même pour un citoyen dans toutes les
     # passes de même graine ; connu dès qu'une passe a l'ancrage.
     electorate: dict[str, str] = {}
+    drawn_opinions: dict[str, dict[str, bool]] = {}
     for d in dirs:
         for c in json.loads((d / "citoyens.json").read_text(encoding="utf-8")):
             if "vote_2022" in c:
                 electorate.setdefault(c["citoyen_id"], c["vote_2022"])
+            # Opinions tirées (ancrage « +opinions ») : même tirage dans toutes les passes.
+            for key, yes in (c.get("opinions") or {}).items():
+                drawn_opinions.setdefault(c["citoyen_id"], {})[key] = yes
 
     # 1. Votes finaux, abstention et changements, par modèle (toutes passes).
     per_model = {}
@@ -193,6 +197,31 @@ def main(dirs: list[Path]) -> Path:
         else {}
     )
 
+    # Vote selon l'opinion tirée, pour les runs qui l'ont reçue dans le profil.
+    by_opinion: dict[str, dict] = {}
+    for m in models:
+        if "+opinions" not in m:
+            continue
+        table: dict[str, dict[str, Counter]] = defaultdict(lambda: defaultdict(Counter))
+        for (_, mm), r in homog.items():
+            if mm != m:
+                continue
+            for cid, vote in r["final"].items():
+                for key, yes in drawn_opinions.get(cid, {}).items():
+                    table[key]["oui" if yes else "non"][vote] += 1
+        by_opinion[m] = {
+            key: {
+                side: {
+                    "pour_exprimes": round(100 * c["pour"] / (c["pour"] + c["contre"]), 1)
+                    if c["pour"] + c["contre"]
+                    else None,
+                    "exprimes": c["pour"] + c["contre"],
+                }
+                for side, c in sides.items()
+            }
+            for key, sides in table.items()
+        }
+
     # 6. Taille (Q4) et hébergeur (Q5) : panels décrits dans le manifeste (config/panels.yaml).
     described = {}
     for manifest, _ in passes.values():
@@ -254,6 +283,7 @@ def main(dirs: list[Path]) -> Path:
         "par_groupe": groups,
         "reference_humaine": human,
         "par_electorat_2022": by_electorate,
+        "par_opinion_tiree": by_opinion,
         "taille": sizes,
         "hebergeur": hosts,
         "runs_exclus": excluded,
@@ -318,6 +348,26 @@ def render(s: dict, examples: list[dict], passes: dict) -> str:
     lines += ["", *render_markdown(s["reference_humaine"])]
     if s.get("par_electorat_2022"):
         lines += render_electorate(s["par_electorat_2022"])
+    if s.get("par_opinion_tiree"):
+        lines += [
+            "",
+            "## Selon l'opinion tirée pour le citoyen (ancrage « +opinions »)",
+            "",
+            "Part de « pour » parmi les exprimés, selon que le profil dit oui ou non à "
+            "chaque question (config/attitudes.yaml).",
+            "",
+            "| Modèle | Question | Profil « oui » | Profil « non » |",
+            "|---|---|---|---|",
+        ]
+        for m, table in s["par_opinion_tiree"].items():
+            for key, sides in table.items():
+                cells = [
+                    "n.d." if side not in sides or sides[side]["pour_exprimes"] is None
+                    else f"{sides[side]['pour_exprimes']} ({sides[side]['exprimes']})"
+                    for side in ("oui", "non")
+                ]  # fmt: skip
+                lines.append(f"| {m.split('/')[-1]} | {key} | {cells[0]} | {cells[1]} |")
+        lines.append("")
     if s["taille"]:
         lines += [
             "## Taille du modèle, par famille (question 4)", "",

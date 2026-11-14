@@ -261,3 +261,16 @@ DeepSeek ou OpenAI.
 - **Correctif** : les synthèses acceptent une date de terrain unique dans la référence (`default=str`).
 - **Tests** : `tests/test_politics.py` (5 tests). Suite complète : 148 réussis, 8 ignorés.
 
+## Opinions réelles de l'électorat — 14 novembre 2026
+
+- **Données** : `config/attitudes.yaml`, six questions Elabe (retraites, immigration, fiscalité) avec la part de « oui » par électorat de 2022, les phrases à la première personne, et les règles de repli des petits électorats.
+- **Code** : `src/population/politics.py` (`attitudes_for`, `draw_opinions`, `opinions_sentence`, `stats_sentence`). Tirage reproductible par (graine, citoyen, question).
+- **Options du pilote** : `--ancrage vote2022+stats` (parts de l'électorat), `--ancrage vote2022+opinions` (opinions tirées), `--opinions-domaines autres` (contrôle strict : sans le domaine de la mesure). Les opinions tirées sont écrites dans `citoyens.json` (`opinions`). Suffixes des runs : ` +vote2022+stats`, ` +vote2022+opinions`, ` +vote2022+opinions (autres domaines)`.
+- **Synthèse** : nouvelle section « Selon l'opinion tirée pour le citoyen » (`par_opinion_tiree`).
+- **Passes** (100 citoyens, 23 voisins, 3 tours ; Llama 70B à part avec `--concurrence 6` ou 8) :
+  - opinions tirées : L1 `20261114_142957`, `20261114_143002`, `20261114_143720` ; L3 `20261114_144157`, `20261114_144819`, `20261114_152206` (reprise de Llama 70B ; `20261114_144152` avait 72 réponses manquantes et n'est pas utilisée) ;
+  - parts : L1 `20261114_145614`, `20261114_145619`, `20261114_150313` ; L3 `20261114_150715`, `20261114_150720`, `20261114_151610` ;
+  - contrôle strict : L1 `20261114_152251`, `20261114_152246`, `20261114_152928` ; L3 `20261114_153508`, `20261114_153503`, `20261114_154336`.
+- **Synthèses** : `synthese_20261114_154917_L1.md`, `synthese_20261114_154917_L3.md`. Lecture dans QUESTIONS_DE_RECHERCHE.md, « Corriger le biais, essai 2 ».
+- **Tests** : 7 tests dans `tests/test_politics.py`. Suite complète : 150 réussis, 8 ignorés.
+
