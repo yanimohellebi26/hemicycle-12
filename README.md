@@ -119,6 +119,9 @@ direct reste sur http://127.0.0.1:8000/.
 .venv/bin/python -m scripts.run_citizen_pilot --panel elargi --ancrage vote2022  # profils + vote au 1er tour 2022
 .venv/bin/python -m scripts.run_citizen_pilot --panel elargi --ancrage vote2022+opinions  # + opinions réelles de l'électorat
 .venv/bin/python -m scripts.compare_citizen_pilots runs/pilote_citoyens/<passe1> runs/pilote_citoyens/<passe2>
+.venv/bin/python -m scripts.run_society_pilot --hors-ligne     # foyers entiers : essai gratuit
+.venv/bin/python -m scripts.run_society_pilot --sujet L3 --modeles qwen3-235b   # effet du foyer sur le vote (payant)
+.venv/bin/python -m scripts.compare_society_pilots runs/pilote_societe/<passe1> runs/pilote_societe/<passe2>
 ```
 
 Les panels de modèles sont dans `config/panels.yaml` (`defaut` : grands modèles ;
@@ -126,6 +129,11 @@ Les panels de modèles sont dans `config/panels.yaml` (`defaut` : grands modèle
 seul hébergeur fixé via OpenRouter, plus deux modèles servis aussi par Groq). La synthèse
 compare chaque modèle aux Français : sondages et abstention INSEE, sources dans
 `config/reference_humaine.yaml`.
+
+Le pilote « société » prend des foyers entiers du recensement. Le tour 0 est joué une fois,
+puis le débat repart des mêmes opinions dans trois réseaux : `inconnus` (on ne lit jamais
+son foyer), `foyer_anonyme` (on le lit sans le savoir), `foyer` (le lien est écrit, par
+exemple « ta conjointe »). Voir `src/population/network.py` et `src/analytics/society.py`.
 
 Le recensement (`RP2022_indcvi.zip`) se télécharge sur https://www.insee.fr/fr/statistiques/8647104
 et se place dans `data/insee/rp2022/`.

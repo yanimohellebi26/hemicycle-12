@@ -236,3 +236,25 @@ async def test_society_pilot_offline(tmp_path):
     assert all(len(v["liens"]) == 1 for v in networks["reseaux"]["foyer"].values())
     assert "Qui rallie qui" in (out / "rapport.md").read_text(encoding="utf-8")
     assert summarize_condition  # API publique de l'analyse
+
+
+async def test_society_passes_merge_into_one_synthesis(tmp_path):
+    from scripts.compare_society_pilots import merge
+
+    pop_dir = tmp_path / "pop"
+    pop_dir.mkdir()
+    citizens = [p for h in range(1, 13) for p in couple(h)]
+    (pop_dir / "citoyens.jsonl").write_text(
+        "\n".join(c.model_dump_json() for c in citizens), encoding="utf-8"
+    )
+    passes = []
+    for model in ("qwen3-235b", "gpt-oss-120b"):
+        args = parse_args([
+            "--hors-ligne", "--citoyens", "16", "--voisins", "4", "--population", str(pop_dir),
+            "--modeles", model, "--sortie", str(tmp_path / model),
+        ])  # fmt: skip
+        passes.append(await run_pilot(args))
+    meta, summaries = merge(passes)
+    assert len(summaries) == 2 and meta["appels"] == 2 * (16 + 3 * 2 * 16)
+    with pytest.raises(SystemExit):
+        merge([passes[0], passes[0]])

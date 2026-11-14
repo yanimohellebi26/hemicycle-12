@@ -310,26 +310,40 @@ Erreur moyenne par électorat de 2022 (points, plus bas = mieux) :
 - **Llama 8B réagit à la présence du sujet, pas au contenu.** Sur L3, il passe de 43 à 69 % de « pour » avec les opinions tirées, mais il vote pareil que le profil dise « trop d'immigrés » (67 %) ou le contraire (73 %). Sans les deux phrases sur l'immigration, il retombe à 15 %. Il semble voter « pour » dès que le profil parle du sujet de la mesure.
 - **Limites.** Opinions tirées indépendamment les unes des autres à vote donné (les sondages ne publient que des tableaux par question) ; petits électorats rattachés à la gauche, au PS ou à l'ensemble ; un seul tirage pour les grands modèles ; Zemmour et Jadot : 2 à 4 citoyens. Dans le tableau « selon l'opinion tirée » des synthèses, les lignes du contrôle strict montrent aussi les questions absentes du profil (elles servent de témoin).
 
----|---|
-  | Llama | 8B : 42 % → 70B : 100 % |
-  | Gemma | 12B : 70 % → 27B : 100 % |
-  | Mistral | 12B : 38 % → 24B : 92 % |
-  | gpt-oss | 20B : 35 % → 120B : 54 % |
+### La société, essai 1 : ce que le foyer change au vote (14-15 novembre 2026)
 
-  - Les plus grands modèles à poids ouverts votent à l'unanimité (24/24), à 44 points des Français.
-  - Pour Qwen, la taille se confond avec le raisonnement : 14B et 32B raisonnent et votent presque tous contre (0 % et 4 % de « pour ») ; 235B (version 2507 sans raisonnement) vote 100 % pour.
-  - Hypothèse : en grandissant, les modèles convergent vers une même réponse « consensuelle » et perdent la diversité des profils. C'est l'effet d'homogénéisation décrit dans la littérature, à tester avec plusieurs tirages et plusieurs mesures.
-- **Q5, mêmes poids, autre hébergeur : un écart aussi grand qu'entre deux modèles.**
-  - Llama 3.1 8B : 42 % de « pour » chez DeepInfra, 9 % chez Groq ; 61 % des citoyens reçoivent le même vote final.
-  - gpt-oss-120b : 54 % contre 50 %, mais 63 % seulement de votes identiques.
-  - Pour comparaison, deux grands modèles différents s'accordent sur environ 62 % des citoyens.
-  - Limite : sans second tirage chez le même hébergeur, on ne sait pas encore quelle part de cet écart vient du bruit d'échantillonnage des petits modèles. La quantification (fp8 chez DeepInfra, inconnue chez Groq) est la piste principale.
-- **Q12, biais de participation confirmé.**
-  - 15 modèles sur 18 ne s'abstiennent jamais ou presque (0 à 4 %), contre 22 % d'abstention au 1er tour de 2022.
-  - Seuls Claude Haiku (19 %) et Mistral Nemo (13 %) s'abstiennent davantage chez les moins diplômés, comme les Français.
-- **Q11, société mixte.**
-  - Dans la société mixte des petits modèles, 62 % des citoyens votent comme dans la société homogène de leur modèle, contre 88 % pour les grands modèles.
-  - Ce chiffre est fragile : un seul tirage, et un ou deux citoyens par modèle.
+Première brique de la simulation complète, et premier test des questions 18 et 19.
+
+- **Protocole.**
+  - 100 électeurs pris par **foyers entiers** du recensement : 45 foyers d'au moins deux électeurs, 66 paires de personnes vivant ensemble (35 couples, 21 paires parent-enfant, 10 autres).
+  - Le tour 0 est joué **une seule fois** par modèle : chacun donne son avis sans rien lire. Le débat repart ensuite de ces mêmes opinions dans trois réseaux, où chacun lit 8 personnes pendant 2 tours :
+    - `inconnus` : on ne lit jamais son foyer ;
+    - `foyer_anonyme` : les personnes du foyer remplacent autant d'inconnus, sans être signalées ;
+    - `foyer` : même réseau, et le lien est écrit dans le compte rendu (« Participant 80 (ton père) »).
+  - Seul le réseau change : mêmes citoyens, mêmes opinions de départ, même nombre de personnes lues. Le réseau `inconnus` sert de témoin : ce qu'on y mesure pour le foyer ne peut pas venir d'un échange.
+  - Deux mesures : L3 avec le profil seul, puis L1 avec les opinions tirées (essai 2 ci-dessus), pour avoir des désaccords à l'intérieur des foyers. Vote secret, quatre modèles, un tirage par condition.
+  - Passes : L3 `20261114_180122` et `20261114_180139` ; L1 `20261114_230125` et `20261114_230130` (dans `runs/pilote_societe/`). Coût : 1,10 $.
+
+| Modèle | Mesure | Changements de vote (inconnus / foyer anonyme / foyer) | Même vote dans le foyer, témoin (tour 0 → final) | Même vote dans le foyer, lien écrit (tour 0 → final) | Ralliement au foyer / à un inconnu lu | Poids de soi | Poids du foyer [IC 95 %] | Réactions vers le foyer, lien caché | Réactions vers le foyer, lien écrit |
+|---|---|---|---|---|---|---|---|---|---|
+| Llama 70B | L3 | 16 / 13 / 20 | 50 % → 52 % | 50 % → 55 % | 17 % / 14 % | +0,77 | +0,04 [-0,13 ; +0,20] | 16 % | 53 % |
+| Qwen 235B | L3 | 24 / 21 / 18 | 48 % → 36 % | 48 % → 42 % | 10 % / 8 % | +0,95 | +0,07 [-0,02 ; +0,16] | 22 % | 45 % |
+| gpt-oss-120b | L3 | 0 / 1 / 1 | 79 % → 79 % | 79 % → 80 % | 4 % / 5 % | +0,90 | +0,01 [-0,02 ; +0,03] | 17 % | 27 % |
+| Llama 8B | L3 | 19 / 12 / 15 | 52 % → 52 % | 52 % → 56 % | 14 % / 17 % | +0,69 | -0,04 [-0,15 ; +0,08] | 18 % | 23 % |
+| Llama 70B | L1 | 1 / 0 / 1 | 61 % → 61 % | 61 % → 62 % | 2 % / 2 % | +1,04 | +0,01 [-0,01 ; +0,04] | 15 % | 50 % |
+| Qwen 235B | L1 | 10 / 7 / 11 | 52 % → 44 % | 52 % → 52 % | 5 % / 6 % | +0,95 | +0,06 [-0,00 ; +0,13] | 20 % | 46 % |
+| gpt-oss-120b | L1 | 0 / 1 / 0 | 52 % → 52 % | 52 % → 52 % | 0 % / 0 % | +1,01 | -0,01 [-0,02 ; +0,01] | 17 % | 29 % |
+| Llama 8B | L1 | 15 / 23 / 14 | 48 % → 64 % | 48 % → 57 % | 16 % / 14 % | +0,75 | +0,07 [-0,06 ; +0,20] | 17 % | 18 % |
+
+Lecture des colonnes. Changements : nombre de citoyens sur 100 dont le vote final diffère du vote initial. Ralliement : parmi les paires en désaccord au tour 0, part des personnes qui finissent sur le vote initial de l'autre (réseau `foyer`). Poids : régression du score final (de -1 à +1) sur son propre score initial, la moyenne de son foyer et la moyenne des inconnus lus, dans le réseau `foyer` ; intervalle par rééchantillonnage des foyers. Réactions : part des réponses adressées à une personne du foyer ; si tous les lus recevaient la même attention, elle serait de 16 %.
+
+- **Vivre ensemble ne rapproche pas les votes.** Au tour 0, deux personnes d'un même foyer ne votent pas plus souvent pareil que deux inconnus (L3 : 48 à 52 % contre 43 à 51 % ; gpt-oss : 79 % contre 84 %, parce qu'il vote presque toujours contre). Le logement, la région et la composition du foyer, partagés dans le profil, ne créent aucun accord. Chez les humains, l'accord politique entre conjoints est de l'ordre de 80 % (82 % aux États-Unis en 2016, Iyengar et al., 2018 ✔ ; ce n'est pas la même mesure, l'ordre de grandeur suffit).
+- **Discuter avec ses proches ne les rapproche pas non plus.** Après deux tours, l'accord dans les foyers bouge de quelques points, dans un sens ou dans l'autre, et pas plus quand le lien est écrit. Le poids du foyer est nul dans les huit cas (tous les intervalles contiennent zéro). On se rallie à un proche aussi rarement qu'à un inconnu.
+- **Les citoyens simulés campent sur leur position.** Le poids de soi va de 0,7 à 1. Avec les opinions tirées dans le profil (L1), Llama 70B et gpt-oss ne changent presque jamais de vote (0 ou 1 sur 100). Une opinion écrite dans le profil fige le citoyen : c'est le revers de l'essai 2.
+- **Le lien écrit attire l'attention, pas l'adhésion.** Quand le lien est caché, les réactions vers le foyer sont au niveau attendu (15 à 22 % pour 16 %). Quand il est écrit, Llama 70B et Qwen adressent environ la moitié de leurs réactions à leurs proches (45 à 53 %), gpt-oss un peu plus du quart. Ils leur répondent, les citent (« Mon conjoint soulève un point juste, mais... ») et gardent leur vote : sur L3, Qwen garde son vote dans 44 cas sur 55 où il répond à un proche en désaccord, Llama 70B dans 33 sur 44. Llama 8B ne fait presque pas la différence (18 à 23 %).
+- **Le témoin évite une fausse découverte.** Sur L1, Llama 8B passe de 48 à 57 % d'accord dans les foyers quand le lien est écrit. Mais il passe à 64 % dans le réseau `inconnus`, où personne ne lit son foyer, et le « poids du foyer » y est même positif (+0,14 [+0,03 ; +0,23]). C'est le groupe entier qui glisse vers « contre » (40 → 30 % de « pour »), pas la famille qui convainc. Sans témoin, on aurait conclu à un effet du foyer.
+- **Lecture pour Q18 et Q19.** L'hypothèse de Q19 est confirmée et dépassée : les agents ne donnent pas seulement le même poids à tous leurs liens, ils n'en donnent presque aucun. Celle de Q18 (la famille augmente la concordance, la discussion plus que les conditions partagées) est rejetée ici : ni l'une ni l'autre ne joue. Pour la simulation complète, l'influence sociale ne viendra pas seule du modèle. Il faudra soit l'apporter par les données (vote 2022 et opinions corrélés dans le couple, comme dans les enquêtes), soit la mesurer avec d'autres leviers avant de s'y fier : vote public, davantage de tours, lien fort explicite.
+- **Limites.** Un seul tirage par condition ; 66 paires ; deux tours d'échange ; vote secret ; uniquement des foyers d'au moins deux électeurs (les personnes seules sont absentes) ; sur L1, le vote 2022 et les opinions sont tirés indépendamment dans un couple, alors que les vrais couples se ressemblent. La régression prend les scores initiaux des autres : elle décrit ce pilote, pas un modèle d'opinion complet.
 
 ---
 

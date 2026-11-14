@@ -274,3 +274,20 @@ DeepSeek ou OpenAI.
 - **Synthèses** : `synthese_20261114_154917_L1.md`, `synthese_20261114_154917_L3.md`. Lecture dans QUESTIONS_DE_RECHERCHE.md, « Corriger le biais, essai 2 ».
 - **Tests** : 7 tests dans `tests/test_politics.py`. Suite complète : 150 réussis, 8 ignorés.
 
+## Pilote « société » : foyers et réseaux — 14-15 novembre 2026
+
+- **Code.**
+  - `src/population/network.py` : `select_households` (foyers entiers), `social_network` (réseaux `inconnus`, `foyer_anonyme`, `foyer` ; les inconnus sont tirés dans le même ordre dans les trois), `link_label` (« ta conjointe », « ton fils »).
+  - `src/orchestrator/debate.py` : réseau de lecture imposé (`neighbors`), liens écrits dans le compte rendu (`peer_labels`), reprise à partir de tours déjà joués (`run(initial_rounds=...)`, point de branchement).
+  - `src/agents/prompt_builder.py` : le lien s'écrit après le numéro du participant.
+  - `src/analytics/society.py` : accord dans les foyers, ralliement, poids d'influence (forme de Friedkin-Johnsen, intervalle par rééchantillonnage des foyers), attention portée au foyer.
+  - `scripts/run_society_pilot.py` (tour 0 commun, puis un débat par réseau) et `scripts/compare_society_pilots.py` (synthèse de plusieurs passes).
+  - `scripts/run_citizen_pilot.py` : l'ancrage politique est sorti dans la fonction `anchoring`, réutilisée par le pilote « société ».
+- **Passes** (100 citoyens, 45 foyers, 8 personnes lues, 3 tours ; Llama 70B à part avec `--concurrence 6`) :
+  - L3, profil seul : `20261114_180122`, `20261114_180139` ; synthèse `synthese_20261114_230052_L3.md` ; 0,52 $.
+  - L1, `--ancrage vote2022+opinions` : `20261114_230125`, `20261114_230130` ; synthèse `synthese_20261114_233855_L1.md` ; 0,58 $.
+  - Une réponse manquante sur 2 800 par mesure (Llama 8B). L'ordinateur s'est mis en veille pendant la passe L3 ; elle a repris sans perte.
+- **Résultat.** Le foyer n'a aucun poids mesurable sur le vote, que le lien soit écrit ou non ; le lien écrit triple l'attention portée aux proches chez les grands modèles. Lecture dans QUESTIONS_DE_RECHERCHE.md, « La société, essai 1 ».
+- **Médias.** Nouvelle collecte le 14 novembre : 4 145 articles dans `data/medias/articles.jsonl`. Les articles sur les mesures restent peu nombreux (une trentaine sur les retraites ou l'immigration, souvent hors sujet) : il faut plusieurs semaines de collecte, ou un jeu d'articles choisi, avant l'expérience sur l'exposition aux médias.
+- **Documentation.** Un fragment orphelin (ancien tableau des petits modèles à un seul tirage, resté après une réécriture) a été retiré de QUESTIONS_DE_RECHERCHE.md.
+- **Tests** : `tests/test_society.py` (10 tests). Suite complète : 160 réussis, 8 ignorés.
