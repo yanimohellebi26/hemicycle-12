@@ -7,7 +7,7 @@ running transcript, and the strict JSON output contract.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 
 from src.models.agent_response import RagCitation
 from src.models.debate import DebateState, SystemConfig, VoteMode
@@ -30,8 +30,13 @@ aucune balise <think>, aucun bloc markdown. Schema exact:
 }"""
 
 
-def build_transcript(state: DebateState) -> str:
-    """Compact text of prior rounds for context injection."""
+def build_transcript(state: DebateState, peer_labels: Mapping[int, str] | None = None) -> str:
+    """Compact text of prior rounds for context injection.
+
+    ``peer_labels`` : lien du lecteur avec certains intervenants, écrit après leur numéro
+    (« Participant 12 (ta conjointe) »).
+    """
+    peer_labels = peer_labels or {}
     if not state.rounds:
         return ""
     label = "Participant" if state.config.frame == "panel_citoyen" else "Agent"
@@ -41,8 +46,11 @@ def build_transcript(state: DebateState) -> str:
         for r in sorted(rs.responses, key=lambda x: x.agent_id):
             arg = r.arguments[0] if r.arguments else ""
             vote = f", vote {r.vote.value}" if state.config.vote_mode == VoteMode.PUBLIC else ""
+            who = f"{label} {r.agent_id}"
+            if r.agent_id in peer_labels:
+                who += f" ({peer_labels[r.agent_id]})"
             lines.append(
-                f'{label} {r.agent_id}: "{r.position}" '
+                f'{who}: "{r.position}" '
                 f"(conviction {r.conviction_score}/10{vote}) {arg}".rstrip()
             )
     return "\n".join(lines)
@@ -64,6 +72,8 @@ def build_user_prompt(
     state: DebateState,
     round_num: int,
     citations: Sequence[RagCitation] = (),
+    *,
+    peer_labels: Mapping[int, str] | None = None,
 ) -> str:
     """Assemble the user-turn prompt for one agent at a given round.
 
@@ -88,10 +98,13 @@ def build_user_prompt(
                 "Voici ce que les autres participants ont dit jusqu'ici. Reagis a 1-2 d'entre eux "
                 "(mets leurs numeros dans target_agents), garde ou change ta position, "
                 "donne ta conviction et ton vote (pour, contre, ou abstention).",
-                "",
-                "TRANSCRIPT:",
-                build_transcript(state),
             ]
+            if peer_labels:
+                parts.append(
+                    "Certains participants vivent avec toi : le lien est indique entre "
+                    "parentheses apres leur numero."
+                )
+            parts += ["", "TRANSCRIPT:", build_transcript(state, peer_labels)]
     else:
         parts = [
             f"PROJET DE LOI / MESURE PRESIDENTIELLE SOUMISE AU VOTE: {question}",

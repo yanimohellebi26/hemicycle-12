@@ -154,11 +154,14 @@ def _git_commit() -> str | None:
         return None
 
 
-async def run_pilot(args: argparse.Namespace, router=None) -> Path:
-    population = load_population(args.population)
-    by_id = {c.citizen_id: c for c in population}
-    citizens = select_voters(population, args.citoyens, args.graine)
-    # Ancrage politique (vote 2022) : même tirage pour un citoyen quel que soit le modèle.
+def anchoring(
+    args: argparse.Namespace, citizens, by_id
+) -> tuple[dict[str, str], dict[str, str], dict[str, dict[str, bool]], str]:
+    """Ancrage politique : (vote 2022, phrase ajoutée au profil, opinions tirées, suffixe).
+
+    Le suffixe s'ajoute à l'identifiant du modèle pour distinguer les conditions.
+    """
+    # Même tirage pour un citoyen quel que soit le modèle.
     anchors: dict[str, str] = {}
     complements: dict[str, str] = {}
     opinions: dict[str, dict[str, bool]] = {}
@@ -182,6 +185,14 @@ async def run_pilot(args: argparse.Namespace, router=None) -> Path:
     suffix = "" if args.ancrage == "aucun" else f" +{args.ancrage}"
     if args.ancrage not in ("aucun", "vote2022") and args.opinions_domaines == "autres":
         suffix += " (autres domaines)"
+    return anchors, complements, opinions, suffix
+
+
+async def run_pilot(args: argparse.Namespace, router=None) -> Path:
+    population = load_population(args.population)
+    by_id = {c.citizen_id: c for c in population}
+    citizens = select_voters(population, args.citoyens, args.graine)
+    anchors, complements, opinions, suffix = anchoring(args, citizens, by_id)
     config = build_debate_config(
         args.sujet,
         max_rounds=args.tours,

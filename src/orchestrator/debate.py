@@ -11,7 +11,7 @@ from __future__ import annotations
 import asyncio
 import random
 import uuid
-from collections.abc import Awaitable, Callable, Sequence
+from collections.abc import Awaitable, Callable, Mapping, Sequence
 
 import structlog
 from pydantic import ValidationError
@@ -41,7 +41,12 @@ class DebateOrchestrator:
         config: DebateConfig,
         debate_id: str | None = None,
         rag: RagPipeline | None = None,
+        neighbors: Mapping[int, set[int]] | None = None,
+        peer_labels: Mapping[int, Mapping[int, str]] | None = None,
     ) -> None:
+        """``neighbors`` : réseau de lecture imposé (agent -> agents lus), à la place du
+        tirage au hasard de ``visible_peer_count``. ``peer_labels`` : pour un agent, le
+        lien qui l'unit à certains des agents qu'il lit (« ta conjointe »)."""
         self._router = router
         self._agents = tuple(sorted(agents, key=lambda a: a.agent_id))
         self._agent_ids = {a.agent_id for a in self._agents}
@@ -54,8 +59,16 @@ class DebateOrchestrator:
         self._rag = rag
         self._citations: tuple[RagCitation, ...] = ()
         ids = tuple(a.agent_id for a in self._agents)
+        self._peer_labels = {a: dict(v) for a, v in (peer_labels or {}).items()}
         self._neighbors: dict[int, set[int]] = {}
-        if config.visible_peer_count is not None:
+        if neighbors is not None:
+            if set(neighbors) != self._agent_ids:
+                raise ValueError("Network must list every agent of the population")
+            for agent_id, peers in neighbors.items():
+                if not set(peers) <= self._agent_ids:
+                    raise ValueError("Network links must stay inside the population")
+                self._neighbors[agent_id] = set(peers) | {agent_id}
+        elif config.visible_peer_count is not None:
             for index, agent_id in enumerate(ids):
                 rng = random.Random(f"{config.seed}:{agent_id}")
                 # Sample indices without building a new population-sized list per agent.
@@ -65,14 +78,23 @@ class DebateOrchestrator:
                 } | {agent_id}
 
     async def run(
-        self, on_round: Callable[[DebateState], Awaitable[None]] | None = None
+        self,
+        on_round: Callable[[DebateState], Awaitable[None]] | None = None,
+        *,
+        initial_rounds: Sequence[RoundState] = (),
     ) -> DebateState:
         """Run up to max_rounds, optionally stopping at the configured threshold.
 
         `on_round` (optional) is awaited after each round with the cumulative
         state — used by the API to stream rounds + metrics live.
+
+        `initial_rounds` : tours déjà joués, repris tels quels (point de branchement). Le
+        débat continue au tour suivant : plusieurs conditions partent ainsi des mêmes
+        opinions initiales.
         """
-        state = DebateState(debate_id=self._debate_id, config=self._config)
+        state = DebateState(
+            debate_id=self._debate_id, config=self._config, rounds=tuple(initial_rounds)
+        )
         if self._rag is not None and self._config.use_rag:
             self._citations = tuple(
                 self._rag.retrieve(self._config.question, top_k=self._config.rag_top_k)
@@ -80,7 +102,7 @@ class DebateOrchestrator:
             logger.info(
                 "rag_context_loaded", debate_id=self._debate_id, citations=len(self._citations)
             )
-        for round_num in range(self._config.max_rounds):
+        for round_num in range(len(state.rounds), self._config.max_rounds):
             round_state = await self._run_round(state, round_num)
             converged = self._is_converged(round_state)
             state = state.with_round(round_state, converged=converged)
@@ -134,7 +156,12 @@ class DebateOrchestrator:
         self, agent: SystemConfig, state: DebateState, round_num: int
     ) -> AgentResponse | AgentFailure:
         base_prompt = build_user_prompt(
-            agent, self._config.question, state, round_num, self._citations
+            agent,
+            self._config.question,
+            state,
+            round_num,
+            self._citations,
+            peer_labels=self._peer_labels.get(agent.agent_id),
         )
         reason = "invalid_response"
         for attempt in range(2):  # first try + one JSON-correction retry
