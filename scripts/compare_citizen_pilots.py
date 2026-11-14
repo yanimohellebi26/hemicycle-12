@@ -12,7 +12,7 @@ Questions traitées (QUESTIONS_DE_RECHERCHE.md) :
   voir config/reference_humaine.yaml et src/analytics/human_baseline.py.
 
 Un run n'est retenu que si au moins 80 % des citoyens ont une réponse finale.
-Écrit runs/pilote_citoyens/synthese_<horodatage>.md et .json.
+Écrit runs/pilote_citoyens/synthese_<horodatage>_<sujets>.md et .json.
 """
 
 from __future__ import annotations
@@ -231,7 +231,13 @@ def main(dirs: list[Path]) -> Path:
         "runs_exclus": excluded,
     }
     stamp = datetime.now(UTC).strftime("%Y%m%d_%H%M%S")
-    out = dirs[0].parent / f"synthese_{stamp}"
+    sujets = sorted({m.get("sujet", "") for m, _ in passes.values()} - {""})
+    suffix = f"_{'-'.join(sujets)}" if sujets else ""
+    out = dirs[0].parent / f"synthese_{stamp}{suffix}"
+    n = 2
+    while out.with_suffix(".md").exists():  # deux synthèses dans la même seconde
+        out = dirs[0].parent / f"synthese_{stamp}{suffix}_{n}"
+        n += 1
     out.with_suffix(".json").write_text(
         json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8"
     )

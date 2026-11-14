@@ -231,3 +231,15 @@ DeepSeek ou OpenAI.
   - Nouvelles sections : écart aux Français, taille par famille, mêmes poids chez deux hébergeurs.
   - Le tableau de bord affiche ces vues dans la carte de synthèse.
 - **Tests** : `tests/test_human_baseline.py` (7 tests) et 2 tests de routeur. Suite complète : 143 réussis, 8 ignorés.
+
+## Pilote élargi, étape 1 — 14 novembre 2026
+
+- Panel `elargi` (`config/panels.yaml`), 100 citoyens, `--voisins 23`, 3 tours, L1 et L3.
+- **Passes L1** : `runs/pilote_citoyens/20261114_010859` (6 modèles, 0,68 $), `20261114_095136` et `20261114_095831` (3 petits modèles, 0,12 $ chacune).
+- **Passes L3** : `20261114_013501` (deepseek-flash, 0,30 $), `20261114_100343` (5 modèles OpenRouter, 0,34 $), `20261114_101851` et `20261114_102314` (3 petits modèles, 0,11 $ chacune).
+- **Synthèses** : `synthese_20261114_102737_L1.md` et `synthese_20261114_102737_L3.md`. Lecture dans QUESTIONS_DE_RECHERCHE.md, « Pilote élargi ».
+- **Correctifs** :
+  - aucun dossier de passe n'est créé quand aucun modèle ne répond ;
+  - le nom des synthèses porte la mesure (`synthese_<horodatage>_<sujets>`) et deux synthèses lancées dans la même seconde ne s'écrasent plus.
+- La clé OpenRouter du projet a désormais un plafond de 15 $ (`/api/v1/key` pour le reste disponible).
+

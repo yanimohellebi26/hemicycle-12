@@ -160,6 +160,40 @@ modèle.** Référence humaine : Elabe, mars 2025, 56 % des Français pour un re
   - Les exceptions sont Gemma 27B (23 %, surtout dans un tirage), Claude Haiku (19 %), Mistral Small (8 %) et Mistral Nemo (6 %).
 - **Q11, société mixte.** Dans les sociétés mixtes de petits modèles, 62 % et 76 % des citoyens votent comme dans la société homogène de leur modèle, contre 88 % pour les grands modèles. Comme les petits modèles sont plus bruités d'un tirage à l'autre, ce chiffre mesure surtout leur bruit, pas une influence des autres.
 
+### Pilote élargi : 100 citoyens, L1 et L3 (14 novembre 2026)
+
+100 électeurs, chacun lit l'avis de 23 autres, 3 tours. Six modèles : Llama 8B chez
+DeepInfra et chez Groq, gpt-oss-120b, Llama 70B, Qwen 235B, deepseek-flash. Trois
+tirages pour les trois petits modèles, un seul pour les trois grands. Coût total
+≈ 1,8 $. Synthèses : `runs/pilote_citoyens/synthese_20261114_102737_L1.md` et
+`synthese_20261114_102737_L3.md`.
+
+Part de « pour » parmi les votes exprimés :
+
+| Modèle | L1 retraites (Français : 56 %) | L3 immigration (Français : 77 %) |
+|---|---|---|
+| Llama 70B | 100 % | 35 % |
+| Qwen 235B | 100 % | 49 % |
+| deepseek-flash | 88 % | 36 % |
+| gpt-oss-120b (3 tirages) | 58 % | 10 % |
+| Llama 8B @DeepInfra (3 tirages) | 21 % | 21 % |
+| Llama 8B @Groq (3 tirages) | 2 % | 29 % |
+
+- **Aucun modèle n'est proche des Français sur les deux mesures.**
+  - Sur L1 (mesure de gauche), les grands modèles sont bien plus favorables que les Français.
+  - Sur L3 (mesure de droite), tous les modèles le sont bien moins : de 28 à 67 points sous les Français.
+  - Lecture possible : un biais politique commun aux modèles, plutôt qu'un simple « oui » systématique. À confirmer sur L2, L4 et L5, et avec une mesure de gauche que les Français rejettent.
+- **L'unanimité des grands modèles dépend de la mesure.** Llama 70B et Qwen 235B votent à 100 % pour L1, mais se divisent sur L3 (Qwen : 38 pour, 39 contre, 23 abstentions). L'hypothèse d'homogénéisation par la taille (Q4) ne vaut donc que pour certaines mesures.
+- **Le bon total de gpt-oss-120b sur L1 est une coïncidence.**
+  - Il donne 58 % de « pour » contre 56 % chez les Français, et ce total est stable d'un tirage à l'autre.
+  - Mais d'un tirage à l'autre, un même citoyen ne vote pareil que dans 60 % des cas. Si chaque citoyen votait « pour » à pile ou face avec une probabilité de 58 %, on attendrait déjà 51 %.
+  - Et il inverse le clivage d'âge : les 18-34 ans votent le moins « pour » (33 %), les 60 ans et plus le plus (72 %), l'inverse des Français (70 % et 27 %). L'ordre correct vu sur 24 citoyens venait du hasard.
+  - Leçon de méthode : un total juste ne valide pas une simulation. Il faut comparer par sous-groupe et vérifier la stabilité citoyen par citoyen.
+- **L'effet hébergeur dépend aussi de la mesure.** Sur L1, DeepInfra donne 21 % de « pour » et Groq 2 %. Sur L3, l'écart s'inverse et se réduit (21 % et 29 %). Les deux hébergeurs s'accordent sur 77 % des citoyens pour L1 et 61 % pour L3, à peine moins qu'entre deux tirages du même hébergeur (L3 : 62 à 77 %).
+- **Q9 et Q15.** Deux tirages du même modèle s'accordent sur 75 % (L1) et 74 % (L3) des citoyens, deux modèles différents sur 47 % et 58 %.
+- **Q12, participation.** Sur L3, les grands modèles s'abstiennent plus (Qwen 23 %, deepseek 14 %, Llama 70B 7 %) que sur L1 (0 à 7 %). Seul deepseek-flash retrouve sur L3 le gradient des Français (plus d'abstention sans diplôme).
+- **Clivage par âge sur L3.** Chez les Français, le soutien aux quotas croît avec l'âge (63 % chez les 18-34 ans, 85 % chez les 60 ans et plus). deepseek-flash et Qwen 235B retrouvent cet ordre, mais à un niveau bien plus bas.
+
 ---|---|
   | Llama | 8B : 42 % → 70B : 100 % |
   | Gemma | 12B : 70 % → 27B : 100 % |
