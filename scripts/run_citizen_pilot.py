@@ -179,7 +179,6 @@ async def run_pilot(args: argparse.Namespace, router=None) -> Path:
 
     stamp = datetime.now(UTC).strftime("%Y%m%d_%H%M%S")
     out = args.sortie / (stamp + ("_hors_ligne" if args.hors_ligne else ""))
-    out.mkdir(parents=True, exist_ok=False)
     print(f"Contrôle des modèles ({'hors ligne' if args.hors_ligne else 'appels réels'}) :")
     full_panel = load_panel(args.panels, args.panel)
     candidates = [
@@ -192,6 +191,8 @@ async def run_pilot(args: argparse.Namespace, router=None) -> Path:
     panel, unavailable = await health_check(router, candidates, offline=args.hors_ligne)
     if not panel:
         raise SystemExit("aucun modèle disponible")
+    # Dossier créé seulement si au moins un modèle répond : pas de passe vide.
+    out.mkdir(parents=True, exist_ok=False)
 
     runs: dict[str, list[PanelModel]] = {
         f"homogene_{pm.slug}": [pm] * len(citizens) for pm in panel
