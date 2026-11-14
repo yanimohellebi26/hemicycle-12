@@ -159,6 +159,9 @@ async def run_pilot(args: argparse.Namespace, router=None) -> Path:
         seed=args.graine,
         frame="panel_citoyen",
         max_concurrent_agents=len(citizens),
+        # Chaque citoyen lit l'avis d'un nombre fixe d'autres, tirés au hasard : le coût
+        # d'un appel ne grandit pas avec la taille du groupe (23 = groupe de 24 du pilote).
+        visible_peer_count=args.voisins,
     )
     if router is None:
         if args.hors_ligne:
@@ -344,6 +347,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--style", choices=["recit", "fiche"], default="recit")
     p.add_argument("--sans-mixte", dest="mixte", action="store_false")
     p.add_argument("--budget-usd", type=float, default=5.0)
+    p.add_argument(
+        "--voisins", type=int, default=None,
+        help="nombre d'autres citoyens dont chacun lit l'avis (défaut : tous)",
+    )  # fmt: skip
     p.add_argument("--panel", default="defaut", help="nom du panel dans config/panels.yaml")
     p.add_argument("--panels", type=Path, default=PANELS, help=argparse.SUPPRESS)
     p.add_argument(

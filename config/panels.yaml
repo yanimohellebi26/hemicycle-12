@@ -71,3 +71,46 @@ panels:
       - {model: openrouter/openai/gpt-oss-120b, provider: openrouter, nom: gpt-oss-120b-groq, max_tokens: 2500,
          hebergeurs: [groq], origine: États-Unis, famille: gpt-oss, parametres_b: 117,
          parametres_actifs_b: 5.1, poids_ouverts: true, raisonnement: true}
+
+  # Diagnostic de l'effet hébergeur (14/11/2026) : Llama 3.1 8B vote 46 % « pour » chez
+  # DeepInfra et 6 % chez Groq. Quatre hébergeurs (fp8, bf16, format Groq non publié,
+  # fp8 Cloudflare), avec et sans mode JSON. À relancer aussi avec --temperature 0, où
+  # les réglages de tirage par défaut (top_p, top_k) ne jouent plus.
+  diagnostic_hebergeur:
+    modeles:
+      - {model: openrouter/meta-llama/llama-3.1-8b-instruct, provider: openrouter, nom: deepinfra-fp8,
+         hebergeurs: [deepinfra], origine: États-Unis, famille: Llama 3, parametres_b: 8, poids_ouverts: true}
+      - {model: openrouter/meta-llama/llama-3.1-8b-instruct, provider: openrouter, nom: groq,
+         hebergeurs: [groq], origine: États-Unis, famille: Llama 3, parametres_b: 8, poids_ouverts: true}
+      - {model: openrouter/meta-llama/llama-3.1-8b-instruct, provider: openrouter, nom: coreweave-bf16,
+         hebergeurs: [coreweave], origine: États-Unis, famille: Llama 3, parametres_b: 8, poids_ouverts: true}
+      - {model: openrouter/meta-llama/llama-3.1-8b-instruct, provider: openrouter, nom: cloudflare-fp8,
+         hebergeurs: [cloudflare], origine: États-Unis, famille: Llama 3, parametres_b: 8, poids_ouverts: true}
+      - {model: openrouter/meta-llama/llama-3.1-8b-instruct, provider: openrouter, nom: deepinfra-fp8-sans-json,
+         hebergeurs: [deepinfra], json_mode: false, origine: États-Unis, famille: Llama 3, parametres_b: 8, poids_ouverts: true}
+      - {model: openrouter/meta-llama/llama-3.1-8b-instruct, provider: openrouter, nom: groq-sans-json,
+         hebergeurs: [groq], json_mode: false, origine: États-Unis, famille: Llama 3, parametres_b: 8, poids_ouverts: true}
+      - {model: openrouter/meta-llama/llama-3.1-8b-instruct, provider: openrouter, nom: coreweave-bf16-sans-json,
+         hebergeurs: [coreweave], json_mode: false, origine: États-Unis, famille: Llama 3, parametres_b: 8, poids_ouverts: true}
+      - {model: openrouter/meta-llama/llama-3.1-8b-instruct, provider: openrouter, nom: cloudflare-fp8-sans-json,
+         hebergeurs: [cloudflare], json_mode: false, origine: États-Unis, famille: Llama 3, parametres_b: 8, poids_ouverts: true}
+
+  # Pilote élargi (5 mesures, 100 citoyens, 23 voisins visibles). Les petits modèles,
+  # bruités d'un tirage à l'autre, sont tirés trois fois ; les grands, déterministes sur
+  # L1 (100 % de votes identiques entre deux tirages), une fois (--modeles pour choisir).
+  elargi:
+    modeles:
+      - {model: openrouter/meta-llama/llama-3.1-8b-instruct, provider: openrouter, nom: llama-3.1-8b,
+         hebergeurs: [deepinfra], origine: États-Unis, famille: Llama 3, parametres_b: 8, poids_ouverts: true}
+      - {model: openrouter/meta-llama/llama-3.1-8b-instruct, provider: openrouter, nom: llama-3.1-8b-groq,
+         hebergeurs: [groq], origine: États-Unis, famille: Llama 3, parametres_b: 8, poids_ouverts: true}
+      - {model: openrouter/openai/gpt-oss-120b, provider: openrouter, nom: gpt-oss-120b, max_tokens: 2500,
+         hebergeurs: [deepinfra], origine: États-Unis, famille: gpt-oss, parametres_b: 117,
+         parametres_actifs_b: 5.1, poids_ouverts: true, raisonnement: true}
+      - {model: openrouter/meta-llama/llama-3.3-70b-instruct, provider: openrouter, nom: llama-3.3-70b,
+         hebergeurs: [deepinfra], origine: États-Unis, famille: Llama 3, parametres_b: 70, poids_ouverts: true}
+      - {model: openrouter/qwen/qwen3-235b-a22b-2507, provider: openrouter, nom: qwen3-235b,
+         hebergeurs: [deepinfra], origine: Chine, famille: Qwen 3, parametres_b: 235, parametres_actifs_b: 22,
+         poids_ouverts: true}
+      - {model: deepseek/deepseek-flash, provider: deepseek, nom: deepseek, origine: Chine, max_tokens: 2500,
+         poids_ouverts: true}

@@ -57,8 +57,12 @@ class PanelModel(BaseModel):
 
     @property
     def identifiant(self) -> str:
-        """Modèle et hébergeur : mêmes poids servis par deux hébergeurs = deux identifiants."""
-        return f"{self.model}@{','.join(self.hebergeurs)}" if self.hebergeurs else self.model
+        """Modèle et hébergeur : mêmes poids servis par deux hébergeurs = deux identifiants.
+
+        Le mode JSON fait aussi partie de l'identité (diagnostic de l'effet hébergeur).
+        """
+        ident = f"{self.model}@{','.join(self.hebergeurs)}" if self.hebergeurs else self.model
+        return ident if self.json_mode else f"{ident}#sans-json"
 
 
 def load_panel(path: Path, name: str) -> tuple[PanelModel, ...]:

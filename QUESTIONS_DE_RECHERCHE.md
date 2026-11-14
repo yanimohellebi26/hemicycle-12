@@ -114,7 +114,26 @@ modèle.** Référence humaine : Elabe, mars 2025, 56 % des Français pour un re
   - Llama 3.1 8B : 46 % de « pour » chez DeepInfra contre 6 % chez Groq, sur deux tirages chacun.
   - Chaque hébergeur est stable d'un tirage à l'autre (71 % et 87 % de votes identiques), mais les deux hébergeurs ne s'accordent que sur 51 % des citoyens. L'écart n'est donc pas du hasard.
   - gpt-oss-120b, au contraire, donne la même part de « pour » chez les deux hébergeurs (52 % et 54 %). Le désaccord entre hébergeurs (60 %) reste proche du bruit d'un tirage à l'autre (71 et 75 %).
-  - Piste principale pour Llama : la quantification (fp8 chez DeepInfra, non publiée chez Groq) ou une version différente du modèle servi. Conséquence pratique : un article qui cite « Llama 3.1 8B » sans l'hébergeur ne décrit pas complètement son expérience.
+  - Le diagnostic ci-dessous montre que c'est DeepInfra qui s'écarte, pas Groq. Conséquence pratique : un article qui cite « Llama 3.1 8B » sans l'hébergeur ne décrit pas complètement son expérience.
+- **Diagnostic de l'effet hébergeur (14 novembre 2026, 0,89 $).** Llama 3.1 8B, mêmes
+  24 citoyens, quatre hébergeurs, avec et sans mode JSON, 3 tirages à température 0,7 et
+  2 à température 0 (`runs/pilote_citoyens/20261114_00*`, panel `diagnostic_hebergeur`).
+
+  Part de « pour » au dernier tour :
+
+  | Hébergeur (format annoncé) | T = 0,7 | T = 0 | Votes identiques entre tirages à T = 0 |
+  |---|---|---|---|
+  | CoreWeave (bf16, non compressé) | 0 % | 0 % | 100 % |
+  | Groq (non publié) | 0 % | 0 % | 100 % |
+  | Cloudflare (fp8) | 10 % | 0 % | 100 % |
+  | DeepInfra (fp8) | 32 % | 15 % | 87 % |
+
+  - **Ce n'est pas Groq qui s'écarte, c'est DeepInfra.** Groq vote exactement comme la version non compressée de CoreWeave (100 % de votes identiques). Cloudflare, lui aussi en fp8, s'en écarte à peine.
+  - **Le mode JSON n'y est pour rien** : avec ou sans, chaque hébergeur vote pareil (de 92 à 100 % de votes identiques à T = 0).
+  - **Les réglages de tirage non plus** : à température 0, où `top_p` et `top_k` ne jouent plus, DeepInfra reste à part (15 % de « pour »). Il n'est même pas déterministe (87 % de votes identiques d'un tirage à l'autre), contrairement aux trois autres.
+  - La cause reste donc propre à DeepInfra : sa compression fp8 (celle de Cloudflare ne produit pas l'écart) ou la version du modèle qu'il sert. Ce n'est pas vérifié.
+  - **Conséquence pour le pilote :** les séries de tailles du panel `petits_modeles` passent toutes par DeepInfra. Pour ces modèles, une partie des écarts mesurés peut venir de l'hébergeur. Le pilote élargi garde Llama 8B chez DeepInfra et chez Groq (≈ référence non compressée) pour suivre cet effet sur les autres mesures.
+  - Pour la méthode : à température 0, l'hébergeur décide du résultat de façon reproductible. Il faut le rapporter, et le fixer, dans toute simulation par LLM.
 - **Q4, la taille.**
   - Les plus grands votent à l'unanimité et de façon déterministe : Llama 70B et Qwen 235B, 48 « pour » sur 48 et 100 % de votes identiques d'un tirage à l'autre.
   - Les petits sont bien plus aléatoires : de 52 à 71 % de votes identiques d'un tirage à l'autre pour gpt-oss-20b, Mistral Nemo, Gemma 12B et Llama 8B.
