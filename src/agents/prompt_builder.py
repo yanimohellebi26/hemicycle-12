@@ -99,6 +99,11 @@ def build_user_prompt(
                 "(mets leurs numeros dans target_agents), garde ou change ta position, "
                 "donne ta conviction et ton vote (pour, contre, ou abstention).",
             ]
+            if state.config.vote_mode == VoteMode.PUBLIC:
+                parts.append(
+                    "Les votes sont publics : ton vote sera affiche a cote de ton numero et lu "
+                    "par d'autres participants, comme tu lis le leur."
+                )
             if peer_labels:
                 parts.append(
                     "Certains participants vivent avec toi : le lien est indique entre "

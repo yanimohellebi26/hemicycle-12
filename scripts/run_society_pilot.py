@@ -12,6 +12,12 @@ Plan (questions 18 et 19 de QUESTIONS_DE_RECHERCHE.md) :
 - Mêmes citoyens, mêmes opinions initiales, même nombre de personnes lues : seul le réseau
   change. Aucun modèle de repli : une panne est une réponse manquante.
 
+Leviers d'influence, sans rejouer ce qui existe déjà :
+- ``--depuis <passe>`` reprend le tour 0 d'une passe précédente (mêmes citoyens, mêmes avis
+  de départ) : on peut alors changer une seule chose, par exemple ``--mode-vote public`` ;
+- ``--depuis <passe> --prolonger`` continue les débats de cette passe, réseau par réseau,
+  jusqu'à ``--tours``.
+
 Sorties dans runs/pilote_societe/<horodatage>/ : manifest.json, citoyens.json, reseaux.json,
 <modele>__<reseau>.json et .rounds.jsonl, reponses.csv, resume.json, rapport.md.
 """
@@ -39,9 +45,9 @@ from scripts.run_citizen_pilot import (
 from src.analytics import compute_metrics
 from src.analytics.citizen_pilot import profile_groups, response_rows
 from src.analytics.export import debate_to_json
-from src.analytics.society import summarize_condition
+from src.analytics.society import by_round, summarize_condition
 from src.config_loader import build_debate_config
-from src.models.debate import VoteMode
+from src.models.debate import RoundState, VoteMode
 from src.orchestrator import DebateOrchestrator
 from src.population.agents import (
     PROMPT_VERSION,
@@ -72,6 +78,11 @@ def render_report(meta: dict, summaries: dict[str, dict[str, dict]]) -> str:
         f"({meta['n_paires_foyer']} paires de personnes vivant ensemble), graine {meta['graine']}",
         f"- Chacun lit {meta['voisins']} personnes ; {meta['tours']} tours ; "
         f"vote {meta['mode_vote']} ; ancrage : {meta['ancrage']}",
+        *(
+            [f"- {'Suite des débats' if meta.get('prolonge') else 'Tour 0 repris'} de : "
+             + ", ".join(meta["depuis"])]
+            if meta.get("depuis") else []
+        ),
         f"- Coût : {meta['cout_total_usd']:.4f} $ ({meta['appels']} appels)",
         "",
         "Le tour 0 est commun aux réseaux d'un même modèle. Un seul tirage par condition :",
@@ -127,10 +138,67 @@ def render_report(meta: dict, summaries: dict[str, dict[str, dict]]) -> str:
                 f"| {weight(s['poids'], 'soi')} | {weight(s['poids'], 'foyer')} "
                 f"| {weight(s['poids'], 'inconnus')} | {seen} |"
             )
+    if any("par_tour" in s for by_net in summaries.values() for s in by_net.values()):
+        lines += [
+            "",
+            "## Au fil des tours",
+            "",
+            "Les mêmes mesures, arrêtées après chaque tour d'échange (toujours comparées au tour 0).",
+            "",
+            "| Modèle | Réseau | Tour | Pour (exprimés) | Changements de vote | "
+            "Même vote dans le foyer | Ralliement au foyer | Ralliement à un inconnu lu | "
+            "Poids de soi | Poids du foyer | Poids des inconnus |",
+            "|---|---|---|---|---|---|---|---|---|---|---|",
+        ]
+        for model, by_net in summaries.items():
+            for net, s in by_net.items():
+                for t, st in s.get("par_tour", {}).items():
+                    r = st["ralliement"]
+                    lines.append(
+                        f"| {model} | {net} | {t} "
+                        f"| {_pct(st['votes_finaux']['part_pour_exprimes'])} "
+                        f"| {st['changements_de_vote']}/{st['comparables']} "
+                        f"| {_pct(st['concordance']['foyer']['final']['meme_vote'])} "
+                        f"| {_pct(r['foyer']['taux'])} | {_pct(r['inconnus_lus']['taux'])} "
+                        f"| {weight(st['poids'], 'soi')} | {weight(st['poids'], 'foyer')} "
+                        f"| {weight(st['poids'], 'inconnus')} |"
+                    )
     if meta.get("indisponibles"):
         lines += ["", "## Modèles écartés au contrôle préalable", ""]
         lines += [f"- {m} : {err}" for m, err in meta["indisponibles"].items()]
     return "\n".join(lines) + "\n"
+
+
+_SAME_AS_SOURCE = {
+    "sujet": "sujet", "graine": "graine", "n_citoyens": "citoyens",
+    "min_electeurs_par_foyer": "min_electeurs", "voisins": "voisins", "ancrage": "ancrage",
+    "temperature": "temperature", "style_profil": "style",
+}  # fmt: skip
+
+
+def read_rounds(path: Path) -> list[RoundState]:
+    with path.open(encoding="utf-8") as fh:
+        return [RoundState.model_validate_json(line) for line in fh if line.strip()]
+
+
+def check_source(source: Path, args: argparse.Namespace, citizens) -> None:
+    """Une passe précédente n'est reprise que si elle porte sur les mêmes citoyens, la même
+    mesure et le même prompt ; pour une suite, le mode de vote doit aussi être le même."""
+    meta = json.loads((source / "manifest.json").read_text(encoding="utf-8"))
+    differs = [k for k, a in _SAME_AS_SOURCE.items() if meta[k] != getattr(args, a)]
+    if meta["mode"] != ("hors_ligne" if args.hors_ligne else "appels_reels"):
+        differs.append("mode")
+    if meta["prompt_sha256"] != prompt_template_sha256():
+        differs.append("prompt_sha256")
+    if args.prolonger and meta["mode_vote"] != args.mode_vote:
+        differs.append("mode_vote")
+    if args.prolonger and not set(args.reseaux) <= set(meta["reseaux"]):
+        differs.append("reseaux")
+    saved = json.loads((source / "citoyens.json").read_text(encoding="utf-8"))
+    if [c["citoyen_id"] for c in saved] != [c.citizen_id for c in citizens]:
+        differs.append("citoyens")
+    if differs:
+        raise SystemExit(f"{source.name} ne peut pas être reprise : diffère sur {differs}")
 
 
 async def run_pilot(args: argparse.Namespace, router=None) -> Path:
@@ -166,6 +234,8 @@ async def run_pilot(args: argparse.Namespace, router=None) -> Path:
             )  # fmt: skip
         router = TrackingRouter(inner, {} if args.hors_ligne else MIN_INTERVAL_S)
 
+    for source in args.depuis:
+        check_source(source, args, citizens)
     stamp = datetime.now(UTC).strftime("%Y%m%d_%H%M%S")
     out = args.sortie / (stamp + ("_hors_ligne" if args.hors_ligne else ""))
     print(f"Contrôle des modèles ({'hors ligne' if args.hors_ligne else 'appels réels'}) :")
@@ -211,16 +281,32 @@ async def run_pilot(args: argparse.Namespace, router=None) -> Path:
         for a in agents:
             router.run_of_agent[(a.agent_id, a.model, a.provider_routing)] = pm.slug
         started = time.monotonic()
-        # Tour 0 : avis de départ, sans rien lire ; commun à tous les réseaux.
-        start = await DebateOrchestrator(
-            router, agents, config.model_copy(update={"max_rounds": 1}), debate_id=pm.slug
-        ).run()
+        source = next(
+            (d for d in args.depuis if any(d.glob(f"{pm.slug}__*.rounds.jsonl"))), None
+        )
+        if args.depuis and source is None:
+            print(f"  [{pm.slug}] sauté : absent des passes reprises")
+            return
+        if source is not None:
+            # Tour 0 d'une passe précédente : mêmes avis de départ, rien n'est rejoué.
+            first = read_rounds(next(iter(sorted(source.glob(f"{pm.slug}__*.rounds.jsonl")))))
+            start_rounds = first[:1]
+        else:
+            # Tour 0 : avis de départ, sans rien lire ; commun à tous les réseaux.
+            start = await DebateOrchestrator(
+                router, agents, config.model_copy(update={"max_rounds": 1}), debate_id=pm.slug
+            ).run()
+            start_rounds = list(start.rounds)
 
         async def one_network(mode: str) -> None:
             run_id = f"{pm.slug}__{mode}"
             neighbors, labels = networks[mode]
+            initial = (
+                read_rounds(source / f"{run_id}.rounds.jsonl") if args.prolonger else start_rounds
+            )
             with (out / f"{run_id}.rounds.jsonl").open("w", encoding="utf-8") as log:
-                log.write(start.rounds[0].model_dump_json() + "\n")
+                for rs in initial:
+                    log.write(rs.model_dump_json() + "\n")
 
                 async def checkpoint(state) -> None:
                     log.write(state.rounds[-1].model_dump_json() + "\n")
@@ -229,7 +315,7 @@ async def run_pilot(args: argparse.Namespace, router=None) -> Path:
                 state = await DebateOrchestrator(
                     router, agents, config, debate_id=run_id,
                     neighbors=neighbors, peer_labels=labels,
-                ).run(on_round=checkpoint, initial_rounds=start.rounds)  # fmt: skip
+                ).run(on_round=checkpoint, initial_rounds=initial)  # fmt: skip
             states.setdefault(pm.slug, {})[mode] = state
             (out / f"{run_id}.json").write_text(
                 debate_to_json(state, compute_metrics(state)), encoding="utf-8"
@@ -264,7 +350,7 @@ async def run_pilot(args: argparse.Namespace, router=None) -> Path:
                 rows.append(row | {"reseau": mode, "menage_id": household_of[row["agent_id"]]})
             summaries.setdefault(run_meta[slug]["modele"], {})[mode] = summarize_condition(
                 state, household_of, networks[mode][0], seed=args.graine
-            )
+            ) | {"par_tour": by_round(state, household_of, networks[mode][0], seed=args.graine)}
     for slug, m in run_meta.items():
         usage = {k.split("|", 1)[1]: dict(v) for k, v in router.by_run.items()
                  if k.startswith(f"{slug}|")}  # fmt: skip
@@ -295,6 +381,8 @@ async def run_pilot(args: argparse.Namespace, router=None) -> Path:
         "graine": args.graine,
         "tours": args.tours,
         "mode_vote": args.mode_vote,
+        "depuis": [d.name for d in args.depuis],
+        "prolonge": args.prolonger,
         "temperature": args.temperature,
         "style_profil": args.style,
         "ancrage": args.ancrage,
@@ -351,9 +439,20 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--panels", type=Path, default=PANELS, help=argparse.SUPPRESS)
     p.add_argument("--modeles", nargs="*", default=[], help="noms des modèles du panel à garder")
     p.add_argument("--concurrence", type=int, default=8, help="appels simultanés par fournisseur")
+    p.add_argument(
+        "--depuis", nargs="*", type=Path, default=[],
+        help="passes précédentes dont on reprend le tour 0 (mêmes citoyens, mêmes avis)",
+    )  # fmt: skip
+    p.add_argument(
+        "--prolonger", action="store_true",
+        help="avec --depuis : continuer les débats de ces passes au lieu de repartir du tour 0",
+    )  # fmt: skip
     p.add_argument("--hors-ligne", action="store_true", help="routeur simulé, aucun appel payant")
     p.add_argument("--sortie", type=Path, default=ROOT / "runs" / "pilote_societe")
-    return p.parse_args(argv)
+    args = p.parse_args(argv)
+    if args.prolonger and not args.depuis:
+        p.error("--prolonger demande --depuis")
+    return args
 
 
 def main() -> None:

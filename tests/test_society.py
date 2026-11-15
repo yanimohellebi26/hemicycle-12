@@ -258,3 +258,73 @@ async def test_society_passes_merge_into_one_synthesis(tmp_path):
     assert len(summaries) == 2 and meta["appels"] == 2 * (16 + 3 * 2 * 16)
     with pytest.raises(SystemExit):
         merge([passes[0], passes[0]])
+
+
+async def test_levers_branch_from_an_earlier_pass(tmp_path):
+    """Vote public depuis le tour 0 d'une passe, et suite de cette passe à 5 tours."""
+    from scripts.compare_society_pilots import levers, render_levers
+
+    pop_dir = tmp_path / "pop"
+    pop_dir.mkdir()
+    citizens = [p for h in range(1, 13) for p in couple(h)]
+    (pop_dir / "citoyens.jsonl").write_text(
+        "\n".join(c.model_dump_json() for c in citizens), encoding="utf-8"
+    )
+    base = [
+        "--hors-ligne", "--citoyens", "16", "--voisins", "4", "--population", str(pop_dir),
+        "--modeles", "qwen3-235b", "--reseaux", "inconnus", "foyer",
+    ]  # fmt: skip
+    first = await run_pilot(parse_args([*base, "--sortie", str(tmp_path / "a")]))
+    public = await run_pilot(parse_args([
+        *base, "--sortie", str(tmp_path / "b"), "--depuis", str(first),
+        "--mode-vote", "public", "--tours", "5",
+    ]))  # fmt: skip
+    longer = await run_pilot(parse_args([
+        *base, "--sortie", str(tmp_path / "c"), "--depuis", str(first), "--prolonger",
+        "--tours", "5",
+    ]))  # fmt: skip
+
+    def rounds(folder, net):
+        path = folder / f"qwen3-235b__{net}.rounds.jsonl"
+        return path.read_text(encoding="utf-8").splitlines()
+
+    # Le tour 0 n'est pas rejoué ; la suite reprend aussi les tours 1 et 2 tels quels.
+    assert rounds(public, "foyer")[0] == rounds(first, "foyer")[0]
+    assert rounds(longer, "foyer")[:3] == rounds(first, "foyer")
+    assert len(rounds(public, "foyer")) == len(rounds(longer, "foyer")) == 5
+    calls = lambda folder: json.loads((folder / "manifest.json").read_text())["appels"]  # noqa: E731
+    assert calls(public) == 2 * 4 * 16 and calls(longer) == 2 * 2 * 16
+    summary = json.loads((longer / "resume.json").read_text(encoding="utf-8"))
+    (by_net,) = summary.values()
+    assert set(by_net["foyer"]["par_tour"]) == {"1", "2", "3", "4"}
+
+    meta, rows = levers([first, public, longer], [3, 5])
+    assert {(r["vote"], r["tours"]) for r in rows} == {
+        ("secret", 3), ("secret", 5), ("public", 3), ("public", 5),
+    }  # fmt: skip
+    assert len(rows) == 8 and "vote public" in render_levers(meta, rows)
+    # Une suite ne change pas de mode de vote en route.
+    with pytest.raises(SystemExit):
+        await run_pilot(parse_args([
+            *base, "--sortie", str(tmp_path / "d"), "--depuis", str(first), "--prolonger",
+            "--mode-vote", "public", "--tours", "5",
+        ]))  # fmt: skip
+
+
+def test_public_vote_is_announced_to_citizens():
+    from src.agents.prompt_builder import build_user_prompt
+    from src.models.debate import VoteMode
+
+    def prompt(mode: VoteMode, round_num: int) -> str:
+        config = DebateConfig(
+            topic_id="T", question="Q ?", max_rounds=3, frame="panel_citoyen", vote_mode=mode
+        )
+        agent = SystemConfig(
+            agent_id=1, archetype="a", provider="p", model="m", system_prompt="s"
+        )
+        return build_user_prompt(agent, "Q ?", DebateState(debate_id="d", config=config), round_num)
+
+    assert "votes sont publics" in prompt(VoteMode.PUBLIC, 1)
+    assert "votes sont publics" not in prompt(VoteMode.SECRET, 1)
+    # Le tour 0 est le même dans les deux modes : il sert de point de départ commun.
+    assert prompt(VoteMode.PUBLIC, 0) == prompt(VoteMode.SECRET, 0)

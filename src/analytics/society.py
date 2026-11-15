@@ -27,6 +27,7 @@ from src.models.debate import DebateState
 
 __all__ = [
     "attention",
+    "by_round",
     "influence_weights",
     "pair_concordance",
     "rallying",
@@ -193,8 +194,14 @@ def summarize_condition(
     neighbors: Mapping[int, set[int]],
     *,
     seed: int = 0,
+    last_round: int | None = None,
 ) -> dict:
-    """Toutes les mesures pour un débat et son réseau de lecture."""
+    """Toutes les mesures pour un débat et son réseau de lecture.
+
+    ``last_round`` : arrêter le débat à ce tour (mesures au fil des tours).
+    """
+    if last_round is not None:
+        state = state.model_copy(update={"rounds": state.rounds[: last_round + 1]})
     agents = sorted(household_of)
     mates_of = {
         a: [b for b in agents if b != a and household_of[b] == household_of[a]] for a in agents
@@ -222,4 +229,18 @@ def summarize_condition(
         ),
         "poids": influence_weights(state, household_of, mates_of, strangers_of, seed=seed),
         "attention": attention(state, read_mates, neighbors),
+    }
+
+
+def by_round(
+    state: DebateState,
+    household_of: Mapping[int, str],
+    neighbors: Mapping[int, set[int]],
+    *,
+    seed: int = 0,
+) -> dict[str, dict]:
+    """Les mêmes mesures après chaque tour d'échange : {numéro du tour: mesures}."""
+    return {
+        str(t): summarize_condition(state, household_of, neighbors, seed=seed, last_round=t)
+        for t in range(1, len(state.rounds))
     }
