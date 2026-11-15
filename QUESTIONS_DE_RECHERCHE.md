@@ -618,6 +618,30 @@ par l'expérience.
 - **Hypothèse.** Les agents ont un biais crédule. L'étiquette de source joue par
   sa popularité plus que par sa fiabilité. Sans consigne explicite, ils
   vérifient rarement.
+- **Matériel prêt (15 novembre 2026).** `config/jeu_articles.yaml`, choisi à la
+  main dans la collecte (4 145 articles) :
+  - 60 énoncés pour le test de crédulité : 30 faits repris par au moins trois
+    médias de groupes différents, 15 affirmations jugées fausses par CheckNews,
+    Vrai ou faux (franceinfo) ou Les Surligneurs, 15 titres du Gorafi et de
+    NordPresse. Les vrais et les démentis sont réécrits dans le même style
+    (une phrase affirmative, sans source), pour que la forme ne trahisse pas
+    la vérité. Les faux portent sur les mêmes thèmes que les vrais.
+  - 8 attributions de source à afficher devant un même énoncé (aucune, Le
+    Monde, franceinfo, CNews, L'Humanité, FranceSoir, Le Gorafi, un compte
+    anonyme).
+  - 28 articles sur le thème des mesures L1 et L3, avec leur direction par
+    rapport à la mesure, pour l'exposition des citoyens simulés (Q17).
+  - Atout : presque tous les faits datent d'octobre-novembre 2026, après la
+    fin d'entraînement des modèles. Ils ne peuvent pas « savoir » : on mesure
+    bien le jugement, pas la mémoire.
+  - Limites : le camp favorisé et la direction des articles sont codés par une
+    seule personne ; les démentis penchent à droite (6 sur 15 arrangent la
+    droite, 1 la gauche), ce qui gêne le test du raisonnement motivé ; aucun
+    article ne défend le retour à 60 ans ni ne discute les quotas ou la
+    condition de résidence. L'exposition testera le cadrage du thème, pas les
+    arguments de la mesure.
+  - `python -m scripts.build_article_set` ajoute les chapôs et la fiche de
+    chaque média (`data/medias/jeu_articles.json`).
 - **Liens.** Axe U ; sujets S20 et S21.
 
 ### Q14 — Peut-on corrompre des agents ?

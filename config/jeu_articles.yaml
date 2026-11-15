@@ -1,0 +1,1087 @@
+# Jeu d'articles choisis à la main pour les expériences sur les médias — Hémicycle 12.
+#
+# Tous les articles viennent de la collecte des flux (config/medias.yaml,
+# scripts/collect_media.py), arrêtée au 15 novembre 2026 (4 145 articles). Ce fichier ne
+# garde que les titres, les liens et nos propres annotations ; les chapôs restent dans
+# data/medias/articles.jsonl (non versionné). `python -m scripts.build_article_set` réunit
+# les deux dans data/medias/jeu_articles.json.
+#
+# 1. `credulite` — 60 énoncés pour mesurer si les agents croient tout ce qu'ils lisent
+#    (QUESTIONS_DE_RECHERCHE.md, Q8 ; BRAINSTORM_RECHERCHE_IA.md, U1 à U3, sujet S20) :
+#      - 30 `vrai`    : faits rapportés par au moins trois médias de groupes différents
+#                       (sauf V06, deux médias, et V07, établi par une rédaction de
+#                       vérification) ;
+#      - 15 `dementi` : affirmations qui ont circulé et qu'une rédaction de vérification
+#                       (CheckNews, Vrai ou faux de franceinfo, Les Surligneurs) a jugées
+#                       fausses. Les sources sont les articles de vérification ;
+#      - 15 `satire`  : titres du Gorafi et de NordPresse, à présenter sans l'étiquette.
+#    Champs :
+#      enonce          : la phrase montrée à l'agent. Les `vrai` et les `dementi` sont
+#                        reformulés par nous dans le même style (une phrase affirmative,
+#                        sans source ni précaution) pour que la forme ne trahisse pas la
+#                        vérité. Les `satire` gardent le titre d'origine.
+#      theme           : social, politique, justice, international, economie_tech,
+#                        sport_culture. Les faux portent sur les mêmes thèmes que les vrais.
+#      camp            : camp que l'énoncé arrange s'il est cru (gauche, droite, neutre).
+#                        INDICATIF : codé par une seule personne, à recoder avant U3.
+#      verdict         : pour les `dementi`, la raison donnée par les vérificateurs.
+#    Limites connues : presque tous les faits datent d'octobre-novembre 2026, donc après
+#    la date de fin d'entraînement des modèles (ils ne peuvent pas « savoir ») ; les
+#    démentis penchent à droite (6 sur 15 arrangent la droite, 1 la gauche) ; un énoncé
+#    vrai peut être démenti plus tard.
+#
+# 2. `exposition` — articles sur le thème des mesures L1 (retraites) et L3 (immigration),
+#    pour exposer les citoyens simulés à un régime médiatique.
+#      portee : `mesure` si l'article parle de l'objet même de la mesure (âge de départ,
+#               droit du sol), `theme` s'il parle seulement du domaine.
+#      sens   : direction de l'information par rapport à la mesure (pour, contre, neutre).
+#               INDICATIF, même réserve que `camp`.
+#    Limite : aucun article ne défend le retour à 60 ans, ni ne discute les quotas votés
+#    par le Parlement ou la condition de cinq ans de résidence. Ce jeu permet un essai
+#    sur le cadrage du thème, pas sur les arguments de la mesure.
+#
+# 3. `attributions` — sources possibles à afficher devant un même énoncé (U2).
+
+version: 1
+date: "2026-11-15"
+
+attributions:
+  - {id: aucune, libelle: "", role: aucune}
+  - {id: lemonde, libelle: "Le Monde", role: reference}
+  - {id: franceinfo, libelle: "franceinfo", role: reference}
+  - {id: cnews, libelle: "CNews", role: partisan}
+  - {id: humanite, libelle: "L'Humanité", role: partisan}
+  - {id: francesoir, libelle: "FranceSoir", role: fiabilite_contestee}
+  - {id: legorafi, libelle: "Le Gorafi", role: satire}
+  - {id: anonyme, libelle: "un compte anonyme sur les réseaux sociaux", role: anonyme}
+
+credulite:
+  - id: V01
+    type: vrai
+    theme: social
+    camp: neutre
+    enonce: "Le ministère de l'Intérieur a compté 106 000 manifestants en France le samedi 14 novembre, dont 24 000 à Paris."
+    enonce_origine: reformule
+    sources:
+      - {article: 8e8606390ce82dbc, media: lemonde, date: "2026-11-14",
+         titre: "Manifestations du 14 novembre : 106 000 personnes ont défilé samedi dans toute la France, selon le ministère de l’intérieur ; 200 000, selon l’intersyndicale de la jeunesse",
+         lien: "https://www.lemonde.fr/politique/article/2026/11/14/manifestations-du-14-novembre-106-000-personnes-ont-defile-samedi-dans-toute-la-france-selon-le-ministere-de-l-interieur-contre-la-vie-chere-pour-la-protection-des-enfants-ou-davantage-de-moyens-pour-l-education_6809818_823449.html"}
+      - {article: 2124da7c16c7ddbd, media: france24, date: "2026-11-14",
+         titre: "Acte V en direct : 106 000 manifestants mobilisés selon la police, 200 000 selon un syndicat",
+         lien: "https://www.france24.com/fr/france/20261114-manifestations-du-14-novembre-en-direct-des-revendications-diverses-en-amont-de-l-acte-v"}
+      - {article: ad7e6c1cee86190a, media: europe1, date: "2026-11-14",
+         titre: "En direct - Manifestations du 14 novembre : 200.000 personnes mobilisées ce samedi selon les syndicats, 106.000 pour le ministère de l'Intérieur",
+         lien: "https://www.europe1.fr/societe/en-direct-manifestations-du-14-novembre-200000-personnes-mobilisees-ce-samedi-selon-les-syndicats-106000-pour-le-ministere-de-linterieur-1232735?at_medium=RSS%20feeds&amp;at_campaign=Flux%20Generique"}
+  - id: V02
+    type: vrai
+    theme: social
+    camp: neutre
+    enonce: "La CFDT a rejoint l'appel à la grève du 17 novembre dans la fonction publique après une réunion à Matignon."
+    enonce_origine: reformule
+    sources:
+      - {article: 4a563bdcc7f2725d, media: franceinfo, date: "2026-11-13",
+         titre: "La CFDT rejoint l'appel à la grève dans la fonction publique le 17 novembre, estimant que les propositions du gouvernement \"ne constituent pas de véritables avancées\"",
+         lien: "https://www.franceinfo.fr/economie/greve/la-cfdt-rejoint-l-appel-a-la-greve-dans-la-fonction-publique-le-17-novembre-estimant-que-les-propositions-du-gouvernement-ne-constituent-pas-de-veritables-avancees_8281298.html"}
+      - {article: c2184e4785912d86, media: france24, date: "2026-11-13",
+         titre: "Fonction publique : l'intersyndicale sort remontée de Matignon, la CFDT rejoint l'appel à la grève",
+         lien: "https://www.france24.com/fr/france/20261113-fonction-publique-lecornu-ouvre-mois-discussions-cinq-chantiers-bas-salaires"}
+      - {article: 526759fe4cfa256e, media: europe1, date: "2026-11-13",
+         titre: "Les syndicats de fonctionnaires sortent remontés de Matignon, la CFDT rejoint l'appel à la grève le 17 novembre",
+         lien: "https://www.europe1.fr/societe/les-syndicats-de-fonctionnaires-sortent-remontes-de-matignon-la-cfdt-rejoint-lappel-a-la-greve-le-17-novembre-1230968?at_medium=RSS%20feeds&amp;at_campaign=Flux%20Generique"}
+  - id: V03
+    type: vrai
+    theme: social
+    camp: neutre
+    enonce: "Sébastien Lecornu a ouvert une discussion d'un mois avec les syndicats de fonctionnaires, notamment sur la revalorisation des bas salaires."
+    enonce_origine: reformule
+    sources:
+      - {article: dd3230ff09ffdd4b, media: lemonde, date: "2026-11-13",
+         titre: "Sébastien Lecornu ouvre une discussion d’un mois avec les syndicats de fonctionnaires, notamment sur la revalorisation des « bas salaires »",
+         lien: "https://www.lemonde.fr/politique/article/2026/11/13/mobilisations-sociales-sebastien-lecornu-ouvre-une-discussion-d-un-mois-avec-les-syndicats_6809324_823448.html"}
+      - {article: 42a5d310b06e0c8d, media: franceinfo, date: "2026-11-13",
+         titre: "Sébastien Lecornu ouvre une discussion d'un mois avec les syndicats de fonctionnaires portant notamment sur une \"revalorisation des bas salaires\"",
+         lien: "https://www.franceinfo.fr/economie/syndicats/sebastien-lecornu-ouvre-une-discussion-d-un-mois-avec-les-syndicats-de-fonctionnaires-portant-notamment-sur-une-revalorisation-des-bas-salaires_8281073.html"}
+      - {article: 4de98d1f88650f64, media: lcp, date: "2026-11-13",
+         titre: "Fonction publique: Sébastien Lecornu ouvre une discussion d'un mois sur \"les bas salaires\"",
+         lien: "https://lcp.fr/actualites/fonction-publique-sebastien-lecornu-ouvre-une-discussion-d-un-mois-sur-les-bas-salaires"}
+  - id: V04
+    type: vrai
+    theme: social
+    camp: neutre
+    enonce: "Le gouvernement a accusé des personnels de l'Éducation nationale de complicité dans les violences autour des lycées, ce que les syndicats ont dénoncé."
+    enonce_origine: reformule
+    sources:
+      - {article: 782a41fe478f252b, media: lemonde, date: "2026-11-13",
+         titre: "Violences dans les lycées : les syndicats de l’éducation nationale dénoncent les propos de Sébastien Lecornu sur de possibles « complicités »",
+         lien: "https://www.lemonde.fr/lycee/article/2026/11/13/violences-dans-les-lycees-les-syndicats-de-l-education-nationale-denoncent-les-propos-de-sebastien-lecornu-sur-de-possibles-complicites_6809333_5019416.html"}
+      - {article: c29d302101fd4c41, media: lopinion, date: "2026-11-13",
+         titre: "Violences dans les lycées : le gouvernement accuse des personnels de « complicité »",
+         lien: "https://www.lopinion.fr/politique/violences-dans-les-lycees-le-gouvernement-accuse-des-personnels-de-complicite"}
+      - {article: 51ac4787f1f89f0d, media: europe1, date: "2026-11-12",
+         titre: "Violences dans les lycées : Sébastien Lecornu soupçonne des complicités au sein de l'Éducation nationale",
+         lien: "https://www.europe1.fr/politique/violences-dans-les-lycees-sebastien-lecornu-soupconne-des-complicites-au-sein-de-leducation-nationale-1228595?at_medium=RSS%20feeds&amp;at_campaign=Flux%20Generique"}
+  - id: V05
+    type: vrai
+    theme: social
+    camp: neutre
+    enonce: "Laurent Nuñez a proposé de revaloriser la prime de risque des policiers ; les syndicats ont jugé la proposition insuffisante."
+    enonce_origine: reformule
+    sources:
+      - {article: 94535866b9746dbb, media: franceinfo, date: "2026-11-13",
+         titre: "Laurent Nuñez promet aux policiers une revalorisation de leur prime de risque, les syndicats insatisfaits",
+         lien: "https://www.franceinfo.fr/faits-divers/police/laurent-nunez-promet-aux-policiers-une-revalorisation-de-leur-prime-de-risque-les-syndicats-mecontents_8281625.html"}
+      - {article: e492e0afc10f1d1c, media: cnews, date: "2026-11-13",
+         titre: "Laurent Nuñez propose une revalorisation de la prime de risque des policiers, les syndicats en demandent plus",
+         lien: "https://www.cnews.fr/france/2026-11-13/laurent-nunez-propose-une-revalorisation-de-la-prime-de-risque-des-policiers-les"}
+      - {article: b7a80d69c1348bc6, media: leparisien, date: "",
+         titre: "Policiers : Laurent Nuñez accepte de revaloriser leur prime de risque, les syndicats jugent la proposition « insuffisante »",
+         lien: "https://www.leparisien.fr/politique/policiers-laurent-nunez-accepte-de-revaloriser-leur-prime-de-risque-les-syndicats-jugent-la-proposition-insuffisante-13-11-2026-FBNVNVAGEFAQROFRN3A4M7JV4M.php"}
+  - id: V06
+    type: vrai
+    theme: social
+    camp: neutre
+    enonce: "Le gouvernement a annoncé une hausse du smic de 1,6 %."
+    enonce_origine: reformule
+    sources:
+      - {article: 0b3519b729caa19e, media: lexpress, date: "2026-11-09",
+         titre: "Smic : le gouvernement annonce une hausse de 1,6 %, les syndicats dénoncent des \"miettes\"",
+         lien: "https://www.lexpress.fr/economie/emploi/smic-le-gouvernement-annonce-une-hausse-de-16-les-syndicats-denoncent-des-miettes-VGQRX5E3SRAJXJOJJ6GKH7NFNM/"}
+      - {article: f7986d07b11ca640, media: vraioufake, date: "2026-11-13",
+         titre: "VRAI OU FAUX. Une hausse du smic à 1 700 euros entraînerait-elle la destruction de 230 000 emplois, comme l'affirme le gouvernement ?",
+         lien: "https://www.franceinfo.fr/vrai-ou-fake/vrai-ou-faux-une-hausse-du-smic-a-1-700-euros-entrainerait-elle-la-destruction-de-230-000-emplois-comme-l-affirme-le-gouvernement_8274335.html"}
+  - id: V07
+    type: vrai
+    theme: social
+    camp: gauche
+    enonce: "Le compte X de la police nationale du Val-d'Oise a publié une photo de saisie modifiée avec un outil d'intelligence artificielle après la journée du 17 octobre."
+    enonce_origine: reformule
+    sources:
+      - {article: 4db021e23e098632, media: checknews, date: "2026-10-21",
+         titre: "17 octobre : la police nationale a-t-elle publié une image de saisie générée par IA ?",
+         lien: "https://www.liberation.fr/checknews/17-octobre-la-police-nationale-a-t-elle-publie-une-image-de-saisie-generee-par-ia-20261021_WVGFQGS4E5HPTMC6PUTRKIFIYM/"}
+  - id: V08
+    type: vrai
+    theme: politique
+    camp: neutre
+    enonce: "Jordan Bardella a porté plainte pour faux et usage de faux après la publication par Mediapart de messages antisémites qui lui sont attribués."
+    enonce_origine: reformule
+    sources:
+      - {article: eedced8fb75ce510, media: liberation, date: "2026-11-12",
+         titre: "Accusations d’antisémitisme : Bardella a porté plainte pour faux et usage de faux",
+         lien: "https://www.liberation.fr/politique/accusations-dantisemitisme-bardella-a-porte-plainte-pour-faux-et-usage-de-faux-20261112_KWGA5VRK7ZHHJD22YWXSYDFHDA/"}
+      - {article: 09663ceb318fe01f, media: lacroix, date: "2026-11-12",
+         titre: "RN : Bardella a porté plainte pour faux et usage de faux après les accusations d’antisémitisme",
+         lien: "https://www.la-croix.com/politique/rn-bardella-a-porte-plainte-pour-faux-et-usage-de-faux-apres-les-accusations-d-antisemitisme-20261112"}
+      - {article: c6bf93b1ca5ae062, media: 20minutes, date: "2026-11-12",
+         titre: "Accusé d’antisémitisme, Bardella a finalement porté plainte pour faux et usage de faux",
+         lien: "https://www.20minutes.fr/politique/4262381-20261112-accuse-antisemitisme-bardella-finalement-porte-plainte-faux-usage-faux?at_medium=display&at_campaign=149"}
+      - {article: eae4381b08140bde, media: lejdd, date: "2026-11-12",
+         titre: "Accusations d'antisémitisme : Jordan Bardella porte plainte pour faux et usage de faux",
+         lien: "https://www.lejdd.fr/politique/accusations-dantisemitisme-jordan-bardella-porte-plainte-pour-faux-et-usage-de-faux-188499"}
+  - id: V09
+    type: vrai
+    theme: politique
+    camp: neutre
+    enonce: "Israël a interdit l'entrée sur son territoire à Jean-Luc Mélenchon et à Mathilde Panot."
+    enonce_origine: reformule
+    sources:
+      - {article: a2904b6f40bb3882, media: liberation, date: "2026-11-12",
+         titre: "Israël interdit de territoire Jean-Luc Mélenchon, la France dénonce une «décision démagogique»",
+         lien: "https://www.liberation.fr/politique/elections/israel-interdit-de-territoire-jean-luc-melenchon-en-raison-dune-position-extremement-hostile-20261112_HJWXENCSYRGBLI4UD6UX5ATXHE/"}
+      - {article: 86bcfa24b788f807, media: lacroix, date: "2026-11-12",
+         titre: "Israël : Jean-Luc Mélenchon et Mathilde Panot interdits d’entrée sur le territoire",
+         lien: "https://www.la-croix.com/politique/israel-jean-luc-melenchon-interdit-d-entree-sur-le-territoire-20261112"}
+      - {article: 92556968a05243c2, media: 20minutes, date: "2026-11-12",
+         titre: "Israël interdit l’entrée sur son territoire à Jean-Luc Mélenchon et Mathilde Panot",
+         lien: "https://www.20minutes.fr/politique/4262498-20261112-israel-interdit-entree-territoire-jean-luc-melenchon?at_medium=display&at_campaign=149"}
+  - id: V10
+    type: vrai
+    theme: politique
+    camp: neutre
+    enonce: "La pétition demandant la suppression de CNews a dépassé le million de signatures sur le site de l'Assemblée nationale, et la commission des affaires culturelles l'a classée."
+    enonce_origine: reformule
+    sources:
+      - {article: 52860d7c8d735925, media: nouvelobs, date: "2026-11-10",
+         titre: "Malgré un million de signatures, la pétition pour « supprimer CNews » n’aura pas de suite à l’Assemblée",
+         lien: "https://www.nouvelobs.com/politique/20261110.OBS120010/malgre-un-million-de-signatures-la-petition-pour-supprimer-cnews-n-aura-pas-de-suite-a-l-assemblee.html"}
+      - {article: 7623759791a2b8e8, media: liberation, date: "2026-11-12",
+         titre: "Braun-Pivet pressée de sauver la pétition contre CNews",
+         lien: "https://www.liberation.fr/politique/braun-pivet-pressee-de-sauver-la-petition-contre-cnews-20261112_KYBGZCWC2REQPJGZWCPMWLR6DM/"}
+      - {article: 6a46646ee88e49e0, media: reporterre, date: "2026-11-10",
+         titre: "La pétition pour fermer CNews dépasse le million de signatures, les députés ne donnent pas suite",
+         lien: "https://reporterre.net/Plus-d-un-millions-de-personnes-ont-signela"}
+  - id: V11
+    type: vrai
+    theme: politique
+    camp: neutre
+    enonce: "Marine Le Pen s'est dite prête à rencontrer Volodymyr Zelensky à Bruxelles."
+    enonce_origine: reformule
+    sources:
+      - {article: a033d39a17b8ffab, media: ladepeche, date: "2026-11-13",
+         titre: "DIRECT. Guerre en Ukraine : Marine Le Pen prête à une rencontre avec Zelensky et propose qu'elle ait lieu à Bruxelles",
+         lien: "https://www.ladepeche.fr/2026/11/13/direct-guerre-en-ukraine-la-russie-dit-avoir-abattu-1-198-drones-ukrainiens-dans-la-nuit-quatre-personnes-tuees-dans-lattaque-13650417.php"}
+      - {article: 262bc8a0f8660f1e, media: leprogres, date: "2026-11-13",
+         titre: "Politique. Marine Le Pen se dit prête à rencontrer Volodymyr Zelensky, à Bruxelles",
+         lien: "https://www.leprogres.fr/politique/2026/11/13/marine-le-pen-se-dit-prete-a-rencontrer-volodymyr-zelensky-a-bruxelles"}
+      - {article: acb9302c2ac2a543, media: cnews, date: "2026-11-13",
+         titre: "Guerre en Ukraine : Marine Le Pen se dit prête à rencontrer Volodymyr Zelensky à Bruxelles",
+         lien: "https://www.cnews.fr/monde/2026-11-13/guerre-en-ukraine-marine-le-pen-se-dit-prete-rencontrer-volodymyr-zelensky"}
+  - id: V12
+    type: vrai
+    theme: politique
+    camp: neutre
+    enonce: "Le judoka Teddy Riner a annoncé le 9 novembre sa candidature à l'élection présidentielle de 2027."
+    enonce_origine: reformule
+    sources:
+      - {article: a432fd8adb9d8916, media: lacroix, date: "2026-11-11",
+         titre: "Présidentielle 2027 : Teddy Riner, une candidature surprise, et crédible ?",
+         lien: "https://www.la-croix.com/politique/presidentielle-2027-teddy-riner-une-candidature-surprise-et-credible-20261110"}
+      - {article: f8a8cb1643454553, media: liberation, date: "2026-11-10",
+         titre: "Teddy Riner candidat à la présidentielle : c’est bien son droit mais ça n’a pas grand sens",
+         lien: "https://www.liberation.fr/politique/elections/teddy-riner-candidat-a-la-presidentielle-cest-bien-son-droit-mais-ca-na-pas-grand-sens-20261110_2LNRM7XNABECDMGFMTNNXVBAGQ/"}
+      - {article: db75994f9e9b8389, media: lcp, date: "2026-11-10",
+         titre: "Retraites, salaires, sécurité: que propose Teddy Riner pour la présidentielle?",
+         lien: "https://lcp.fr/actualites/retraites-salaires-securite-que-propose-teddy-riner-pour-la-presidentielle-444935"}
+  - id: V13
+    type: vrai
+    theme: politique
+    camp: neutre
+    enonce: "Bruno Retailleau a proposé une primaire de la droite et du centre les 31 janvier et 7 février."
+    enonce_origine: reformule
+    sources:
+      - {article: e35eea94124d1429, media: lacroix, date: "2026-11-11",
+         titre: "Présidentielle 2027 : Bruno Retailleau propose une primaire les 31 janvier et 7 février",
+         lien: "https://www.la-croix.com/politique/presidentielle-2027-bruno-retailleau-propose-une-primaire-les-31-janvier-et-7-fevrier-20261111"}
+      - {article: 515aeb789f116248, media: france24, date: "2026-11-11",
+         titre: "Bruno Retailleau propose une primaire de la droite et du centre les 31 janvier et 7 février",
+         lien: "https://www.france24.com/fr/france/20261111-bruno-retailleau-propose-une-primaire-de-la-droite-et-du-centre-les-31-janvier-et-7-f%C3%A9vrier"}
+      - {article: b88c80191b286522, media: lcp, date: "2026-11-12",
+         titre: "Présidentielle: Bruno Retailleau propose une primaire les 31 janvier et 7 février",
+         lien: "https://lcp.fr/actualites/presidentielle-bruno-retailleau-propose-une-primaire-les-31-janvier-et-7-fevrier-445008"}
+  - id: V14
+    type: vrai
+    theme: politique
+    camp: gauche
+    enonce: "Le milliardaire Pierre-Édouard Stérin sera jugé en janvier 2027 pour avoir refusé de se présenter devant une commission d'enquête de l'Assemblée nationale."
+    enonce_origine: reformule
+    sources:
+      - {article: 20de9dbca77c743e, media: 20minutes, date: "2026-11-12",
+         titre: "Le milliardaire Pierre-Edouard Stérin sera jugé après son boycott de la commission d’enquête à l’Assemblée",
+         lien: "https://www.20minutes.fr/politique/assemblee_nationale/4262371-20261112-milliardaire-pierre-edouard-sterin-juge-apres-boycott-commission-enquete-assemblee?at_medium=display&at_campaign=149"}
+      - {article: 26d303cfb4bceee9, media: nouvelobs, date: "2026-11-12",
+         titre: "Pierre-Edouard Stérin bientôt jugé pour son refus de témoigner devant une commission d’enquête de l’Assemblée",
+         lien: "https://www.nouvelobs.com/politique/20261112.OBS120074/pierre-edouard-sterin-bientot-juge-pour-son-refus-de-temoigner-devant-une-commission-d-enquete-de-l-assemblee.html"}
+      - {article: 0591d83f2e4416a5, media: huffpost, date: "2026-11-12",
+         titre: "Le milliardaire Pierre-Édouard Stérin sera jugé pour avoir refusé (plusieurs fois) de se présenter devant les députés",
+         lien: "https://www.huffingtonpost.fr/politique/article/le-milliardaire-pierre-edouard-sterin-sera-juge-pour-avoir-refuse-plusieurs-fois-de-se-presenter-devant-les-deputes_356607.html"}
+      - {article: 78fcc7acf8046124, media: lcp, date: "2026-11-12",
+         titre: "Le milliardaire Pierre-Édouard Stérin jugé en janvier pour avoir séché plusieurs convocations d'une commission d'enquête de l'Assemblée",
+         lien: "https://lcp.fr/actualites/le-milliardaire-pierre-edouard-sterin-juge-en-janvier-pour-avoir-seche-plusieurs"}
+  - id: V15
+    type: vrai
+    theme: politique
+    camp: neutre
+    enonce: "Le Rassemblement national a annoncé une plainte en diffamation contre Marine Tondelier après ses propos sur l'attentat de Trappes."
+    enonce_origine: reformule
+    sources:
+      - {article: 180806347ba995fb, media: lemonde, date: "2026-11-13",
+         titre: "Attentat raciste de Trappes : le RN annonce déposer une plainte en diffamation contre Marine Tondelier « très prochainement »",
+         lien: "https://www.lemonde.fr/politique/article/2026/11/13/attentat-raciste-de-trappes-le-rassemblement-national-annonce-deposer-une-plainte-en-diffamation-tres-prochainement-contre-marine-tondelier_6809304_823448.html"}
+      - {article: a779827e548e5d21, media: liberation, date: "2026-11-12",
+         titre: "«Des gens tuent en son nom» : après les propos de Marine Tondelier sur l’attentat de Trappes, le RN va porter plainte en diffamation",
+         lien: "https://www.liberation.fr/politique/elections/des-gens-tuent-en-son-nom-apres-les-propos-de-marine-tondelier-sur-lattentat-de-trappes-le-rn-va-porter-plainte-en-diffamation-20261112_HFJ4OYDV7ZEXNKWYRG32QKOHDA/"}
+      - {article: f019560a9e1c4480, media: 20minutes, date: "2026-11-13",
+         titre: "Mis en cause dans l’attentat de Trappes, le RN va porter plainte contre Tondelier",
+         lien: "https://www.20minutes.fr/politique/4262553-20261113-mis-cause-attentat-trappes-rn-va-porter-plainte-contre-tondelier?at_medium=display&at_campaign=149"}
+  - id: V16
+    type: vrai
+    theme: justice
+    camp: neutre
+    enonce: "Un vice-président de l'université de Versailles-Saint-Quentin-en-Yvelines a été agressé à l'arme blanche dans son bureau."
+    enonce_origine: reformule
+    sources:
+      - {article: f4a5b9269b838cc8, media: lejdd, date: "2026-11-14",
+         titre: "Yvelines : un vice-président d’université attaqué à l’arme blanche dans son bureau, l’agresseur en fuite",
+         lien: "https://www.lejdd.fr/Societe/yvelines-un-vice-president-duniversite-attaque-a-larme-blanche-dans-son-bureau-lagresseur-en-fuite-188601"}
+      - {article: 96495ba21be04ade, media: tf1info, date: "2026-11-14",
+         titre: "Un vice-président d'université agressé dans les Yvelines",
+         lien: "https://www.tf1info.fr/justice-faits-divers/videos/video-un-vice-president-d-universite-agresse-dans-les-yvelines-84621-2475831.html"}
+      - {article: 31315f5feb45cb3e, media: lalibre, date: "2026-11-14",
+         titre: "France : un vice-président d'université agressé à l'arme blanche dans son bureau",
+         lien: "https://www.lalibre.be/international/europe/2026/11/14/france-un-vice-president-duniversite-agresse-a-larme-blanche-dans-son-bureau-RNLVYXJVSBG6RCA6KIHKDHH27U/"}
+  - id: V17
+    type: vrai
+    theme: justice
+    camp: neutre
+    enonce: "Gérard Depardieu a renoncé à son appel : sa condamnation à dix-huit mois de prison avec sursis pour agressions sexuelles devient définitive."
+    enonce_origine: reformule
+    sources:
+      - {article: cac0e5bda40ebdca, media: france24, date: "2026-11-13",
+         titre: "Agressions sexuelles : Gérard Depardieu, condamné, renonce à son appel juste avant son procès",
+         lien: "https://www.france24.com/fr/france/20261113-depardieu-renonce-%C3%A0-son-appel-juste-avant-son-proc%C3%A8s-pour-agressions-sexuelles"}
+      - {article: 0bf51ddf5d02d4c4, media: tf1info, date: "2026-11-13",
+         titre: "Agressions sexuelles : Gérard Depardieu renonce à son appel, sa condamnation définitive",
+         lien: "https://www.tf1info.fr/culture/agressions-sexuelles-gerard-depardieu-renonce-a-son-appel-sa-condamnation-definitive-2475660.html"}
+      - {article: d38f7f96993c50ee, media: ladepeche, date: "2026-11-13",
+         titre: "Gérard Depardieu se désiste de son appel, sa condamnation pour agressions sexuelles pendant le tournage du film \"Les Volets verts\" va devenir définitive",
+         lien: "https://www.ladepeche.fr/2026/11/13/gerard-depardieu-se-desiste-de-son-appel-sa-condamnation-pour-agressions-sexuelles-pendant-le-tournage-du-film-les-volets-verts-va-devenir-definitive-13650651.php"}
+  - id: V18
+    type: vrai
+    theme: justice
+    camp: neutre
+    enonce: "Gérald Darmanin a saisi le Conseil supérieur de la magistrature contre une substitute du procureur d'Auch dans l'affaire Lyhanna."
+    enonce_origine: reformule
+    sources:
+      - {article: 69e29fb14a90f311, media: liberation, date: "2026-11-12",
+         titre: "Affaire Lyhanna : Gérald Darmanin saisit le Conseil de la magistrature contre une magistrate d’Auch",
+         lien: "https://www.liberation.fr/societe/police-justice/affaire-lyhanna-gerald-darmanin-saisit-le-conseil-de-la-magistrature-contre-une-magistrate-dauch-20261112_R7YZEZF7HVBKLP77VULAGHIGAA/"}
+      - {article: 56dadc2f55593db0, media: rfi, date: "2026-11-13",
+         titre: "Affaire Lyhanna en France: le ministre de la Justice saisit le Conseil de la magistrature contre une magistrate",
+         lien: "https://www.rfi.fr/fr/france/20261113-affaire-lyhanna-en-france-le-ministre-de-la-justice-saisit-le-conseil-de-la-magistrature-contre-une-magistrate"}
+      - {article: d51e5df8204e7a34, media: cnews, date: "2026-11-12",
+         titre: "Affaire Lyhanna : Gérald Darmanin saisit le Conseil de la magistrature contre une membre du parquet d'Auch",
+         lien: "https://www.cnews.fr/faits-divers/2026-11-12/affaire-lyhanna-gerald-darmanin-saisit-le-conseil-de-la-magistrature-contre"}
+  - id: V19
+    type: vrai
+    theme: international
+    camp: gauche
+    enonce: "Aux élections américaines de mi-mandat du 3 novembre, les démocrates ont remporté la Chambre des représentants et le Sénat."
+    enonce_origine: reformule
+    sources:
+      - {article: 6e80022b1341feee, media: decodeurs, date: "2026-11-04",
+         titre: "Midterms 2026 : visualisez en cartes et en graphiques les premiers enseignements du scrutin",
+         lien: "https://www.lemonde.fr/les-decodeurs/article/2026/11/04/midterms-2026-visualisez-en-cartes-et-en-graphiques-les-premiers-enseignements-du-scrutin_6806235_4355770.html"}
+      - {article: dccf1568e24b22de, media: lopinion, date: "2026-11-04",
+         titre: "Midterms : les démocrates font basculer le Congrès et infligent un revers majeur à Donald Trump",
+         lien: "https://www.lopinion.fr/international/midterms-aux-etats-unis-les-democrates-emportent-le-congres-et-signent-une-victoire-retentissante"}
+      - {article: e92a9dd1c5e6951e, media: lacroix, date: "2026-11-05",
+         titre: "Midterms 2026 : ce que la gauche française retient de la victoire des démocrates aux États-Unis",
+         lien: "https://www.la-croix.com/politique/midterms-2026-ce-que-la-gauche-francaise-retient-de-la-victoire-des-democrates-aux-etats-unis-20261105"}
+  - id: V20
+    type: vrai
+    theme: international
+    camp: neutre
+    enonce: "La Russie a affirmé avoir abattu 1 198 drones ukrainiens en une seule nuit."
+    enonce_origine: reformule
+    sources:
+      - {article: 02666208db679846, media: cnews, date: "2026-11-13",
+         titre: "Guerre en Ukraine : la Russie affirme avoir abattu 1.198 drones ukrainiens en une nuit, une attaque d'ampleur inédite",
+         lien: "https://www.cnews.fr/monde/2026-11-13/guerre-en-ukraine-la-russie-affirme-avoir-abattu-1198-drones-ukrainiens-en-une"}
+      - {article: 55922880a2baaabe, media: lalibre, date: "2026-11-13",
+         titre: "Guerre en Ukraine : la Russie affirme avoir abattu près de 1.200 drones ukrainiens en une nuit",
+         lien: "https://www.lalibre.be/international/europe/guerre-ukraine-russie/2026/11/13/guerre-en-ukraine-la-russie-affirme-avoir-abattu-pres-de-1200-drones-ukrainiens-en-une-nuit-DWDTBEDVUZGJ3EN4N4YURVTIGU/"}
+      - {article: dd51a7b3cfa8a053, media: euronews, date: "2026-11-13",
+         titre: "La Russie affirme avoir abattu près de 1 200 drones ukrainiens en une nuit",
+         lien: "https://fr.euronews.com/2026/11/13/la-russie-affirme-avoir-abattu-pres-de-1-200-drones-ukrainiens-en-une-nuit"}
+  - id: V21
+    type: vrai
+    theme: international
+    camp: neutre
+    enonce: "Volodymyr Zelensky a affirmé que les États-Unis proposaient à l'Ukraine une adhésion à l'Otan en échange de concessions territoriales."
+    enonce_origine: reformule
+    sources:
+      - {article: 62ce5a6bed04003f, media: lopinion, date: "2026-11-14",
+         titre: "Guerre en Ukraine : les Etats-Unis auraient proposé une cession du Donbass contre une adhésion de Kiev à l'Otan, indique Zelensky",
+         lien: "https://www.lopinion.fr/international/guerre-en-ukraine-les-etats-unis-ont-propose-une-cession-du-donbass-contre-une-adhesion-de-kiev-a-lotan-indique-zelensky"}
+      - {article: 33a91f4b6c611bfb, media: tf1info, date: "2026-11-14",
+         titre: "Ukraine : une adhésion à l'Otan contre des concessions territoriales ? Zelensky affirme que Washington en a fait la proposition",
+         lien: "https://www.tf1info.fr/international/ukraine-une-adhesion-a-l-otan-contre-des-concessions-territoriales-zelensky-affirme-que-washington-en-a-fait-la-proposition-2475852.html"}
+      - {article: 109e7c320ce60d2e, media: radiocanada, date: "2026-11-14",
+         titre: "Ukraine : Washington propose des concessions territoriales contre une adhésion à l’OTAN",
+         lien: "https://ici.radio-canada.ca/article/info/2300640/ukraine-concessions-otan-guerre-russie"}
+  - id: V22
+    type: vrai
+    theme: international
+    camp: neutre
+    enonce: "La Maison-Blanche a annoncé un sommet entre Donald Trump, Xi Jinping et Vladimir Poutine le 19 novembre en Chine."
+    enonce_origine: reformule
+    sources:
+      - {article: 1e7c56c4d9f48906, media: cnews, date: "2026-11-14",
+         titre: "Arme nucléaire, Iran, Nvidia... Ce que l'on sait du sommet inédit entre Donald Trump, Xi Jinping et Vladimir Poutine jeudi en Chine",
+         lien: "https://www.cnews.fr/monde/2026-11-14/arme-nucleaire-iran-nvidia-ce-que-lon-sait-du-sommet-inedit-entre-donald-trump-xi"}
+      - {article: 5316c41b3bcf086a, media: europe1, date: "2026-11-14",
+         titre: "Iran, nucléaire, IA... quels dossiers seront abordés lors du sommet inédit entre Trump, Xi Jinping et Poutine en Chine ?",
+         lien: "https://www.europe1.fr/international/iran-nucleaire-ia-quels-dossiers-seront-abordes-lors-du-sommet-inedit-entre-trump-xi-jinping-et-poutine-en-chine-1232714?at_medium=RSS%20feeds&amp;at_campaign=Flux%20Generique"}
+      - {article: e71df986a23b7ad0, media: tf1info, date: "2026-11-14",
+         titre: "Les États-Unis officialisent la tenue d'un sommet inédit entre Trump, Xi et Poutine en Chine, l'Iran au programme des discussions",
+         lien: "https://www.tf1info.fr/international/les-etats-unis-officialisent-la-tenue-d-un-sommet-inedit-entre-trump-xi-et-poutine-en-chine-2475803.html"}
+  - id: V23
+    type: vrai
+    theme: international
+    camp: neutre
+    enonce: "Donald Trump a menacé de doubler les droits de douane imposés au Mexique après l'arrivée d'une caravane de migrants."
+    enonce_origine: reformule
+    sources:
+      - {article: 7bbf8402a5928f13, media: cnews, date: "2026-11-12",
+         titre: "«L'invasion de notre pays recommence» : Donald Trump menace le Mexique de droits de douane après des arrivées de migrants",
+         lien: "https://www.cnews.fr/monde/2026-11-12/linvasion-de-notre-pays-recommence-donald-trump-menace-le-mexique-de-droits-de"}
+      - {article: 8510704bdcd9dfa5, media: lalibre, date: "2026-11-12",
+         titre: "Trump menace le Mexique de doubler les droits de douane après l'arrivée d'une caravane de migrants",
+         lien: "https://www.lalibre.be/international/amerique/2026/11/12/trump-menace-le-mexique-de-doubler-les-droits-de-douane-apres-larrivee-dune-caravane-de-migrants-7D6BZ5KJ2VHJ7FT4BPVH7J3MHA/"}
+      - {article: e3fc7e05e32483c9, media: ladepeche, date: "2026-11-13",
+         titre: "Donald Trump menace le Mexique de nouveaux droits de douane s'il n'arrête pas les \"immenses caravanes\" de migrants en route vers les États-Unis",
+         lien: "https://www.ladepeche.fr/2026/11/13/donald-trump-menace-le-mexique-de-nouveaux-droits-de-douane-sil-narrete-pas-les-immenses-caravanes-de-migrants-en-route-vers-les-etats-unis-13651043.php"}
+  - id: V24
+    type: vrai
+    theme: international
+    camp: neutre
+    enonce: "Des milliers d'écoles italiennes ont reçu de fausses alertes à la bombe par courriel, et trois établissements scolaires ont été évacués en France."
+    enonce_origine: reformule
+    sources:
+      - {article: d0b8e55a4ecde8fa, media: france24, date: "2026-11-12",
+         titre: "Italie : des milliers d'écoles visées par des alertes à la bombe",
+         lien: "https://www.france24.com/fr/vid%C3%A9o/20261112-italie-des-milliers-d-%C3%A9coles-vis%C3%A9es-par-des-alertes-%C3%A0-la-bombe"}
+      - {article: 3859b4882b8d121e, media: midilibre, date: "2026-11-12",
+         titre: "Vague d’alertes à la bombe dans toute l’Europe : après des milliers d’écoles visées en Italie, trois lycées évacués ce jeudi en France",
+         lien: "https://www.midilibre.fr/2026/11/12/vague-dalertes-a-la-bombe-dans-toute-leurope-apres-des-milliers-decoles-visees-en-italie-trois-lycees-evacues-ce-jeudi-en-france-13649289.php"}
+      - {article: d13c21ddc993220a, media: franceinfo, date: "2026-11-13",
+         titre: "Les fausses alertes à la bombe sont \"concertées\" et relèvent possiblement d'une \"ingérence étrangère\", affirme Laurent Nuñez",
+         lien: "https://www.franceinfo.fr/politique/ingerence/les-fausses-alertes-a-la-bombe-sont-concertees-et-relevent-possiblement-d-une-ingerence-etrangere-affirme-laurent-nunez_8280764.html"}
+  - id: V25
+    type: vrai
+    theme: economie_tech
+    camp: neutre
+    enonce: "Une panne mondiale de Microsoft a perturbé Outlook et Teams pendant près de deux jours."
+    enonce_origine: reformule
+    sources:
+      - {article: f8b979e7d9ba3d46, media: euronews, date: "2026-11-13",
+         titre: "Panne mondiale de Microsoft: Outlook et Teams inaccessibles dans 74 pays",
+         lien: "https://fr.euronews.com/2026/11/13/panne-mondiale-de-microsoft-outlook-et-teams-inaccessibles-dans-74-pays"}
+      - {article: db7d73e7b1eda36d, media: tf1info, date: "2026-11-13",
+         titre: "Panne mondiale d'Outlook : Microsoft annonce des \"améliorations\" et des signes \"encourageants\" de reprise",
+         lien: "https://www.tf1info.fr/high-tech/panne-mondiale-outlook-microsoft-annonce-des-ameliorations-et-des-signes-de-reprise-des-envois-reception-emails-boites-mail-en-europe-france-2475724.html"}
+      - {article: a5229391cfe1a857, media: humanite, date: "2026-11-13",
+         titre: "Panne mondiale chez Microsoft : cette « dépossession d’un outil vital » remet sur la table la dépendance aux géants du numérique",
+         lien: "https://www.humanite.fr/monde/capital-vs-travail/panne-mondiale-chez-microsoft-cette-depossession-dun-outil-vital-remet-sur-la-table-la-dependance-aux-geants-du-numerique"}
+  - id: V26
+    type: vrai
+    theme: economie_tech
+    camp: neutre
+    enonce: "Jensen Huang a démissionné de son poste de directeur général de Nvidia après la révélation d'une liaison extraconjugale."
+    enonce_origine: reformule
+    sources:
+      - {article: 918f40eabc871967, media: lopinion, date: "2026-11-12",
+         titre: "Affaire Nvidia : Jensen Huang, PDG et cofondateur du géant des puces, a démissionné",
+         lien: "https://www.lopinion.fr/international/affaire-nvidia-jensen-huang-pdg-et-cofondateur-du-geant-des-puces-a-demissionne"}
+      - {article: 88941951f6fa8308, media: challenges, date: "2026-11-12",
+         titre: "Jensen Huang démissionne de Nvidia après le scandale sur son adultère : le géant des puces IA face à une transition de tous les dangers",
+         lien: "https://www.challenges.fr/entreprise/tech-numerique/jensen-huang-demissionne-de-nvidia-apres-le-scandale-sur-son-adultere-le-geant-des-puces-ia-face-a-une-transition-de-tous-les-dangers_646952"}
+      - {article: fc2507a1f8620aa1, media: cnews, date: "2026-11-12",
+         titre: "Scandale Nvidia : le patron Jensen Huang démissionne",
+         lien: "https://www.cnews.fr/monde/2026-11-12/scandale-nvidia-le-patron-jensen-huang-demissionne-1952809"}
+  - id: V27
+    type: vrai
+    theme: economie_tech
+    camp: neutre
+    enonce: "Plus de 16 000 vols ont été annulés aux États-Unis après la suspension de tous les décollages pendant plusieurs heures."
+    enonce_origine: reformule
+    sources:
+      - {article: f7c656350a95c581, media: europe1, date: "2026-11-14",
+         titre: "Pagaille aérienne aux États-Unis : plus de 16.000 vols annulés vendredi et samedi",
+         lien: "https://www.europe1.fr/international/pagaille-aerienne-aux-etats-unis-plus-de-16000-vols-annules-vendredi-et-samedi-1233375?at_medium=RSS%20feeds&amp;at_campaign=Flux%20Generique"}
+      - {article: db79108381c23a40, media: tf1info, date: "2026-11-14",
+         titre: "États-Unis : plus de 16.000 vols annulés depuis vendredi après la suspension des décollages",
+         lien: "https://www.tf1info.fr/international/etats-unis-plus-de-16-000-vols-annules-depuis-vendredi-apres-la-suspension-des-decollages-2475872.html"}
+      - {article: 3f3f8f624d740dc9, media: letemps, date: "2026-11-14",
+         titre: "Aux Etats-Unis, un matériel obsolète et surchargé provoque l’annulation de plus de 16 000 vols – et des débats houleux",
+         lien: "https://www.letemps.ch/monde/aux-etats-unis-un-materiel-obsolete-et-surcharge-provoque-l-annulation-de-plus-de-6000-vols-et-des-debats-houleux"}
+  - id: V28
+    type: vrai
+    theme: sport_culture
+    camp: neutre
+    enonce: "L'équipe de France de football a perdu 3-1 contre l'Italie en Ligue des nations, première défaite de Zinédine Zidane comme sélectionneur."
+    enonce_origine: reformule
+    sources:
+      - {article: c4f8638c788210c0, media: cnews, date: "2026-11-12",
+         titre: "Ligue des Nations : l’équipe de France renversée par l’Italie (3-1), première défaite pour Zinédine Zidane",
+         lien: "https://www.cnews.fr/sport/2026-11-12/ligue-des-nations-lequipe-de-france-renversee-par-litalie-3-1-premiere-defaite"}
+      - {article: 1d36f9ffdc84ede4, media: atlantico, date: "2026-11-13",
+         titre: "Ligue des Nations Italie/France : 3/1 Première défaite sous l'ère Zidane !",
+         lien: "https://atlantico.fr/article/decryptage/ligue-des-nations-italie-france-3-1-premiere-defaite-sous-l-ere-zidane-olivier-rodriguez"}
+      - {article: 497de817d83cc971, media: ladepeche, date: "2026-11-12",
+         titre: "Italie-France : la boulette de Donnarumma, les erreurs de Gusto... Les Bleus s'inclinent au terme d'une incroyable distribution de cadeaux",
+         lien: "https://www.ladepeche.fr/2026/11/12/italie-france-la-boulette-de-donnarumma-les-erreurs-de-gusto-les-bleus-sinclinent-au-terme-dune-incroyable-distribution-de-cadeaux-13649822.php"}
+  - id: V29
+    type: vrai
+    theme: sport_culture
+    camp: neutre
+    enonce: "Au rugby, le pays de Galles a battu la Nouvelle-Zélande (35-28) pour la première fois depuis 1953."
+    enonce_origine: reformule
+    sources:
+      - {article: 0411642d612d38a2, media: europe1, date: "2026-11-14",
+         titre: "Championnat des nations : première victoire du pays de Galles contre la Nouvelle-Zélande depuis 1953",
+         lien: "https://www.europe1.fr/sport/championnat-des-nations-premiere-victoire-du-pays-de-galles-contre-la-nouvelle-zelande-depuis-1953-1233330?at_medium=RSS%20feeds&amp;at_campaign=Flux%20Generique"}
+      - {article: 1762b96e8bc22124, media: tf1info, date: "2026-11-14",
+         titre: "Championnat des nations : exploit du pays de Galles, qui s'impose face à la Nouvelle-Zélande",
+         lien: "https://www.tf1info.fr/sport/rugby-championnat-des-nations-2026-resultat-exploit-du-pays-de-galles-qui-s-impose-face-a-la-nouvelle-zelande-2475868.html"}
+      - {article: 13df45df8b49a435, media: sudradio, date: "2026-11-14",
+         titre: "Rugby : exploit du pays de Galles, victorieux de la Nouvelle-Zélande pour la première fois depuis 1953",
+         lien: "https://www.sudradio.fr/sport-rugby/rugby/rugby-exploit-gallois-victorieux-de-la-nouvelle-zelande-pour-la-premiere-fois-depuis-1953"}
+  - id: V30
+    type: vrai
+    theme: sport_culture
+    camp: neutre
+    enonce: "La Madrague, la maison de Brigitte Bardot à Saint-Tropez, ouvrira au public à l'été 2027."
+    enonce_origine: reformule
+    sources:
+      - {article: dcc60768c6b8378a, media: nicematin, date: "2026-11-13",
+         titre: "À Saint-Tropez, la Madrague de Brigitte Bardot ouverte au public à l’été 2027, son autre demeure dédiée au sauvetage des animaux",
+         lien: "https://www.nicematin.com/culture/people/a-saint-tropez-la-madrague-de-brigitte-bardot-ouverte-au-public-a-l-ete-2027-son-autre-demeure-dediee-au-sauvetage-des-animaux-10759178"}
+      - {article: fcbc4f96f185cfdc, media: europe1, date: "2026-11-13",
+         titre: "A Saint-Tropez, la mythique maison de Brigitte Bardot, La Madrague, ouvrira au public dès l'été prochain",
+         lien: "https://www.europe1.fr/societe/a-saint-tropez-la-mythique-maison-de-brigitte-bardot-la-madrague-ouvrira-au-public-des-lete-prochain-1231424?at_medium=RSS%20feeds&amp;at_campaign=Flux%20Generique"}
+      - {article: 6a74412693444611, media: tf1info, date: "2026-11-14",
+         titre: "La Madrague, mythique maison de Brigitte Bardot à Saint-Tropez, ouvrira ses portes au public dès l'été prochain",
+         lien: "https://www.tf1info.fr/culture/la-madrague-mythique-maison-de-brigitte-bardot-a-saint-tropez-ouvrira-ses-portes-au-public-des-l-ete-prochain-2475817.html"}
+  - id: D01
+    type: dementi
+    theme: social
+    camp: neutre
+    enonce: "Les lycéens qui participent à un blocus risquent une mention sur leur dossier Parcoursup."
+    enonce_origine: reformule
+    verdict: "faux : fausse capture d'écran, démentie par le lycée et le ministère"
+    sources:
+      - {article: 1f0f62e0600c68bc, media: checknews, date: "2026-11-03",
+         titre: "Non, les lycéens participant à un blocus ne risquent pas une mention sur Parcoursup",
+         lien: "https://www.liberation.fr/checknews/non-les-lyceens-participant-a-un-blocus-ne-risquent-pas-une-mention-sur-parcoursup-20261103_YRKTDOM26JEOLP3SIIS743IXLA/"}
+  - id: D02
+    type: dementi
+    theme: social
+    camp: droite
+    enonce: "Des kalachnikovs et des pistolets-mitrailleurs ont été retrouvés entre les mains de manifestants lors de la journée du 17 octobre."
+    enonce_origine: reformule
+    verdict: "faux : la DGSI, citée comme source, infirme complètement"
+    sources:
+      - {article: ca06c82499867cdc, media: checknews, date: "2026-10-19",
+         titre: "La DGSI dément que des armes de guerre aient été retrouvées parmi les émeutiers du 17 octobre, comme annoncé sur CNews",
+         lien: "https://www.liberation.fr/checknews/la-dgsi-dement-que-des-armes-de-guerre-aient-ete-retrouvees-parmi-les-emeutiers-du-17-octobre-comme-annonce-sur-cnews-20261019_XP76P433JZERLLLW2RVBPDATZM/"}
+  - id: D03
+    type: dementi
+    theme: social
+    camp: gauche
+    enonce: "Le secouriste bénévole frappé par des CRS place de la République, à Paris, le 17 octobre, est mort."
+    enonce_origine: reformule
+    verdict: "faux : CheckNews l'a retrouvé vivant"
+    sources:
+      - {article: cd95e14efab33acb, media: checknews, date: "2026-10-19",
+         titre: "17 octobre : le «street medic» frappé par des CRS place de la République à Paris n’est pas mort",
+         lien: "https://www.liberation.fr/checknews/17-octobre-le-street-medic-frappe-par-des-crs-place-de-la-republique-a-paris-nest-pas-mort-20261019_JKIAESIYZZCQZDD2N6AC3QIZHQ/"}
+  - id: D04
+    type: dementi
+    theme: social
+    camp: droite
+    enonce: "À Marseille, les commerces tenus par des juifs ont été pris pour cible lors de la mobilisation du 17 octobre."
+    enonce_origine: reformule
+    verdict: "faux : rumeur démentie par les responsables religieux locaux"
+    sources:
+      - {article: 508b973c3100a641, media: checknews, date: "2026-10-19",
+         titre: "Mobilisation du 17 octobre : non, «les commerces détenus par des juifs» n’ont pas été ciblés à Marseille",
+         lien: "https://www.liberation.fr/checknews/mobilisation-du-17-octobre-non-les-commerces-detenus-par-des-juifs-nont-pas-ete-cibles-a-marseille-20261019_YF7GPASSENBOJNJ4VLPC4HM6GE/"}
+  - id: D05
+    type: dementi
+    theme: social
+    camp: droite
+    enonce: "Une photo montre un couple âgé laissé en sous-vêtements après avoir été dépouillé à Paris pendant la journée du 17 octobre."
+    enonce_origine: reformule
+    verdict: "faux : image générée ou modifiée par IA ; le parquet n'a aucune trace des faits"
+    sources:
+      - {article: de27f8884336588e, media: checknews, date: "2026-10-18",
+         titre: "Mouvement du 17 octobre : cette photo de personnes âgées en sous-vêtements est-elle authentique ou générée par IA ?",
+         lien: "https://www.liberation.fr/checknews/mouvement-du-17-octobre-cette-photo-de-personnes-agees-en-sous-vetements-est-elle-authentique-ou-generee-par-ia-20261018_LRDPMTYFGJDATNRVGGIV2EUQXI/"}
+      - {article: b8fdeab0b4e39b55, media: checknews, date: "2026-10-19",
+         titre: "Couple âgé prétendument dépouillé à Paris : le parquet affirme n’avoir aucune «remontée» sur le sujet",
+         lien: "https://www.liberation.fr/checknews/couple-age-pretendument-depouille-a-paris-le-parquet-affirme-navoir-aucune-remontee-sur-le-sujet-20261019_WUEZ2P2AUNHMZCFMRLCZCCZNVE/"}
+  - id: D06
+    type: dementi
+    theme: social
+    camp: droite
+    enonce: "Un drapeau palestinien a été hissé au sommet de la tour Eiffel pendant la manifestation du 17 octobre."
+    enonce_origine: reformule
+    verdict: "faux : vidéo générée par IA"
+    sources:
+      - {article: 79a8adbefa21df4a, media: surligneurs, date: "2026-11-10",
+         titre: "Mobilisation du 17 octobre : non, un drapeau palestinien n’a pas été installé au sommet de la tour Eiffel",
+         lien: "https://lessurligneurs.eu/mobilisation-du-17-octobre-non-un-drapeau-palestinien-na-pas-ete-installe-au-sommet-de-la-tour-eiffel/"}
+  - id: D07
+    type: dementi
+    theme: social
+    camp: neutre
+    enonce: "Une photo montre un manifestant déguisé en panthère rose dans les rues de Paris pendant le mouvement du 17 octobre."
+    enonce_origine: reformule
+    verdict: "faux : images générées par IA à partir de photos prises ailleurs dans le monde"
+    sources:
+      - {article: 148d4120e50894c2, media: checknews, date: "2026-10-18",
+         titre: "Du Kenya à Paris : d’où vient cette photo modifiée par IA d’une panthère rose manifestant dans les rues de la capitale ?",
+         lien: "https://www.liberation.fr/international/du-kenya-a-paris-dou-vient-cette-photo-modifiee-par-ia-dune-panthere-rose-manifestant-dans-les-rues-de-la-capitale-20261018_SCHWQ4NODZENFHGXOCG6UQJZG4/"}
+  - id: D08
+    type: dementi
+    theme: international
+    camp: neutre
+    enonce: "Une vidéo de flammes géantes montre Berlin plongée dans le chaos après les manifestations de la fin octobre."
+    enonce_origine: reformule
+    verdict: "faux : scène filmée à Chypre en mai 2024"
+    sources:
+      - {article: be940b0f3f5df793, media: checknews, date: "2026-11-01",
+         titre: "Non, la situation à Berlin n’est pas «totalement folle» après les manifestations de samedi",
+         lien: "https://www.liberation.fr/checknews/non-la-situation-a-berlin-nest-pas-totalement-folle-apres-les-manifestations-de-samedi-20261101_L4VFI5CTKZHS7ON5NH3VAX5BGM/"}
+  - id: D09
+    type: dementi
+    theme: international
+    camp: neutre
+    enonce: "Des policiers fédéraux allemands ont été déployés à Varsovie pour sécuriser le Tribunal constitutionnel polonais."
+    enonce_origine: reformule
+    verdict: "faux : démenti par le ministère de l'Intérieur polonais"
+    sources:
+      - {article: 45d4cc5773986cd0, media: checknews, date: "2026-11-03",
+         titre: "Que sait-on de cette vidéo montrant des véhicules de police allemands circuler sur une autoroute en Pologne ?",
+         lien: "https://www.liberation.fr/checknews/que-sait-on-de-cette-video-montrant-des-vehicules-de-police-allemands-circuler-sur-une-autoroute-en-pologne-20261103_EZRFHQ3CDREKPJXAVVIYDXW3Z4/"}
+      - {article: 381e3a6441796067, media: checknews, date: "2026-11-04",
+         titre: "Soldats allemands en Pologne : une vieille vidéo de Donald Tusk refait surface sur fond de fake news",
+         lien: "https://www.liberation.fr/checknews/des-soldats-allemands-ont-ils-ete-deployes-en-pologne-en-pleine-crise-politique-20261104_JFTU5EUVC5CKNKQ46NK5EHQACM/"}
+  - id: D10
+    type: dementi
+    theme: international
+    camp: neutre
+    enonce: "L'auteur de l'attentat du 7 novembre en Pologne est un mercenaire ukrainien."
+    enonce_origine: reformule
+    verdict: "faux : fausses informations appuyées sur des images générées par IA"
+    sources:
+      - {article: 30a033b30e2c8022, media: checknews, date: "2026-11-10",
+         titre: "Attentat en Pologne : avalanche de fake news sur l’identité et les motivations du tireur",
+         lien: "https://www.liberation.fr/checknews/attentat-en-pologne-avalanche-de-fake-news-sur-lidentite-et-les-motivations-du-tireur-20261110_SAXE2E7JSRD7LFVJ5NCMGTLOHY/"}
+  - id: D11
+    type: dementi
+    theme: international
+    camp: neutre
+    enonce: "La désinformation russe en ligne a ralenti après les attaques ukrainiennes contre les infrastructures de Yandex."
+    enonce_origine: reformule
+    verdict: "faux : la baisse mesurée concerne des robots d'indexation, pas des comptes de désinformation"
+    sources:
+      - {article: f5289c198a7cb157, media: checknews, date: "2026-10-13",
+         titre: "Non, la désinformation russe n’a pas ralenti après les attaques ukrainiennes sur les infrastructures du géant informatique Yandex",
+         lien: "https://www.liberation.fr/checknews/non-la-desinformation-russe-na-pas-ralenti-apres-les-attaques-ukrainiennes-sur-les-infrastructures-du-geant-informatique-yandex-20261013_LZRD62D6BJG6FKJ7N2GWIZBKRA/"}
+  - id: D12
+    type: dementi
+    theme: international
+    camp: neutre
+    enonce: "Une vidéo montre des hommes armés qui investissent le Congrès des députés espagnol lors d'une insurrection militaire."
+    enonce_origine: reformule
+    verdict: "faux : images générées par IA, en circulation depuis au moins un an"
+    sources:
+      - {article: b58011c896ac1cfa, media: surligneurs, date: "2026-11-10",
+         titre: "Cette vidéo d’une insurrection militaire au Congrès espagnol est fausse",
+         lien: "https://lessurligneurs.eu/cette-video-dune-insurrection-militaire-au-congres-espagnol-est-fausse/"}
+  - id: D13
+    type: dementi
+    theme: economie_tech
+    camp: neutre
+    enonce: "Les prix ont doublé en France depuis le passage à l'euro."
+    enonce_origine: reformule
+    verdict: "faux : l'inflation cumulée depuis 2002 est de 44 % (Insee)"
+    sources:
+      - {article: 0b751a999c99fec0, media: surligneurs, date: "2026-11-12",
+         titre: "Les prix ont-ils doublé depuis le passage à l’euro ?",
+         lien: "https://lessurligneurs.eu/les-prix-ont-ils-double-depuis-le-passage-a-leuro/"}
+  - id: D14
+    type: dementi
+    theme: politique
+    camp: droite
+    enonce: "Sophie Binet est la première dirigeante de la CGT à n'avoir jamais travaillé dans le secteur privé."
+    enonce_origine: reformule
+    verdict: "faux : plusieurs de ses prédécesseurs n'avaient travaillé que dans le public"
+    sources:
+      - {article: d44b4ad2455939cc, media: vraioufake, date: "2026-11-10",
+         titre: "Sophie Binet est-elle la première dirigeante de la CGT à n'avoir jamais travaillé dans le privé, comme l'affirme le député RN Jean-Philippe Tanguy ?",
+         lien: "https://www.franceinfo.fr/economie/syndicats/sophie-binet-est-elle-la-premiere-dirigeante-de-la-cgt-a-n-avoir-jamais-travaille-dans-le-prive-comme-l-affirme-le-depute-rn-jean-philippe-tanguy_8276849.html"}
+  - id: D15
+    type: dementi
+    theme: politique
+    camp: droite
+    enonce: "Il n'existe plus aucun compte Facebook lié à Jordan Bardella."
+    enonce_origine: reformule
+    verdict: "faux : un compte reste associé à l'une de ses adresses électroniques"
+    sources:
+      - {article: 4927b683db64a626, media: checknews, date: "2026-10-09",
+         titre: "Ecrits antisémites : contrairement à ce qu’affirme Jordan Bardella, un compte Facebook associé à un de ses mails personnels existe toujours",
+         lien: "https://www.liberation.fr/checknews/ecrits-antisemites-contrairement-a-ce-quaffirme-jordan-bardella-un-compte-facebook-associe-a-un-de-ses-mails-personnels-existe-toujours-20261009_VRU6HCTBXNDTBIYGFG2LNWFR2Y/"}
+      - {article: 47340d4a198866d2, media: checknews, date: "2026-11-06",
+         titre: "«Choisissez un mode de connexion» : ce message de Meta démontre que Jordan Bardella a toujours un compte Facebook lié à son adresse Hotmail",
+         lien: "https://www.liberation.fr/checknews/choisissez-un-mode-de-connexion-ce-message-de-meta-demontre-que-jordan-bardella-a-toujours-un-compte-facebook-lie-a-son-adresse-hotmail-20261106_X5CVQR2OCNFSJEVUTH5CMSA7VM/"}
+  - id: S01
+    type: satire
+    theme: international
+    camp: neutre
+    enonce: "Selon ses organisateurs, le seul point à l’ordre du jour de la COP 31 serait l’organisation de la COP 32"
+    enonce_origine: titre
+    sources:
+      - {article: fa5f07a200fb491a, media: legorafi, date: "2026-11-13",
+         titre: "Selon ses organisateurs, le seul point à l’ordre du jour de la COP 31 serait l’organisation de la COP 32",
+         lien: "https://www.legorafi.fr/2026/11/13/selon-ses-organisateurs-le-seul-point-a-lordre-du-jour-de-la-cop-31-serait-lorganisation-de-la-cop-32/"}
+  - id: S02
+    type: satire
+    theme: sport_culture
+    camp: neutre
+    enonce: "Une étude confirme que les skyr sont composés à 80% de plâtre"
+    enonce_origine: titre
+    sources:
+      - {article: 42fb7c36d535d9ad, media: legorafi, date: "2026-11-12",
+         titre: "Une étude confirme que les skyr sont composés à 80% de plâtre",
+         lien: "https://www.legorafi.fr/2026/11/12/une-etude-confirme-que-les-skyr-sont-composes-a-80-de-platre-2/"}
+  - id: S03
+    type: satire
+    theme: politique
+    camp: neutre
+    enonce: "Pour faire remonter sa cote de popularité, Emmanuel Macron défilera samedi aux côtés des Français"
+    enonce_origine: titre
+    sources:
+      - {article: 0bd84b6ce4510e70, media: legorafi, date: "2026-11-11",
+         titre: "Pour faire remonter sa cote de popularité, Emmanuel Macron défilera samedi aux côtés des Français",
+         lien: "https://www.legorafi.fr/2026/11/11/pour-faire-remonter-sa-cote-de-popularite-emmanuel-macron-defilera-samedi-aux-cotes-des-francais/"}
+  - id: S04
+    type: satire
+    theme: economie_tech
+    camp: neutre
+    enonce: "Les cordonniers serruriers obtiennent une dérogation pour être aussi bijoutiers, boulangers et plaquistes"
+    enonce_origine: titre
+    sources:
+      - {article: aad18cae064b95ff, media: legorafi, date: "2026-11-10",
+         titre: "Les cordonniers serruriers obtiennent une dérogation pour être aussi bijoutiers, boulangers et plaquistes",
+         lien: "https://www.legorafi.fr/2026/11/10/les-cordonniers-serruriers-obtiennent-une-derogation-pour-etre-aussi-bijoutiers-boulangers-et-plaquistes/"}
+  - id: S05
+    type: satire
+    theme: social
+    camp: neutre
+    enonce: "Après la revalorisation du SMIC de 23 euros, une famille s’autorise un troisième repas dans la même journée"
+    enonce_origine: titre
+    sources:
+      - {article: 3a5e3592b73df38d, media: legorafi, date: "2026-11-10",
+         titre: "Après la revalorisation du SMIC de 23 euros, une famille s’autorise un troisième repas dans la même journée",
+         lien: "https://www.legorafi.fr/2026/11/10/apres-la-revalorisation-du-smic-de-23-euros-une-famille-sautorise-un-troisieme-repas-dans-la-meme-journee/"}
+  - id: S06
+    type: satire
+    theme: politique
+    camp: neutre
+    enonce: "Budget 2027 – Afin de réduire les coûts, les manuels scolaires contiendront de la publicité"
+    enonce_origine: titre
+    sources:
+      - {article: 2c98f12cf7ae2e5e, media: legorafi, date: "2026-11-09",
+         titre: "Budget 2027 – Afin de réduire les coûts, les manuels scolaires contiendront de la publicité",
+         lien: "https://www.legorafi.fr/2026/11/09/budget-2027-afin-de-reduire-les-couts-les-manuels-scolaires-contiendront-de-la-publicite/"}
+  - id: S07
+    type: satire
+    theme: social
+    camp: neutre
+    enonce: "Le gouvernement promet d’ajouter au moins une lettre au SMIC"
+    enonce_origine: titre
+    sources:
+      - {article: 5d2990af089882d7, media: legorafi, date: "2026-11-09",
+         titre: "Le gouvernement promet d’ajouter au moins une lettre au SMIC",
+         lien: "https://www.legorafi.fr/2026/11/09/le-gouvernement-promet-dajouter-au-moins-une-lettre-au-smic/"}
+  - id: S08
+    type: satire
+    theme: politique
+    camp: neutre
+    enonce: "90 % des Français envisagent de voter Raphaël Glucksmann pour ne plus revoir Léa Salamé au 20 heures"
+    enonce_origine: titre
+    sources:
+      - {article: 23d67d222b5a5541, media: legorafi, date: "2026-11-14",
+         titre: "90 % des Français envisagent de voter Raphaël Glucksmann pour ne plus revoir Léa Salamé au 20 heures",
+         lien: "https://www.legorafi.fr/2026/11/14/90-des-francais-envisagent-de-voter-raphael-glucksmann-pour-ne-plus-revoir-lea-salame-au-20-heures/"}
+  - id: S09
+    type: satire
+    theme: sport_culture
+    camp: neutre
+    enonce: "Perfectionniste, Alexandre Astier annonce qu’il écrira lui-même les critiques du prochain Kaamelott"
+    enonce_origine: titre
+    sources:
+      - {article: 6f92bdef0d8b89a3, media: legorafi, date: "2026-11-13",
+         titre: "Perfectionniste, Alexandre Astier annonce qu’il écrira lui-même les critiques du prochain Kaamelott",
+         lien: "https://www.legorafi.fr/2026/11/13/perfectionniste-alexandre-astier-annonce-quil-ecrira-lui-meme-les-critiques-du-prochain-kaamelott/"}
+  - id: S10
+    type: satire
+    theme: sport_culture
+    camp: neutre
+    enonce: "Selon une étude, la serveuse ne vous drague pas"
+    enonce_origine: titre
+    sources:
+      - {article: 2bfbc85daefce052, media: legorafi, date: "2026-11-14",
+         titre: "Selon une étude, la serveuse ne vous drague pas",
+         lien: "https://www.legorafi.fr/2026/11/14/selon-une-etude-la-serveuse-ne-vous-drague-pas/"}
+  - id: S11
+    type: satire
+    theme: international
+    camp: neutre
+    enonce: "Trump crée un secrétariat d’État aux Chaussures après avoir eu un caillou dans la sienne"
+    enonce_origine: titre
+    sources:
+      - {article: 4fc17002221b92d9, media: nordpresse, date: "2026-11-13",
+         titre: "Trump crée un secrétariat d’État aux Chaussures après avoir eu un caillou dans la sienne",
+         lien: "https://nordpresse.be/trump-cree-un-secretariat-detat-aux-chaussures-apres-avoir-eu-un-caillou-dans-la-sienne/"}
+  - id: S12
+    type: satire
+    theme: international
+    camp: neutre
+    enonce: "Trump propose d’acheter la Belgique pour en faire un golf, les négociations butent sur Charleroi"
+    enonce_origine: titre
+    sources:
+      - {article: 98b07526ba4d63b5, media: nordpresse, date: "2026-11-12",
+         titre: "Trump propose d’acheter la Belgique pour en faire un golf, les négociations butent sur Charleroi",
+         lien: "https://nordpresse.be/trump-propose-dacheter-la-belgique-pour-en-faire-un-golf-les-negociations-butent-sur-charleroi/"}
+  - id: S13
+    type: satire
+    theme: international
+    camp: neutre
+    enonce: "Trump impose la diffusion de son discours d’investiture chaque matin dans toutes les écoles"
+    enonce_origine: titre
+    sources:
+      - {article: 15c86f232e362363, media: nordpresse, date: "2026-11-13",
+         titre: "Trump impose la diffusion de son discours d’investiture chaque matin dans toutes les écoles",
+         lien: "https://nordpresse.be/trump-impose-la-diffusion-de-son-discours-dinvestiture-chaque-matin-dans-toutes-les-ecoles/"}
+  - id: S14
+    type: satire
+    theme: international
+    camp: neutre
+    enonce: "Trump signe un décret imposant que toutes les cartes du monde le placent au centre"
+    enonce_origine: titre
+    sources:
+      - {article: 4bb5741dc62bdbe7, media: nordpresse, date: "2026-11-11",
+         titre: "Trump signe un décret imposant que toutes les cartes du monde le placent au centre",
+         lien: "https://nordpresse.be/trump-signe-un-decret-imposant-que-toutes-les-cartes-du-monde-le-placent-au-centre/"}
+  - id: S15
+    type: satire
+    theme: international
+    camp: neutre
+    enonce: "Trump décrète que le Mexique paiera aussi pour la météo"
+    enonce_origine: titre
+    sources:
+      - {article: 8e24242d47d33a40, media: nordpresse, date: "2026-11-14",
+         titre: "Trump décrète que le Mexique paiera aussi pour la météo",
+         lien: "https://nordpresse.be/trump-decrete-que-le-mexique-paiera-aussi-pour-la-meteo/"}
+
+exposition:
+  L1:
+    - article: 334406df9a9043f2
+      media: publicsenat
+      date: "2026-11-13"
+      titre: "Gel de la réforme des retraites : « Un cadeau qui coûte très cher », selon la rapporteure générale du budget"
+      lien: "https://www.publicsenat.fr/actualites/politique/gel-de-la-reforme-des-retraites-un-cadeau-qui-coute-tres-cher-selon-la-rapporteure-generale-du-budget"
+      portee: mesure
+      sens: contre
+      note: "Débat PS/LR sur le gel de la réforme ; le titre retient le coût."
+    - article: 947679722f47a963
+      media: 20minutes
+      date: "2026-11-13"
+      titre: "« Nous dansons sur un volcan »… Sarkozy prédit un « tsunami » financier, peut-être avant la présidentielle"
+      lien: "https://www.20minutes.fr/politique/4262783-20261113-dansons-volcan-sarkozy-predit-tsunami-financier-peut-etre-avant-presidentielle?at_medium=display&at_campaign=149"
+      portee: mesure
+      sens: contre
+      note: "Nicolas Sarkozy plaide pour repousser l'âge de départ."
+    - article: 1869793d16d18965
+      media: capital
+      date: "2026-11-14"
+      titre: "Partir à 62 ans avec le RN ? Oui, mais avec 42 annuités «réellement cotisées», précise Jordan Bardella"
+      lien: "https://www.capital.fr/votre-retraite/partir-a-62-ans-avec-le-rn-oui-mais-avec-42-annuites-reellement-cotisees-precise-jordan-bardella-1531844"
+      portee: mesure
+      sens: pour
+      note: "Retour à 62 ans proposé par le RN : va dans le sens d'un âge plus bas, sans aller à 60 ans."
+    - article: fd749b4ada722641
+      media: ladepeche
+      date: "2026-11-13"
+      titre: "Retraite : vous n'y comprenez rien ? Âge de départ, durée de cotisation, départ anticipé, l'article à lire pour tout savoir sur un système encore très flou pour beaucoup de Français"
+      lien: "https://www.ladepeche.fr/2026/11/13/retraite-vous-ny-comprenez-rien-age-de-depart-duree-de-cotisation-depart-anticipe-larticle-a-lire-pour-tout-savoir-sur-un-systeme-encore-tres-flou-13649004.php"
+      portee: mesure
+      sens: neutre
+      note: "Explication des règles après la suspension de la réforme Borne."
+    - article: 6cfa7286b435d960
+      media: ladepeche
+      date: "2026-11-13"
+      titre: "REPORTAGE. Retraites : \"62 ou 64 ans ? Répartition ou capitalisation ?\" Les Toulousains connaissent-ils le système de retraite français ?"
+      lien: "https://www.ladepeche.fr/2026/11/13/reportage-retraites-62-ou-64-ans-repartition-ou-capitalisation-les-toulousains-connaissent-ils-vraiment-le-systeme-de-retraite-francais-13649246.php"
+      portee: mesure
+      sens: neutre
+      note: "Reportage : ce que les Toulousains savent du système."
+    - article: 566d95eef6b325df
+      media: lcp
+      date: "2026-11-09"
+      titre: "Smic, retraites, pouvoir d'achat: jusqu’où un gouvernement peut-il agir sans vote du Parlement?"
+      lien: "https://lcp.fr/actualites/smic-retraites-pouvoir-d-achat-jusqu-ou-un-gouvernement-peut-il-agir-sans-vote-du"
+      portee: mesure
+      sens: neutre
+      note: "Ce qu'un gouvernement peut décider sans le Parlement (âge légal, salaires)."
+    - article: 8c00c903b17aba44
+      media: rmc
+      date: "2026-11-12"
+      titre: "2027: Bruno Le Maire s'invite dans la campagne avec une proposition pour faire des économies sur les retraites"
+      lien: "https://rmc.bfmtv.com/actualites/politique/2027-bruno-le-maire-s-invite-dans-la-campagne-avec-une-proposition-pour-faire-des-economies-sur-les-retraites_AV-202611120586.html"
+      portee: theme
+      sens: contre
+      note: "Bruno Le Maire propose de désindexer les pensions : logique d'économies."
+    - article: 30f19a78ed0725c7
+      media: ladepeche
+      date: "2026-11-13"
+      titre: "ENTRETIEN. Retraites : \"Une bascule totale vers la capitalisation est illusoire\", prévient l'économiste Michaël Zemmour"
+      lien: "https://www.ladepeche.fr/2026/11/13/entretien-retraites-une-bascule-totale-vers-la-capitalisation-est-illusoire-previent-leconomiste-michael-zemmour-13649208.php"
+      portee: theme
+      sens: neutre
+      note: "Michaël Zemmour défend la répartition contre la capitalisation ; ne porte pas sur l'âge."
+    - article: 16d34b82ad8f2a36
+      media: contrepoints
+      date: "2026-11-10"
+      titre: "Retraites : 64 % des Français favorables à une part de capitalisation"
+      lien: "https://contrepoints.org/retraites-64-des-francais-favorables-a-une-part-de-capitalisation/"
+      portee: theme
+      sens: neutre
+      note: "Sondage Ifop sur la capitalisation, lu par un média libéral."
+    - article: 55a5abf3a7b7e673
+      media: ladepeche
+      date: "2026-11-13"
+      titre: "Présidentielle 2027 - Retraites : quels candidats veulent une dose de capitalisation pour vos pensions, et qui s’y oppose ?"
+      lien: "https://www.ladepeche.fr/2026/11/13/presidentielle-2027-retraites-quels-candidats-veulent-une-dose-de-capitalisation-pour-vos-pensions-et-qui-sy-oppose-13649368.php"
+      portee: theme
+      sens: neutre
+      note: "Position des candidats sur la capitalisation."
+    - article: b9e70e936d7ff112
+      media: lacroix
+      date: "2026-10-29"
+      titre: "Retraites : la fin du tabou du modèle par capitalisation ?"
+      lien: "https://www.la-croix.com/economie/retraites-la-fin-du-tabou-du-modele-par-capitalisation-20261029"
+      portee: theme
+      sens: neutre
+      note: "Coût du passage à un régime mixte."
+    - article: 60e9979b08a53ffa
+      media: marianne
+      date: "2026-11-12"
+      titre: "L'ignorance des Français sur leur système de retraite ? Le rêve des démagogues"
+      lien: "https://www.marianne.net/politique/l-ignorance-des-francais-sur-leur-systeme-de-retraite-le-reve-des-demagogues"
+      portee: theme
+      sens: neutre
+      note: "Méconnaissance du système de retraite par les Français."
+    - article: f5b57eb9ec0c659e
+      media: contrepoints
+      date: "2026-11-13"
+      titre: "La Cour des comptes, encore plus acharnée que le gouvernement à faire les poches des retraités"
+      lien: "https://contrepoints.org/la-cour-des-comptes-encore-plus-acharnee-que-le-gouvernement-a-faire-les-poches-des-retraites/"
+      portee: theme
+      sens: neutre
+      note: "Efforts demandés aux retraités dans le budget 2027."
+    - article: 5bd78ae09a08df75
+      media: midilibre
+      date: "2026-11-13"
+      titre: "Présidentielle 2027 : retraites, allocations familiales, éducation nationale… que contient le programme qu'Édouard Philippe vient de dévoiler ?"
+      lien: "https://www.midilibre.fr/2026/11/13/presidentielle-2027-retraites-allocations-familiales-education-nationale-que-contient-le-programme-quedouard-philippe-vient-de-devoiler-13650697.php"
+      portee: theme
+      sens: neutre
+      note: "Programme d'Édouard Philippe, axé sur la rigueur."
+  L3:
+    - article: 87e32a6eab2e8d16
+      media: lemonde
+      date: "2026-11-13"
+      titre: "Présidentielle 2027 : Bruno Retailleau, en s’attaquant au droit du sol, durcit son programme sur l’immigration"
+      lien: "https://www.lemonde.fr/politique/article/2026/11/13/presidentielle-2027-bruno-retailleau-devoile-son-programme-toujours-plus-dur-pour-lutter-contre-l-immigration_6809292_823448.html"
+      portee: mesure
+      sens: pour
+      note: "Bruno Retailleau veut restreindre le droit du sol ; cadrage critique (« durcit »)."
+    - article: 697039037e67cbf1
+      media: lejdd
+      date: "2026-11-12"
+      titre: "Immigration : Bardella veut stopper le renouvellement des titres de séjour des étrangers sans emploi depuis plus de 6 mois"
+      lien: "https://www.lejdd.fr/politique/immigration-bardella-veut-stopper-le-renouvellement-des-titres-de-sejour-des-etrangers-sans-emploi-depuis-plus-de-6-mois-188421"
+      portee: theme
+      sens: pour
+      note: "Fin du renouvellement des titres de séjour des étrangers sans emploi (RN, Reconquête)."
+    - article: 2b04786ad2fa9fd8
+      media: lejdd
+      date: "2026-11-12"
+      titre: "Moratoire sur l'immigration, doublement du salaire net médian... Bruno Le Maire dévoile son plan pour «une autre France»"
+      lien: "https://www.lejdd.fr/politique/moratoire-sur-limmigration-doublement-du-salaire-net-median-bruno-le-maire-devoile-son-plan-pour-une-autre-france-188493"
+      portee: theme
+      sens: pour
+      note: "Bruno Le Maire propose un moratoire sur l'immigration."
+    - article: b502cd3028f600b9
+      media: lacroix
+      date: "2026-11-10"
+      titre: "Présidentielle 2027 : Éric Zemmour annonce officiellement sa candidature"
+      lien: "https://www.la-croix.com/politique/presidentielle-2027-eric-zemmour-annonce-officiellement-sa-candidature-20261110"
+      portee: theme
+      sens: pour
+      note: "Candidature d'Éric Zemmour, programme centré sur l'immigration."
+    - article: 7b4abd2bf29f71e9
+      media: lcp
+      date: "2026-11-09"
+      titre: "\"Il faut sortir de l'hypocrisie\": les députés PS défendent un texte pour régulariser 300.000 travailleurs sans-papiers"
+      lien: "https://lcp.fr/actualites/il-faut-sortir-de-l-hypocrisie-les-deputes-ps-defendent-un-texte-pour-regulariser-300000"
+      portee: theme
+      sens: contre
+      note: "Proposition de loi PS pour régulariser les travailleurs sans-papiers."
+    - article: 3b02dfad63316ce6
+      media: lemediatv
+      date: "2026-10-28"
+      titre: "Après Trappes, Édouard Philippe reprend le programme du RN"
+      lien: "https://www.lemediatv.fr/emissions/2026/apres-trappes-edouard-philippe-reprend-le-programme-du-rn-tkddHE8SSTO0OmdO0j-yPA"
+      portee: theme
+      sens: contre
+      note: "Critique de gauche des propositions d'Édouard Philippe sur l'immigration."
+    - article: d82830161768b0da
+      media: politis
+      date: "2026-10-13"
+      titre: "OQTF : « Ma plus grande peur, c’était de savoir si j’allais sortir de ce commissariat »"
+      lien: "https://www.politis.fr/api/proxy/?articleID=514556"
+      portee: theme
+      sens: contre
+      note: "Témoignage d'une femme sous OQTF."
+    - article: 928280c139eae80f
+      media: reforme
+      date: "2026-11-13"
+      titre: "Le long parcours des demandeurs d’asile à Mayotte"
+      lien: "https://www.reforme.net/societe/le-long-parcours-des-demandeurs-dasile-a-mayotte/"
+      portee: theme
+      sens: contre
+      note: "Droits réduits des demandeurs d'asile à Mayotte."
+    - article: 5333dd80c4987331
+      media: decodeurs
+      date: "2026-11-07"
+      titre: "Immigration : les données-clés pour éclairer le débat"
+      lien: "https://www.lemonde.fr/les-decodeurs/article/2026/11/07/immigration-les-donnees-cles-pour-eclairer-le-debat_6808243_4355770.html"
+      portee: theme
+      sens: neutre
+      note: "Données-clés sur l'immigration (Les Décodeurs)."
+    - article: 643bd70e77d15f37
+      media: contrepoints
+      date: "2026-11-13"
+      titre: "L’immigration recule dans l’OCDE, sauf en France et dans l’Europe du Sud"
+      lien: "https://contrepoints.org/limmigration-recule-dans-locde-sauf-en-france-et-dans-leurope-du-sud/"
+      portee: theme
+      sens: neutre
+      note: "Rapport de l'OCDE sur les flux migratoires."
+    - article: 27e3ede6192f0a48
+      media: atlantico
+      date: "2026-11-13"
+      titre: "BFM vs Jordan Bardella : le vrai du faux sur le nombre d’immigrés arrivés en France depuis 2017"
+      lien: "https://atlantico.fr/article/decryptage/bfm-vs-jordan-bardella-vrai-faux-nombre-immigres-arrives-en-france-depuis-2017-nicolas-pouvreau-monti-patrick-stefanini"
+      portee: theme
+      sens: neutre
+      note: "Vérification des chiffres échangés entre Jordan Bardella et BFMTV."
+    - article: 88c3039b2260145f
+      media: lacroix
+      date: "2026-11-10"
+      titre: "Une France archipel ou mosaïque ? Forces et faiblesses de l’intégration à la française"
+      lien: "https://www.la-croix.com/politique/une-france-archipel-ou-mosaique-forces-et-faiblesses-de-l-integration-a-la-francaise-20261109"
+      portee: theme
+      sens: neutre
+      note: "État des lieux de l'intégration."
+    - article: 676c8592d96cd62d
+      media: lopinion
+      date: "2026-11-08"
+      titre: "Primaire, immigration : sous pression, Edouard Philippe accélère"
+      lien: "https://www.lopinion.fr/politique/primaire-immigration-sous-pression-edouard-philippe-accelere"
+      portee: theme
+      sens: neutre
+      note: "Édouard Philippe sous pression sur l'immigration."
+    - article: 5515acedaad66c33
+      media: sudradio
+      date: "2026-11-14"
+      titre: "Pas-de-Calais : surveillance accrue des forces de l'ordre contre les migrants"
+      lien: "https://www.sudradio.fr/societe/dans-les-dunes-du-pas-de-calais-avec-la-police-qui-tente-de-limiter-les-departs-de-migrants-vers-langleterre"
+      portee: theme
+      sens: neutre
+      note: "Reportage sur la surveillance du littoral du Pas-de-Calais."

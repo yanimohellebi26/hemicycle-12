@@ -122,6 +122,10 @@ direct reste sur http://127.0.0.1:8000/.
 .venv/bin/python -m scripts.run_society_pilot --hors-ligne     # foyers entiers : essai gratuit
 .venv/bin/python -m scripts.run_society_pilot --sujet L3 --modeles qwen3-235b   # effet du foyer sur le vote (payant)
 .venv/bin/python -m scripts.compare_society_pilots runs/pilote_societe/<passe1> runs/pilote_societe/<passe2>
+.venv/bin/python -m scripts.run_society_pilot --depuis runs/pilote_societe/<passe> --mode-vote public --tours 5   # même tour 0, vote public
+.venv/bin/python -m scripts.run_society_pilot --depuis runs/pilote_societe/<passe> --prolonger --tours 5      # suite des mêmes débats
+.venv/bin/python -m scripts.compare_society_pilots --leviers runs/pilote_societe/<passe1> runs/pilote_societe/<passe2>
+.venv/bin/python -m scripts.build_article_set                  # jeu d'articles choisis + chapôs de la collecte
 ```
 
 Les panels de modèles sont dans `config/panels.yaml` (`defaut` : grands modèles ;
