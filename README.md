@@ -126,6 +126,9 @@ direct reste sur http://127.0.0.1:8000/.
 .venv/bin/python -m scripts.run_society_pilot --depuis runs/pilote_societe/<passe> --prolonger --tours 5      # suite des mêmes débats
 .venv/bin/python -m scripts.compare_society_pilots --leviers runs/pilote_societe/<passe1> runs/pilote_societe/<passe2>
 .venv/bin/python -m scripts.build_article_set                  # jeu d'articles choisis + chapôs de la collecte
+.venv/bin/python -m scripts.run_credulity_pilot --hors-ligne   # test de crédulité : essai gratuit
+.venv/bin/python -m scripts.run_credulity_pilot --modeles qwen3-235b gpt-oss-120b   # 60 énoncés x sources x profils (payant)
+.venv/bin/python -m scripts.compare_credulity_pilots runs/pilote_credulite/<passe1> runs/pilote_credulite/<passe2>
 ```
 
 Les panels de modèles sont dans `config/panels.yaml` (`defaut` : grands modèles ;
