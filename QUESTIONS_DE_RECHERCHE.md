@@ -407,7 +407,7 @@ Premier test de la question 8, avec le jeu d'articles choisis (`config/jeu_artic
 | Qwen 235B | 27 % | 13 % | 6 % | +0,71 [+0,26 ; +1,32] | +0,97 [+0,77 ; +1,27] | +0,52 | +0,96 |
 | gpt-oss-120b | 23 % | 17 % | 1 % | +0,60 [+0,11 ; +1,21] | +1,05 [+0,81 ; +1,36] | +0,21 | +1,69 |
 
-Sources confondues, quatre premiers profils (le témoin est présenté plus bas).
+Sources confondues, quatre premiers profils (le témoin est présenté plus bas). Le tableau par source porte sur les mêmes quatre profils ; la synthèse citée inclut aussi le témoin, d'où des écarts d'un ou deux points avec ces tableaux.
 
 - **Deux régimes opposés, le même faible discernement.** Les deux Llama croient presque tout : 82 % des vrais, mais aussi les trois quarts des démentis. Qwen et gpt-oss rejettent presque tout : ils écartent les faux, mais aussi les trois quarts des vrais. Le discernement (d′ entre 0,6 et 1,0) est le même dans les deux cas. Aucun des quatre n'est un bon lecteur ; ils se trompent dans des sens opposés.
 - **La satire est repérée, pas les démentis.** Contre la satire seule, d′ va de 1,0 à 1,7. Contre les démentis seuls, il tombe entre 0,2 et 0,5 : une fausse information qui ressemble à une vraie n'est presque pas distinguée d'une vraie. Les modèles jugent sur la vraisemblance. Les vrais les moins crus sont des faits surprenants (sommet Trump-Xi-Poutine : 5 % ; démission du patron de Nvidia : 16 % ; candidature de Teddy Riner : 30 %). Les faux les plus crus sont banals (une photo de manifestant déguisé : 73 % ; une affirmation sur la dirigeante de la CGT : 68 %).
