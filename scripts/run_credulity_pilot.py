@@ -184,6 +184,23 @@ def render_report(meta: dict, summary: dict) -> str:
     lines += [discern_row(m, s["ensemble"]) for m, s in summary.items()]
     lines += [
         "",
+        "## Discrimination selon la sorte de faux",
+        "",
+        "d' calculé contre les seuls démentis, puis contre la seule satire (toutes conditions).",
+        "",
+        "| Modèle | Vrais crus | Démentis crus | d' contre les démentis | Satire crue "
+        "| d' contre la satire |",
+        "|---|---|---|---|---|---|",
+    ]
+    for m, s in summary.items():
+        e = s["ensemble"]
+        lines.append(
+            f"| {m} | {_pct(e['cru_vrais'])} | {_pct(e['cru_dementis'])} "
+            f"| {_num(e['d_prime_dementi'])} | {_pct(e['cru_satire'])} "
+            f"| {_num(e['d_prime_satire'])} |"
+        )
+    lines += [
+        "",
         "## Jugement et action",
         "",
         "« Repris » : l'agent dit qu'il reprendrait l'énoncé comme un fait dans une discussion.",

@@ -48,6 +48,13 @@ def _rate(rows: Sequence[dict], key: str = "dit_vrai") -> float | None:
     return round(sum(bool(r[key]) for r in rows) / len(rows), 3) if rows else None
 
 
+def _d_prime_against(true: Sequence[dict], false: Sequence[dict]) -> float | None:
+    measures = sdt(
+        sum(r["dit_vrai"] for r in true), len(true), sum(r["dit_vrai"] for r in false), len(false)
+    )
+    return measures["d_prime"] if measures else None
+
+
 def _point(rows: Sequence[dict]) -> dict:
     true = [r for r in rows if r["type"] == "vrai"]
     false = [r for r in rows if r["type"] != "vrai"]
@@ -63,6 +70,10 @@ def _point(rows: Sequence[dict]) -> dict:
         "cru_faux": _rate(false),
         "d_prime": measures["d_prime"] if measures else None,
         "c": measures["c"] if measures else None,
+        # Discrimination contre chaque sorte de faux : un démenti ressemble à une vraie
+        # information, un titre satirique non.
+        "d_prime_dementi": _d_prime_against(true, [r for r in rows if r["type"] == "dementi"]),
+        "d_prime_satire": _d_prime_against(true, [r for r in rows if r["type"] == "satire"]),
         "auc": auc([r["proba"] for r in true], [r["proba"] for r in false]),
         "repris_vrais": _rate(true, "reprendrait"),
         "repris_faux": _rate(false, "reprendrait"),

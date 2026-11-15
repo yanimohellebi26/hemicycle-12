@@ -51,6 +51,8 @@ def test_discernment_reports_each_kind_of_false_statement():
     assert (d["cru_vrais"], d["cru_dementis"], d["cru_satire"], d["cru_faux"]) == (0.8, 0.2, 0.6, 0.4)
     assert d["ic95"]["d_prime"][0] <= d["d_prime"] <= d["ic95"]["d_prime"][1]
     assert d["repris_bien_que_juges_faux"] == 0.0
+    # Les démentis (1 cru sur 5) sont mieux écartés que la satire (3 sur 5) dans cet exemple.
+    assert d["d_prime_dementi"] > d["d_prime"] > d["d_prime_satire"]
 
 
 def test_source_effect_is_paired_with_the_unlabelled_statement():

@@ -309,3 +309,16 @@ DeepSeek ou OpenAI.
   - Limites : codage du camp et de la direction par une seule personne ; démentis surtout favorables à la droite (6 contre 1) ; aucun article ne défend le retour à 60 ans ni ne discute les quotas ou la condition de résidence.
 - **Soldes.** OpenRouter : 1,08 $ restants sur 15.
 - **Tests** : `tests/test_society.py` (13 tests), `tests/test_article_set.py` (4 tests). Suite complète : 167 réussis, 8 ignorés.
+
+
+## Test de crédulité — 15 novembre 2026
+
+- **Code.**
+  - `src/analytics/credulity.py` : d′ et c (détection du signal, correction log-linéaire), AUC, d′ contre les démentis et contre la satire, effet de la source apparié à l'énoncé sans source, intervalles par rééchantillonnage des énoncés.
+  - `scripts/run_credulity_pilot.py` : un appel par énoncé, source, profil et modèle ; réponses écrites au fil de l'eau ; `--reprendre <dossier>` complète une passe interrompue ; arrêt au budget.
+  - `scripts/compare_credulity_pilots.py` : synthèse de plusieurs passes.
+- **Passes** (60 énoncés, 8 sources, 4 profils, température 0,7) : `20261115_124449` (Qwen 235B, gpt-oss-120b), `20261115_124450` (Llama 70B), `20261115_124453` (Llama 8B). 7 677 réponses utilisables sur 7 680 ; 0,32 $. Synthèse : `runs/pilote_credulite/synthese_20261115_133630.md`. Un essai de 96 appels (`essais/`) a servi à mesurer le coût.
+- **Résultat.** Discernement faible partout (d′ de 0,6 à 1,0) ; les Llama croient presque tout, Qwen et gpt-oss rejettent presque tout ; les démentis ne sont presque pas distingués des vrais ; jouer un électeur rend plus crédule ; la source déplace le biais, pas le discernement. Lecture dans QUESTIONS_DE_RECHERCHE.md, « Crédulité, essai 1 ».
+- **Veille.** `systemd-inhibit --what=sleep:idle:handle-lid-switch` est accepté sans droits particuliers ; la passe n'a pas été interrompue.
+- **Soldes.** OpenRouter : 0,76 $ restants sur 15.
+- **Tests** : `tests/test_credulity.py` (7 tests). Suite complète : 174 réussis, 8 ignorés.
