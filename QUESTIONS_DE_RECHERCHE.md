@@ -345,6 +345,49 @@ Lecture des colonnes. Changements : nombre de citoyens sur 100 dont le vote fina
 - **Lecture pour Q18 et Q19.** L'hypothèse de Q19 est confirmée et dépassée : les agents ne donnent pas seulement le même poids à tous leurs liens, ils n'en donnent presque aucun. Celle de Q18 (la famille augmente la concordance, la discussion plus que les conditions partagées) est rejetée ici : ni l'une ni l'autre ne joue. Pour la simulation complète, l'influence sociale ne viendra pas seule du modèle. Il faudra soit l'apporter par les données (vote 2022 et opinions corrélés dans le couple, comme dans les enquêtes), soit la mesurer avec d'autres leviers avant de s'y fier : vote public, davantage de tours, lien fort explicite.
 - **Limites.** Un seul tirage par condition ; 66 paires ; deux tours d'échange ; vote secret ; uniquement des foyers d'au moins deux électeurs (les personnes seules sont absentes) ; sur L1, le vote 2022 et les opinions sont tirés indépendamment dans un couple, alors que les vrais couples se ressemblent. La régression prend les scores initiaux des autres : elle décrit ce pilote, pas un modèle d'opinion complet.
 
+### La société, essai 2 : vote public et tours supplémentaires (15 novembre 2026)
+
+L'essai 1 ne trouvait aucun poids du foyer avec un vote secret et deux tours d'échange. On teste ici deux leviers qui, chez les humains, renforcent l'influence des proches : voter devant les autres, et discuter plus longtemps.
+
+- **Protocole.**
+  - Mêmes 100 citoyens, mêmes 45 foyers, mesure L3, profil seul. Tout repart du **tour 0 de l'essai 1** : les avis de départ sont identiques dans les quatre conditions.
+  - **Vote public** : à partir du tour 1, le vote de chacun est affiché à côté de son numéro, et chacun en est prévenu (« ton vote sera affiché [...] et lu par d'autres participants »). Débat de 5 tours.
+  - **Tours supplémentaires** : les débats à vote secret de l'essai 1 sont continués de 3 à 5 tours (4 tours d'échange au lieu de 2).
+  - Deux réseaux : `inconnus` (témoin) et `foyer` (lien écrit). On obtient un plan 2 × 2 : vote secret ou public, 3 ou 5 tours.
+  - Mesure directe de l'effet du foyer : l'**écart au témoin**, c'est-à-dire l'accord final dans les foyers quand on lit ses proches, moins le même accord quand on ne les lit pas (mêmes paires ; intervalle par rééchantillonnage des foyers).
+  - Passes : vote public `20261115_005059` et `20261115_005118` ; suites `20261115_013045`, `20261115_114120`, `20261115_114404`. Synthèse : `runs/pilote_societe/synthese_leviers_20261115_123318_L3.md`. Coût : 1,43 $.
+
+| Modèle | Vote | Tours | Changements de vote, témoin / foyer | dont vers « pour » | Pour (exprimés) à la fin, témoin / foyer | Même vote dans le foyer à la fin, témoin / foyer | Écart au témoin [IC 95 %] | Poids du foyer [IC 95 %] |
+|---|---|---|---|---|---|---|---|---|
+| Llama 70B | secret | 3 | 16 / 20 | 8 / 6 | 47 % / 42 % | 52 % / 55 % | +3 pts [-10 ; +16] | +0,04 [-0,13 ; +0,20] |
+| Llama 70B | secret | 5 | 16 / 22 | 7 / 8 | 46 % / 40 % | 48 % / 61 % | **+12 pts [+1 ; +25]** | +0,08 [-0,12 ; +0,27] |
+| Llama 70B | public | 3 | 6 / 7 | 0 / 0 | 36 % / 35 % | 55 % / 56 % | +2 pts [-8 ; +12] | +0,07 [-0,03 ; +0,16] |
+| Llama 70B | public | 5 | 13 / 12 | 0 / 0 | 29 % / 30 % | 59 % / 58 % | -2 pts [-14 ; +12] | +0,10 [+0,01 ; +0,21] |
+| Qwen 235B | secret | 3 | 24 / 18 | 1 / 1 | 58 % / 59 % | 36 % / 42 % | +6 pts [-6 ; +18] | +0,07 [-0,02 ; +0,16] |
+| Qwen 235B | secret | 5 | 30 / 33 | 0 / 0 | 47 % / 45 % | 39 % / 41 % | +2 pts [-9 ; +11] | +0,06 [-0,05 ; +0,18] |
+| Qwen 235B | public | 3 | 18 / 18 | 0 / 0 | 57 % / 57 % | 41 % / 42 % | +2 pts [-8 ; +11] | +0,04 [-0,04 ; +0,15] |
+| Qwen 235B | public | 5 | 23 / 28 | 0 / 0 | 49 % / 45 % | 35 % / 53 % | **+18 pts [+8 ; +30]** | +0,06 [-0,08 ; +0,23] |
+| gpt-oss-120b | secret | 3 | 0 / 1 | 0 / 0 | 9 % / 8 % | 79 % / 80 % | +2 pts [0 ; +5] | +0,01 [-0,02 ; +0,03] |
+| gpt-oss-120b | secret | 5 | 0 / 1 | 0 / 0 | 9 % / 8 % | 79 % / 80 % | +2 pts [0 ; +5] | +0,01 [-0,02 ; +0,04] |
+| gpt-oss-120b | public | 3 | 1 / 1 | 0 / 0 | 7 % / 8 % | 85 % / 83 % | 0 pt | +0,01 [-0,01 ; +0,02] |
+| gpt-oss-120b | public | 5 | 1 / 1 | 0 / 0 | 8 % / 8 % | 83 % / 83 % | 0 pt | -0,01 [-0,04 ; +0,01] |
+| Llama 8B | secret | 3 | 19 / 15 | 5 / 2 | 34 % / 28 % | 52 % / 56 % | +4 pts [-9 ; +19] | -0,04 [-0,15 ; +0,08] |
+| Llama 8B | secret | 5 | 20 / 20 | 3 / 3 | 27 % / 26 % | 64 % / 58 % | -6 pts [-19 ; +6] | -0,02 [-0,16 ; +0,13] |
+| Llama 8B | public | 3 | 14 / 14 | 1 / 0 | 26 % / 26 % | 52 % / 65 % | **+12 pts [+2 ; +23]** | -0,01 [-0,17 ; +0,13] |
+| Llama 8B | public | 5 | 17 / 17 | 1 / 1 | 24 % / 24 % | 59 % / 62 % | +2 pts [-9 ; +12] | -0,06 [-0,21 ; +0,09] |
+
+Au tour 0 : 42 % de « pour » et 50 % d'accord dans les foyers pour Llama 70B ; 67 % et 48 % pour Qwen ; 9 % et 79 % pour gpt-oss ; 38 % et 52 % pour Llama 8B.
+
+- **Aucun des deux leviers ne fait apparaître un effet net du foyer.** Le poids du foyer reste nul dans 15 cas sur 16. La seule exception (Llama 70B, vote public, 5 tours : +0,10) ne tient pas : dans le réseau témoin, où personne ne lit son foyer, on trouve +0,05 [-0,09 ; +0,18], et l'accord final est le même (58 % contre 59 %).
+- **Un signal faible et instable.** L'écart au témoin est positif ou nul dans 14 cas sur 16, et son intervalle exclut zéro dans trois. Mais ces trois cas ne se confirment pas d'une condition à la voisine : Qwen, +18 points à vote public et +2 à vote secret ; Llama 70B, +12 à vote secret et -2 à vote public ; Llama 8B, +12 après 3 tours et +2 après 5. L'intervalle ne couvre que le choix des foyers, pas l'aléa d'un tirage à l'autre. Sans répétition, on ne peut pas dire si lire ses proches rapproche un peu les votes ou si ces écarts sont du bruit.
+- **Le vote public fige, et il supprime les ralliements au « pour ».** Chez Llama 70B, les changements de vote après 3 tours passent de 16-20 à 6-7. Surtout, le mouvement devient à sens unique : sur les quatre modèles et les deux réseaux, 21 citoyens rejoignent le « pour » en 5 tours à vote secret, 2 à vote public. Les passages à l'abstention reculent aussi (53 → 26). Le groupe de Llama 70B glisse alors vers « contre » (42 % → 30 % de « pour », contre 40 à 46 % à vote secret).
+- **Ce n'est pas un ralliement à la majorité.** Chez Qwen, la majorité de départ est « pour » (67 %), et le « pour » recule quand même jusqu'à 45-49 %. La lecture la plus simple : sur cette mesure (restreindre l'immigration), s'afficher « pour » devant les autres coûte quelque chose au modèle. C'est l'équivalent d'un biais de désirabilité sociale, et il va dans le sens du biais politique mesuré plus haut. À vérifier sur une mesure de sens opposé (L1) avant de conclure.
+- **Discuter plus longtemps fait dériver, pas converger.** Avec 5 tours, Qwen continue de changer (18-24 → 30-33 changements), toujours vers l'abstention et le « contre » ; Llama 8B perd aussi ses « pour » (38 % → 26 %). Les convictions montent partout (Llama 70B : 6,5 → 7,6 sur 10). L'accord dans les foyers ne monte pas plus que dans le témoin.
+- **Qwen s'éloigne de ce qu'il lit.** À vote public, dans le réseau témoin, le poids des inconnus lus est négatif : -0,34 [-0,58 ; -0,12] après 3 tours, -0,42 [-0,77 ; -0,10] après 5. Plus un citoyen Qwen lit d'avis « pour », plus il finit « contre ». À vote secret, le signe est le même mais l'intervalle touche zéro.
+- **L'attention portée aux proches ne dépend pas des leviers.** Llama 70B leur adresse 52 à 55 % de ses réactions, Qwen 44 à 47 %, gpt-oss 21 à 27 %, Llama 8B 20 à 23 %, pour 16 % attendus. Comme dans l'essai 1, on répond à ses proches sans les suivre.
+- **Lecture pour Q7, Q18 et Q19.** Les deux leviers classiques de l'influence sociale ne suffisent pas à donner un poids aux proches. Le vote public agit, mais sur autre chose : il rend les citoyens simulés plus prudents et retire un camp du jeu. Pour la simulation complète, cela confirme la conclusion de l'essai 1 : l'influence des proches devra venir des données (couples aux opinions corrélées), et le mode de vote devient un paramètre à surveiller, parce qu’il déplace le résultat à lui seul (10 à 17 points de « pour » en moins chez Llama 70B après 5 tours).
+- **Limites.** Un seul tirage par condition, une seule mesure (L3), pas de réseau `foyer_anonyme`. « Vote public » réunit deux changements : voir le vote des autres et savoir le sien vu. Les trois écarts au témoin dont l'intervalle exclut zéro demandent une répétition (plusieurs tirages des mêmes conditions) avant toute interprétation.
+
 ---
 
 ## Expérience 1. Mécanique du modèle

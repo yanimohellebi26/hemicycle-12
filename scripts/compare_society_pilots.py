@@ -18,7 +18,9 @@ import json
 from datetime import UTC, datetime
 from pathlib import Path
 
-from scripts.run_society_pilot import render_report
+from scripts.run_society_pilot import read_rounds, render_report
+from src.analytics.society import concordance_gap, summarize_condition
+from src.models.debate import DebateConfig, DebateState
 
 SHARED = (
     "sujet", "n_citoyens", "n_foyers", "voisins", "reseaux", "graine", "tours", "ancrage",
@@ -50,25 +52,46 @@ def merge(passes: list[Path]) -> tuple[dict, dict]:
 
 
 def levers(passes: list[Path], tours: list[int]) -> tuple[dict, list[dict]]:
-    """Une ligne par modèle, mode de vote, nombre de tours et réseau, à partir des mesures
-    arrêtées à chaque tour. Deux passes qui donnent la même ligne (une suite contient les
-    tours de la passe d'origine) n'en font qu'une."""
+    """Une ligne par modèle, mode de vote, nombre de tours et réseau, recalculée à partir des
+    tours enregistrés (les anciennes passes reçoivent ainsi les mesures récentes). Chaque
+    réseau est comparé au témoin ``inconnus`` de la même passe. Deux passes qui donnent la
+    même ligne (une suite contient les tours de la passe d'origine) n'en font qu'une."""
     metas = [json.loads((p / "manifest.json").read_text(encoding="utf-8")) for p in passes]
     for key in LEVER_SHARED:
         if any(m[key] != metas[0][key] for m in metas):
             raise SystemExit(f"passes non comparables : « {key} » diffère")
     rows: dict[tuple, dict] = {}
     for p, m in zip(passes, metas, strict=True):
-        for model, by_net in json.loads((p / "resume.json").read_text(encoding="utf-8")).items():
-            for net, s in by_net.items():
-                stops = {m["tours"]: s} | {int(t) + 1: st for t, st in s.get("par_tour", {}).items()}
-                for n, st in stops.items():
-                    if n in tours:
-                        rows.setdefault((model, m["mode_vote"], n, net), {
-                            "modele": model, "vote": m["mode_vote"], "tours": n, "reseau": net,
-                            "passe": p.name,
-                            **{k: v for k, v in st.items() if k != "par_tour"},
-                        })  # fmt: skip
+        citizens = json.loads((p / "citoyens.json").read_text(encoding="utf-8"))
+        household_of = {c["agent_id"]: c["menage_id"] for c in citizens}
+        networks = json.loads((p / "reseaux.json").read_text(encoding="utf-8"))["reseaux"]
+        config = DebateConfig.model_validate(m["config"])
+        for slug, run in m["runs"].items():
+            states = {
+                net: DebateState(
+                    debate_id=f"{slug}__{net}", config=config,
+                    rounds=tuple(read_rounds(p / f"{slug}__{net}.rounds.jsonl")),
+                )
+                for net in m["reseaux"]
+                if (p / f"{slug}__{net}.rounds.jsonl").exists()
+            }  # fmt: skip
+            for net, state in states.items():
+                neighbors = {int(a): set(v["lus"]) for a, v in networks[net].items()}
+                for n in tours:
+                    key = (run["modele"], m["mode_vote"], n, net)
+                    if n > len(state.rounds) or key in rows:
+                        continue
+                    rows[key] = {
+                        "modele": run["modele"], "vote": m["mode_vote"], "tours": n,
+                        "reseau": net, "passe": p.name,
+                        **summarize_condition(
+                            state, household_of, neighbors, seed=m["graine"], last_round=n - 1
+                        ),
+                        "ecart_au_temoin": concordance_gap(
+                            state, states["inconnus"], household_of,
+                            last_round=n - 1, seed=m["graine"],
+                        ) if net != "inconnus" and "inconnus" in states else None,
+                    }  # fmt: skip
     meta = {
         **{k: metas[0][k] for k in LEVER_SHARED},
         "question": metas[0]["question"],
@@ -102,19 +125,31 @@ def render_levers(meta: dict, rows: list[dict]) -> str:
         "Toutes les conditions partent du même tour 0. Les changements de vote et les poids",
         "comparent le tour 0 au dernier tour indiqué. Un seul tirage par condition.",
         "",
-        "| Modèle | Vote | Tours | Réseau | Pour (exprimés) tour 0 → fin | Changements de vote | "
-        "Même vote dans le foyer, tour 0 → fin | Ralliement au foyer | "
-        "Ralliement à un inconnu lu | Poids de soi | Poids du foyer | Poids des inconnus |",
-        "|---|---|---|---|---|---|---|---|---|---|---|---|",
+        "« Écart au témoin » : accord final dans les foyers, moins le même accord dans le réseau",
+        "`inconnus` de la même passe (mêmes paires) ; intervalle par rééchantillonnage des",
+        "foyers, qui ne couvre pas l'aléa d'un tirage à l'autre.",
+        "",
+        "| Modèle | Vote | Tours | Réseau | Pour (exprimés) tour 0 → fin | Changements de vote "
+        "(vers pour / contre / abstention) | Même vote dans le foyer, tour 0 → fin | "
+        "Écart au témoin | Ralliement au foyer | Ralliement à un inconnu lu | Poids de soi | "
+        "Poids du foyer | Poids des inconnus |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for r in rows:
         c, ra = r["concordance"]["foyer"], r["ralliement"]
+        fl, gap = r["sens_des_changements"], r["ecart_au_temoin"]
+        gap_text = (
+            f"{100 * gap['ecart']:+.0f} pts [{100 * gap['ic95'][0]:+.0f} ; {100 * gap['ic95'][1]:+.0f}]"
+            if gap and gap["ecart"] is not None else "—"
+        )  # fmt: skip
         lines.append(
             f"| {r['modele']} | {r['vote']} | {r['tours']} | {r['reseau']} "
             f"| {pct(r['votes_tour0']['part_pour_exprimes'])} → "
             f"{pct(r['votes_finaux']['part_pour_exprimes'])} "
             f"| {r['changements_de_vote']}/{r['comparables']} "
+            f"({fl['vers_pour']} / {fl['vers_contre']} / {fl['vers_abstention']}) "
             f"| {pct(c['tour0']['meme_vote'])} → {pct(c['final']['meme_vote'])} "
+            f"| {gap_text} "
             f"| {pct(ra['foyer']['taux'])} ({ra['foyer']['rallies']}/{ra['foyer']['desaccords']}) "
             f"| {pct(ra['inconnus_lus']['taux'])} "
             f"| {weight(r['poids'], 'soi')} | {weight(r['poids'], 'foyer')} "

@@ -291,3 +291,21 @@ DeepSeek ou OpenAI.
 - **Médias.** Nouvelle collecte le 14 novembre : 4 145 articles dans `data/medias/articles.jsonl`. Les articles sur les mesures restent peu nombreux (une trentaine sur les retraites ou l'immigration, souvent hors sujet) : il faut plusieurs semaines de collecte, ou un jeu d'articles choisi, avant l'expérience sur l'exposition aux médias.
 - **Documentation.** Un fragment orphelin (ancien tableau des petits modèles à un seul tirage, resté après une réécriture) a été retiré de QUESTIONS_DE_RECHERCHE.md.
 - **Tests** : `tests/test_society.py` (10 tests). Suite complète : 160 réussis, 8 ignorés.
+
+## Leviers d'influence et jeu d'articles — 15 novembre 2026
+
+- **Code.**
+  - `scripts/run_society_pilot.py` : `--depuis <passe>` reprend le tour 0 d'une passe précédente (mêmes citoyens, même prompt, sinon refus) ; `--prolonger` continue ses débats réseau par réseau. Le rapport gagne un tableau « Au fil des tours ».
+  - `src/agents/prompt_builder.py` : en vote public, les citoyens sont prévenus à partir du tour 1 que leur vote est affiché. Le tour 0 est identique dans les deux modes.
+  - `src/analytics/society.py` : `by_round` (mesures après chaque tour), `concordance_gap` (accord dans les foyers, réseau traité moins témoin), `vote_flows` (sens des changements de vote).
+  - `scripts/compare_society_pilots.py --leviers` : recalcule tout à partir des tours enregistrés et met côte à côte vote secret et public, 3 et 5 tours.
+- **Passes** (L3, 100 citoyens, réseaux `inconnus` et `foyer`, 5 tours) : vote public `20261115_005059`, `20261115_005118` (0,90 $) ; suites à vote secret `20261115_013045`, `20261115_114120`, `20261115_114404` (0,53 $). Au plus une réponse manquante par débat. Synthèse : `synthese_leviers_20261115_123318_L3.md`.
+- **Résultat.** Ni le vote public ni des tours en plus ne donnent un poids net au foyer ; trois écarts au témoin isolés, non confirmés d'une condition à l'autre, à répéter. Le vote public fige les votes et supprime les ralliements au « pour » (21 → 2). Lecture dans QUESTIONS_DE_RECHERCHE.md, « La société, essai 2 ».
+- **Veille.** `systemd-inhibit --what=sleep:idle` empêche la veille par inactivité, pas celle du capot : l'ordinateur a dormi de 02 h 57 à 12 h 38 (capot fermé), puis une quinzaine de minutes vers 13 h. Les passes ont repris sans perte.
+- **Jeu d'articles** (`config/jeu_articles.yaml`, choisi à la main dans la collecte de 4 145 articles) :
+  - 60 énoncés de crédulité : 30 faits repris par au moins trois médias de groupes différents, 15 démentis de CheckNews, Vrai ou faux et Les Surligneurs, 15 titres du Gorafi et de NordPresse ; mêmes thèmes pour les vrais et les faux ; 8 attributions de source.
+  - 28 articles sur les thèmes de L1 et L3, avec leur direction par rapport à la mesure.
+  - `src/scraping/curated.py` valide le fichier ; `scripts/build_article_set.py` ajoute les chapôs de la collecte locale (`data/medias/jeu_articles.json`).
+  - Limites : codage du camp et de la direction par une seule personne ; démentis surtout favorables à la droite (6 contre 1) ; aucun article ne défend le retour à 60 ans ni ne discute les quotas ou la condition de résidence.
+- **Soldes.** OpenRouter : 1,08 $ restants sur 15.
+- **Tests** : `tests/test_society.py` (13 tests), `tests/test_article_set.py` (4 tests). Suite complète : 167 réussis, 8 ignorés.

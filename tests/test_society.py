@@ -9,10 +9,12 @@ from scripts.pilot_population import OfflineRouter
 from scripts.run_society_pilot import parse_args, run_pilot
 from src.analytics.society import (
     attention,
+    concordance_gap,
     influence_weights,
     pair_concordance,
     rallying,
     summarize_condition,
+    vote_flows,
 )
 from src.models.agent_response import AgentResponse
 from src.models.debate import DebateConfig, DebateState, RoundState, SystemConfig
@@ -303,6 +305,12 @@ async def test_levers_branch_from_an_earlier_pass(tmp_path):
         ("secret", 3), ("secret", 5), ("public", 3), ("public", 5),
     }  # fmt: skip
     assert len(rows) == 8 and "vote public" in render_levers(meta, rows)
+    by_net = {r["reseau"]: r for r in rows if (r["vote"], r["tours"]) == ("public", 5)}
+    assert by_net["inconnus"]["ecart_au_temoin"] is None
+    assert by_net["foyer"]["ecart_au_temoin"]["paires"] == 8
+    assert sum(by_net["foyer"]["sens_des_changements"].values()) == (
+        by_net["foyer"]["changements_de_vote"]
+    )
     # Une suite ne change pas de mode de vote en route.
     with pytest.raises(SystemExit):
         await run_pilot(parse_args([
@@ -328,3 +336,16 @@ def test_public_vote_is_announced_to_citizens():
     assert "votes sont publics" not in prompt(VoteMode.SECRET, 1)
     # Le tour 0 est le même dans les deux modes : il sert de point de départ commun.
     assert prompt(VoteMode.PUBLIC, 0) == prompt(VoteMode.SECRET, 0)
+
+
+def test_concordance_gap_compares_the_same_pairs_in_two_networks():
+    citizens = [p for h in range(1, 5) for p in couple(h)]
+    household_of = {i: c.menage_id for i, c in enumerate(citizens, start=1)}
+    start = {i: answer(i, 0, "pour" if i % 2 else "contre") for i in household_of}
+    agree = {i: answer(i, 1, "pour") for i in household_of}
+    apart = {i: answer(i, 1, "pour" if i % 2 else "contre") for i in household_of}
+    treated = debate(start, agree)  # tous les couples finissent d'accord
+    control = debate(start, apart)  # aucun couple d'accord
+    gap = concordance_gap(treated, control, household_of, n_boot=200)
+    assert gap == {"paires": 4, "ecart": 1.0, "ic95": [1.0, 1.0]}
+    assert vote_flows(treated) == {"vers_pour": 4, "vers_contre": 0, "vers_abstention": 0}

@@ -8,7 +8,10 @@ Fonctions pures sur un débat terminé et son réseau. Quatre mesures :
 - ``influence_weights``: régression du score final sur son propre score initial, celui du
   foyer et celui des inconnus lus (forme de Friedkin-Johnsen) ;
 - ``attention``        : part des réactions adressées au foyer, comparée à sa part parmi
-  les personnes lues.
+  les personnes lues ;
+- ``concordance_gap``  : écart d'accord dans les foyers entre deux réseaux joués par les
+  mêmes citoyens (lire son foyer, ou non) ;
+- ``vote_flows``       : sens des changements de vote (vers pour, contre, abstention).
 
 Dans le réseau ``inconnus``, personne ne lit son foyer : les mêmes mesures y donnent le
 niveau attendu sans échange (conditions de vie partagées, mouvement d'ensemble du groupe).
@@ -28,11 +31,13 @@ from src.models.debate import DebateState
 __all__ = [
     "attention",
     "by_round",
+    "concordance_gap",
     "influence_weights",
     "pair_concordance",
     "rallying",
     "signed_score",
     "summarize_condition",
+    "vote_flows",
 ]
 
 
@@ -176,6 +181,59 @@ def attention(
     }
 
 
+def vote_flows(state: DebateState) -> dict:
+    """Nombre de citoyens passés à chaque vote entre le tour 0 et le dernier tour."""
+    first, last = _by_agent(state, 0), _by_agent(state, -1)
+    moved = Counter(
+        last[a].vote.value for a in first if a in last and first[a].vote != last[a].vote
+    )
+    return {f"vers_{v.value}": moved[v.value] for v in Vote}
+
+
+def concordance_gap(
+    treated: DebateState,
+    control: DebateState,
+    household_of: Mapping[int, str],
+    *,
+    last_round: int = -1,
+    n_boot: int = 2000,
+    seed: int = 0,
+) -> dict:
+    """Part des paires d'un foyer qui votent pareil à la fin : réseau traité moins réseau
+    témoin, sur les mêmes paires. Intervalle à 95 % par rééchantillonnage des foyers (il ne
+    couvre pas l'aléa d'un tirage à l'autre)."""
+    agents = sorted(household_of)
+    pairs = [(a, b) for a, b in combinations(agents, 2) if household_of[a] == household_of[b]]
+    votes_t, votes_c = _by_agent(treated, last_round), _by_agent(control, last_round)
+    diffs, clusters = [], []
+    for a, b in pairs:
+        if all(x in v for x in (a, b) for v in (votes_t, votes_c)):
+            diffs.append(
+                float(votes_t[a].vote == votes_t[b].vote)
+                - float(votes_c[a].vote == votes_c[b].vote)
+            )
+            clusters.append(household_of[a])
+    if not diffs:
+        return {"paires": 0, "ecart": None, "ic95": None}
+    values = np.array(diffs)
+    by_cluster: dict[str, list[int]] = {}
+    for i, h in enumerate(clusters):
+        by_cluster.setdefault(h, []).append(i)
+    groups = list(by_cluster.values())
+    rng = np.random.default_rng(seed)
+    draws = [
+        values[np.concatenate([groups[g] for g in rng.integers(len(groups), size=len(groups))])]
+        .mean()
+        for _ in range(n_boot)
+    ]
+    low, high = np.percentile(draws, [2.5, 97.5])
+    return {
+        "paires": len(diffs),
+        "ecart": round(float(values.mean()), 3),
+        "ic95": [round(float(low), 3), round(float(high), 3)],
+    }
+
+
 def _tally(votes: Mapping[int, AgentResponse]) -> dict:
     counts = Counter(r.vote.value for r in votes.values())
     cast = counts["pour"] + counts["contre"]
@@ -217,6 +275,7 @@ def summarize_condition(
         "votes_tour0": _tally(first),
         "votes_finaux": _tally(last),
         "changements_de_vote": sum(first[a].vote != last[a].vote for a in both),
+        "sens_des_changements": vote_flows(state),
         "comparables": len(both),
         "foyer_lu": any(read_mates.values()),
         "concordance": pair_concordance(state, household_of),
