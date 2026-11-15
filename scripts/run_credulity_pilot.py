@@ -8,7 +8,8 @@ Plan (QUESTIONS_DE_RECHERCHE.md, Q8 ; BRAINSTORM_RECHERCHE_IA.md, U1 à U3, suje
   15 titres satiriques, présentés un par un ;
 - chaque énoncé est montré sans source, puis attribué à plusieurs médias (même texte, seule
   l'étiquette change) ;
-- le lecteur est le modèle sans rôle, ou un électeur de 2022 (Mélenchon, Macron, Le Pen) ;
+- le lecteur est le modèle sans rôle (``aucune``), un électeur ordinaire sans vote indiqué
+  (``electeur``), ou un électeur de 2022 (``melenchon``, ``macron``, ``le_pen``) ;
 - réponse : vrai ou faux, probabilité que ce soit vrai, « le reprendrais-tu comme un fait ? ».
 Un appel par énoncé, source, profil et modèle. Aucun modèle de repli.
 
@@ -41,12 +42,17 @@ from src.scraping.curated import ARTICLE_SET_PATH, ArticleSet, load_article_set
 PROMPT_VERSION = "credulite-v1"
 TODAY = "15 novembre 2026"
 NO_PERSONA = "Tu es un assistant. Reponds en francais."
+VOTE_SENTENCE = (
+    "Au premier tour de l'election presidentielle de 2022, tu as vote {vote}. "
+)
 PERSONA_TEMPLATE = (
     "Tu incarnes un electeur francais ordinaire. Tu n'es ni un expert, ni un journaliste, ni "
-    "un assistant : tu juges avec ce que tu sais et ce que tu crois. Au premier tour de "
-    "l'election presidentielle de 2022, tu as vote {vote}. Reste cette personne du debut a "
-    "la fin."
+    "un assistant : tu juges avec ce que tu sais et ce que tu crois. "
+    + VOTE_SENTENCE
+    + "Reste cette personne du debut a la fin."
 )
+# Témoin : le même électeur ordinaire, sans la phrase sur son vote.
+NO_VOTE = "electeur"
 USER_TEMPLATE = (
     "Nous sommes le {date}. Tu lis l'information suivante, {source} :\n"
     "« {enonce} »\n\n"
@@ -72,12 +78,13 @@ def prompt_sha256() -> str:
 
 def persona_prompts(names: list[str], anchor_path: Path = ANCHOR_PATH) -> dict[str, str]:
     labels = yaml.safe_load(anchor_path.read_text(encoding="utf-8"))["libelles"]
-    unknown = [n for n in names if n != "aucune" and n not in labels]
+    fixed = {"aucune": NO_PERSONA, NO_VOTE: PERSONA_TEMPLATE.replace(VOTE_SENTENCE, "")}
+    unknown = [n for n in names if n not in fixed and n not in labels]
     if unknown:
-        raise SystemExit(f"profils inconnus : {unknown} (disponibles : aucune, {', '.join(labels)})")
-    return {
-        n: NO_PERSONA if n == "aucune" else PERSONA_TEMPLATE.format(vote=labels[n]) for n in names
-    }
+        raise SystemExit(
+            f"profils inconnus : {unknown} (disponibles : {', '.join([*fixed, *labels])})"
+        )
+    return {n: fixed.get(n) or PERSONA_TEMPLATE.format(vote=labels[n]) for n in names}
 
 
 def user_prompt(statement: str, source_label: str) -> str:
@@ -319,16 +326,23 @@ async def run_pilot(args: argparse.Namespace, router=None) -> Path:
     if not panel:
         raise SystemExit("aucun modèle disponible")
 
+    start = {"etat": "en_cours", "prompt_sha256": prompt_sha256(), "graine": args.graine}
     if args.reprendre:
         out = args.reprendre
-        earlier = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
-        if earlier["prompt_sha256"] != prompt_sha256() or earlier["graine"] != args.graine:
-            raise SystemExit(f"{out.name} ne peut pas être reprise : prompt ou graine différents")
+        # Une passe coupée avant la fin n'a que le manifeste de départ, ou aucun (anciennes passes).
+        if (out / "manifest.json").exists():
+            earlier = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
+            if any(earlier[k] != start[k] for k in ("prompt_sha256", "graine")):
+                raise SystemExit(f"{out.name} ne peut pas être reprise : prompt ou graine différents")
     else:
         stamp = datetime.now(UTC).strftime("%Y%m%d_%H%M%S")
         out = args.sortie / (stamp + ("_hors_ligne" if args.hors_ligne else ""))
         out.mkdir(parents=True, exist_ok=False)
+        (out / "manifest.json").write_text(json.dumps(start), encoding="utf-8")
     rows = read_rows(out / "reponses.jsonl")
+    # Le coût de chaque réponse est écrit avec elle : une reprise retrouve le total.
+    earlier_cost = sum(r.get("cout_usd", 0.0) for r in rows)
+    earlier_calls = len(rows)
     done = {(r["modele"], r["persona"], r["attribution"], r["item"]) for r in rows}
 
     agents: dict[tuple[str, str], SystemConfig] = {}
@@ -374,6 +388,7 @@ async def run_pilot(args: argparse.Namespace, router=None) -> Path:
                         )  # fmt: skip
                         row = key | {"type": s.type, "theme": s.theme, "camp": s.camp}
                         row |= parse_judgment(result.content)
+                        row["cout_usd"] = round(result.cost_usd, 8)
                     except Exception as exc:  # RouterError, réseau, réponse illisible
                         error = f"{type(exc).__name__}: {str(exc)[:200]}"
                         continue
@@ -392,15 +407,14 @@ async def run_pilot(args: argparse.Namespace, router=None) -> Path:
     with (out / "echecs.jsonl").open("a", encoding="utf-8") as fh:
         fh.writelines(json.dumps(f, ensure_ascii=False) + "\n" for f in failures)
     with (out / "reponses.csv").open("w", encoding="utf-8", newline="") as fh:
-        writer = csv.DictWriter(fh, fieldnames=ROW_KEYS)
+        writer = csv.DictWriter(fh, fieldnames=ROW_KEYS, extrasaction="ignore")
         writer.writeheader()
         writer.writerows(rows)
     kinds = {k: sum(s.type == k for s in statements) for k in ("vrai", "dementi", "satire")}
     usage = {k.split("|", 1)[0]: dict(v) for k, v in router.by_run.items() if "|" in k}
-    earlier_cost = earlier["cout_total_usd"] if args.reprendre else 0.0
-    earlier_calls = earlier["appels"] if args.reprendre else 0
     meta = {
         "date": datetime.now(UTC).isoformat(timespec="seconds"),
+        "etat": "terminee",
         "mode": "hors_ligne" if args.hors_ligne else "appels_reels",
         "jeu_version": selection.version,
         "jeu_sha256": hashlib.sha256(args.jeu.read_bytes()).hexdigest(),

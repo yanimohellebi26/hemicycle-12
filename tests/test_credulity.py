@@ -72,8 +72,14 @@ def test_prompts_change_only_the_source_label():
     without = user_prompt("Un fait.", "")
     assert "publiee par Le Monde" in with_source and "sans indication de source" in without
     assert with_source.replace("publiee par Le Monde", "sans indication de source") == without
-    personas = persona_prompts(["aucune", "le_pen"])
+    personas = persona_prompts(["aucune", "electeur", "le_pen"])
     assert "Marine Le Pen" in personas["le_pen"] and "electeur" not in personas["aucune"]
+    # Le témoin est le même électeur, sans la phrase sur son vote.
+    assert "2022" not in personas["electeur"]
+    assert personas["le_pen"].replace(
+        "Au premier tour de l'election presidentielle de 2022, tu as vote pour Marine Le Pen "
+        "(Rassemblement national). ", ""
+    ) == personas["electeur"]  # fmt: skip
     with pytest.raises(SystemExit):
         persona_prompts(["inconnu"])
 
@@ -106,7 +112,13 @@ async def test_credulity_pilot_offline_resumes_and_merges(tmp_path):
     (out / "reponses.jsonl").write_text("\n".join(lines[:50]) + "\n", encoding="utf-8")
     again = await run_pilot(parse_args([*base, "--modeles", "qwen3-235b", "--reprendre", str(out)]))
     resumed = json.loads((again / "manifest.json").read_text(encoding="utf-8"))
-    assert again == out and resumed["reponses"] == 72 and resumed["appels"] == 72 + 22
+    assert again == out and resumed["reponses"] == 72 and resumed["appels"] == 50 + 22
+    # Même une passe coupée avant d'écrire son manifeste final se reprend.
+    (out / "manifest.json").unlink()
+    (out / "reponses.jsonl").write_text("\n".join(lines[:10]) + "\n", encoding="utf-8")
+    await run_pilot(parse_args([*base, "--modeles", "qwen3-235b", "--reprendre", str(out)]))
+    final = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
+    assert final["etat"] == "terminee" and final["reponses"] == 72
 
     other = await run_pilot(parse_args([*base, "--modeles", "gpt-oss-120b", "--sortie", str(tmp_path / "b")]))
     _, merged, rows = merge([out, other])
@@ -114,3 +126,11 @@ async def test_credulity_pilot_offline_resumes_and_merges(tmp_path):
     assert summarize(rows)["qwen3-235b"]["ensemble"]["reponses"] == 72
     with pytest.raises(SystemExit):
         merge([out, out])
+    # Un profil témoin ajouté après coup rejoint la synthèse du même modèle.
+    control = await run_pilot(parse_args([
+        "--hors-ligne", "--limite-par-type", "4", "--sources", "aucune", "lemonde", "legorafi",
+        "--personas", "electeur", "--modeles", "qwen3-235b", "--sortie", str(tmp_path / "c"),
+    ]))  # fmt: skip
+    meta, merged, _ = merge([out, control])
+    assert meta["personas"] == ["aucune", "melenchon", "electeur"]
+    assert set(merged["qwen3-235b"]["par_persona"]) == {"aucune", "melenchon", "electeur"}

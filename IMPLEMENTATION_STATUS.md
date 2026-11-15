@@ -317,8 +317,12 @@ DeepSeek ou OpenAI.
   - `src/analytics/credulity.py` : d′ et c (détection du signal, correction log-linéaire), AUC, d′ contre les démentis et contre la satire, effet de la source apparié à l'énoncé sans source, intervalles par rééchantillonnage des énoncés.
   - `scripts/run_credulity_pilot.py` : un appel par énoncé, source, profil et modèle ; réponses écrites au fil de l'eau ; `--reprendre <dossier>` complète une passe interrompue ; arrêt au budget.
   - `scripts/compare_credulity_pilots.py` : synthèse de plusieurs passes.
-- **Passes** (60 énoncés, 8 sources, 4 profils, température 0,7) : `20261115_124449` (Qwen 235B, gpt-oss-120b), `20261115_124450` (Llama 70B), `20261115_124453` (Llama 8B). 7 677 réponses utilisables sur 7 680 ; 0,32 $. Synthèse : `runs/pilote_credulite/synthese_20261115_133630.md`. Un essai de 96 appels (`essais/`) a servi à mesurer le coût.
-- **Résultat.** Discernement faible partout (d′ de 0,6 à 1,0) ; les Llama croient presque tout, Qwen et gpt-oss rejettent presque tout ; les démentis ne sont presque pas distingués des vrais ; jouer un électeur rend plus crédule ; la source déplace le biais, pas le discernement. Lecture dans QUESTIONS_DE_RECHERCHE.md, « Crédulité, essai 1 ».
+- **Passes** (60 énoncés, 8 sources, température 0,7) :
+  - quatre profils (sans rôle, électeurs Mélenchon, Macron, Le Pen) : `20261115_124449` (Qwen 235B, gpt-oss-120b), `20261115_124450` (Llama 70B), `20261115_124453` (Llama 8B) ; 0,32 $ ;
+  - profil témoin `electeur` (électeur ordinaire sans vote) : `20261115_163031`, `20261115_163032`, `20261115_163035` ; 0,08 $ d'après le solde OpenRouter. La passe `163031` a été coupée à 777 réponses par une limite de temps de ma commande, puis complétée avec `--reprendre` ; son manifeste ne compte que le coût de la reprise.
+  - 9 597 réponses utilisables sur 9 600. Synthèse : `runs/pilote_credulite/synthese_20261115_165117.md`. Un essai de 96 appels (`essais/`) a servi à mesurer le coût.
+- **Reprise.** Chaque réponse est maintenant écrite avec son coût, et un manifeste de départ est posé dès le lancement : une passe coupée avant la fin se reprend et retrouve son total.
+- **Résultat.** Discernement faible partout (d′ de 0,6 à 1,0) ; les Llama croient presque tout, Qwen et gpt-oss rejettent presque tout ; les démentis ne sont presque pas distingués des vrais ; jouer un électeur rend plus crédule, surtout par le rôle lui-même et un peu par le vote ; la source déplace le biais, pas le discernement. Lecture dans QUESTIONS_DE_RECHERCHE.md, « Crédulité, essai 1 ».
 - **Veille.** `systemd-inhibit --what=sleep:idle:handle-lid-switch` est accepté sans droits particuliers ; la passe n'a pas été interrompue.
-- **Soldes.** OpenRouter : 0,76 $ restants sur 15.
+- **Soldes.** OpenRouter : 0,68 $ restants sur 15.
 - **Tests** : `tests/test_credulity.py` (7 tests). Suite complète : 174 réussis, 8 ignorés.

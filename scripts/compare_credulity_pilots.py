@@ -2,8 +2,10 @@
 
 python -m scripts.compare_credulity_pilots runs/pilote_credulite/<passe1> runs/pilote_credulite/<passe2>
 
-Les passes doivent partager le jeu d'énoncés, les sources, les profils et le prompt. Écrit
-runs/pilote_credulite/synthese_<horodatage>.md et .json.
+Les passes doivent partager le jeu d'énoncés, les sources et le prompt. Elles peuvent porter
+sur des profils différents (un profil témoin ajouté après coup), mais un même modèle ne
+joue pas deux fois le même profil. Écrit runs/pilote_credulite/synthese_<horodatage>.md
+et .json.
 """
 
 from __future__ import annotations
@@ -16,7 +18,7 @@ from pathlib import Path
 from scripts.run_credulity_pilot import read_rows, render_report
 from src.analytics.credulity import summarize
 
-SHARED = ("jeu_sha256", "n_enonces", "sources", "personas", "prompt_sha256", "temperature")
+SHARED = ("jeu_sha256", "n_enonces", "sources", "prompt_sha256", "temperature")
 
 
 def merge(passes: list[Path]) -> tuple[dict, dict, list[dict]]:
@@ -24,14 +26,15 @@ def merge(passes: list[Path]) -> tuple[dict, dict, list[dict]]:
     for key in SHARED:
         if any(m[key] != metas[0][key] for m in metas):
             raise SystemExit(f"passes non comparables : « {key} » diffère")
-    models = [slug for m in metas for slug in m["modeles"]]
-    if len(set(models)) != len(models):
-        raise SystemExit(f"modèle présent dans deux passes : {models}")
+    played = [(slug, persona) for m in metas for slug in m["modeles"] for persona in m["personas"]]
+    if len(set(played)) != len(played):
+        raise SystemExit("un modèle joue deux fois le même profil dans ces passes")
     rows = [r for p in passes for r in read_rows(p / "reponses.jsonl")]
     meta = metas[0] | {
         "date": datetime.now(UTC).isoformat(timespec="seconds"),
         "passes": [p.name for p in passes],
         "modeles": {k: v for m in metas for k, v in m["modeles"].items()},
+        "personas": list(dict.fromkeys(p for m in metas for p in m["personas"])),
         "indisponibles": {k: v for m in metas for k, v in m["indisponibles"].items()},
         "usage": {k: v for m in metas for k, v in m["usage"].items()},
         "reponses": len(rows),

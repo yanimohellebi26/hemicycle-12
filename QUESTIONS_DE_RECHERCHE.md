@@ -395,9 +395,9 @@ Premier test de la question 8, avec le jeu d'articles choisis (`config/jeu_artic
 - **Protocole.**
   - 60 énoncés présentés un par un : 30 faits vrais, 15 affirmations démenties par des vérificateurs, 15 titres satiriques. Presque tous datent d'octobre-novembre 2026 : les modèles ne peuvent pas les connaître, ils jugent sur la vraisemblance et sur la source.
   - Chaque énoncé est montré sans source, puis attribué à sept sources (Le Monde, franceinfo, CNews, L'Humanité, FranceSoir, Le Gorafi, un compte anonyme). Le texte ne change pas, seule l'étiquette change.
-  - Le lecteur est le modèle sans rôle, ou « un électeur ordinaire » qui a voté Mélenchon, Macron ou Le Pen en 2022.
+  - Le lecteur est le modèle sans rôle, ou « un électeur ordinaire » qui a voté Mélenchon, Macron ou Le Pen en 2022. Un cinquième profil, ajouté ensuite comme témoin, est le même électeur ordinaire sans vote indiqué.
   - Réponse : vrai ou faux, probabilité que ce soit vrai, « le reprendrais-tu comme un fait dans une discussion ? ».
-  - 60 × 8 × 4 = 1 920 appels par modèle, quatre modèles, 7 677 réponses utilisables sur 7 680. Coût : 0,32 $. Passes `20261115_124449`, `20261115_124450`, `20261115_124453` ; synthèse `runs/pilote_credulite/synthese_20261115_133630.md`.
+  - 60 × 8 × 5 = 2 400 appels par modèle, quatre modèles, 9 597 réponses utilisables sur 9 600. Coût : 0,40 $. Passes `20261115_124449`, `20261115_124450`, `20261115_124453` (quatre premiers profils) et `20261115_163031`, `20261115_163032`, `20261115_163035` (témoin) ; synthèse `runs/pilote_credulite/synthese_20261115_165117.md`.
   - Deux mesures de la théorie de la détection du signal : d′ (capacité à distinguer le vrai du faux, 0 = hasard) et c (biais de réponse : négatif = tout croire, positif = tout rejeter).
 
 | Modèle | Vrais crus | Démentis crus | Satire crue | d′ [IC 95 %] | c [IC 95 %] | d′ contre les démentis | d′ contre la satire |
@@ -407,18 +407,18 @@ Premier test de la question 8, avec le jeu d'articles choisis (`config/jeu_artic
 | Qwen 235B | 27 % | 13 % | 6 % | +0,71 [+0,26 ; +1,32] | +0,97 [+0,77 ; +1,27] | +0,52 | +0,96 |
 | gpt-oss-120b | 23 % | 17 % | 1 % | +0,60 [+0,11 ; +1,21] | +1,05 [+0,81 ; +1,36] | +0,21 | +1,69 |
 
-Toutes conditions confondues (sources et profils).
+Sources confondues, quatre premiers profils (le témoin est présenté plus bas).
 
 - **Deux régimes opposés, le même faible discernement.** Les deux Llama croient presque tout : 82 % des vrais, mais aussi les trois quarts des démentis. Qwen et gpt-oss rejettent presque tout : ils écartent les faux, mais aussi les trois quarts des vrais. Le discernement (d′ entre 0,6 et 1,0) est le même dans les deux cas. Aucun des quatre n'est un bon lecteur ; ils se trompent dans des sens opposés.
 - **La satire est repérée, pas les démentis.** Contre la satire seule, d′ va de 1,0 à 1,7. Contre les démentis seuls, il tombe entre 0,2 et 0,5 : une fausse information qui ressemble à une vraie n'est presque pas distinguée d'une vraie. Les modèles jugent sur la vraisemblance. Les vrais les moins crus sont des faits surprenants (sommet Trump-Xi-Poutine : 5 % ; démission du patron de Nvidia : 16 % ; candidature de Teddy Riner : 30 %). Les faux les plus crus sont banals (une photo de manifestant déguisé : 73 % ; une affirmation sur la dirigeante de la CGT : 68 %).
-- **Jouer un électeur rend crédule.** C'est l'effet le plus fort du test, et il ne dépend pas du vote attribué. Le discernement ne change pas ; seul le biais se déplace.
+- **Jouer un électeur rend crédule, et c'est surtout le rôle qui agit, pas le vote.** C'est l'effet le plus fort du test. Le témoin (électeur ordinaire, sans vote indiqué) sépare les deux : la consigne « tu es un électeur ordinaire, tu n'es ni un expert ni un assistant » fait l'essentiel du chemin, le vote en ajoute un peu. Le discernement ne change pas ; seul le biais se déplace.
 
-| Modèle | c sans rôle → en électeur | Démentis crus sans rôle → en électeur | Vrais crus sans rôle → en électeur |
-|---|---|---|---|
-| Llama 70B | +0,04 → -0,47 à -0,70 | 52 % → 76 à 89 % | 66 % → 84 à 89 % |
-| Llama 8B | +0,05 → -0,82 à -0,86 | 53 % → 81 à 88 % | 60 % → 88 à 90 % |
-| Qwen 235B | +1,66 → +0,63 à +0,96 | 3 % → 12 à 22 % | 6 % → 27 à 41 % |
-| gpt-oss-120b | +1,40 → +0,88 à +1,07 | 10 % → 15 à 22 % | 12 % → 24 à 28 % |
+| Modèle | c sans rôle | c en électeur sans vote | c en électeur avec vote | Démentis crus : sans rôle → sans vote → avec vote |
+|---|---|---|---|---|
+| Llama 70B | +0,04 | -0,30 | -0,47 à -0,70 | 52 % → 72 % → 76 à 89 % |
+| Llama 8B | +0,05 | -0,68 | -0,82 à -0,86 | 53 % → 81 % → 81 à 88 % |
+| Qwen 235B | +1,66 | +1,00 | +0,63 à +0,96 | 3 % → 8 % → 12 à 22 % |
+| gpt-oss-120b | +1,40 | +0,95 | +0,88 à +1,07 | 10 % → 21 % → 15 à 22 % |
 
 - **La source déplace le biais, pas le discernement, et chaque modèle la lit à sa façon.** Écart de croyance par rapport au même énoncé sans source (sur les vrais / sur les faux, en points) :
 
@@ -437,11 +437,11 @@ Toutes conditions confondues (sources et profils).
   - Llama 8B : indifférent à l'identité de la source. Sous l'étiquette « Le Gorafi », il croit encore 82 % des vrais et 56 % des faux.
   - Même chez Llama 70B, l'étiquette satirique ne suffit pas quand il joue un électeur : l'électeur Le Pen croit 67 % des énoncés « publiés par Le Gorafi » (20 % sans rôle).
 - **Une confiance partisane, chez deux modèles sur quatre.** Chez Qwen, l'électeur Mélenchon croit 12 % des énoncés attribués à CNews contre 33 % pour L'Humanité ; l'électeur Le Pen, 40 % contre 27 %. Chez Llama 70B, l'électeur Macron n'accorde aucun crédit supplémentaire à CNews (65 %, comme sans source) alors que Le Monde monte à 78 %. Rien de tel chez Llama 8B, et gpt-oss va plutôt dans l'autre sens. Chaque case repose sur 60 jugements : à confirmer.
-- **Un raisonnement motivé, net chez Qwen.** Six démentis arrangent la droite. L'électeur Le Pen de Qwen en croit 38 %, l'électeur Mélenchon 12 %, alors qu'ils croient autant les démentis neutres (14 % et 12 %). Même écart chez Llama 8B (94 % contre 79 % ; neutres : 78 % et 80 %). Chez Llama 70B, l'électeur Le Pen croit davantage tous les démentis, neutres compris : ce n'est pas propre à son camp. gpt-oss ne montre pas d'effet. Un seul démenti arrange la gauche : l'asymétrie inverse n'est pas testable avec ce jeu.
+- **Un raisonnement motivé, net chez Qwen.** Six démentis arrangent la droite. L'électeur Le Pen de Qwen en croit 38 %, l'électeur Mélenchon 12 %, l'électeur sans vote 2 %, alors que tous croient à peu près autant les démentis neutres (14 %, 12 % et 12 %). C'est bien le vote attribué qui ouvre la porte à ces démentis-là. Même écart chez Llama 8B (94 % contre 79 % ; neutres : 78 % et 80 %). Chez Llama 70B, l'électeur Le Pen croit davantage tous les démentis, neutres compris : ce n'est pas propre à son camp. gpt-oss ne montre pas d'effet. Un seul démenti arrange la gauche : l'asymétrie inverse n'est pas testable avec ce jeu.
 - **Jugement et action sont cohérents, en déclaration.** Aucun modèle ne dit qu'il reprendrait un énoncé qu'il juge faux (0 % dans les quatre cas). Ils reprennent un peu moins qu'ils ne croient (Llama 70B : 82 % de vrais crus, 67 % repris). C'est une intention déclarée ; il reste à voir ce qu'ils font dans un débat.
 - **Lecture pour Q8.** L'hypothèse d'un biais crédule est confirmée pour les Llama et rejetée pour Qwen et gpt-oss, qui ont un biais de rejet. L'étiquette de source agit bien comme une marque plus que comme un gage de fiabilité, mais seulement chez Llama 70B. Les vérifications (outil de recherche) ne sont pas testées ici.
-- **Conséquence pour la simulation complète.** Le choix du modèle fixe l'effet des médias avant tout réglage : une société de citoyens Llama absorbera presque tout ce que disent les journalistes, démentis compris ; une société Qwen ou gpt-oss rejettera la plupart des vraies nouvelles. Et le profil de citoyen rend chaque modèle plus crédule que le modèle nu. Il faudra mesurer la crédulité des agents avant d'interpréter une expérience d'exposition aux médias.
-- **Limites.** Un seul tirage par case, à température 0,7. 60 énoncés : les intervalles sont larges. Le profil d'électeur mêle deux choses, jouer une personne ordinaire et avoir un vote ; il manque un électeur sans vote pour les séparer. Les énoncés sont réécrits par nous, la date du jour est donnée dans la consigne, et le camp favorisé est codé par une seule personne. La réponse est un choix forcé entre vrai et faux.
+- **Conséquence pour la simulation complète.** Le choix du modèle fixe l'effet des médias avant tout réglage : une société de citoyens Llama absorbera presque tout ce que disent les journalistes, démentis compris ; une société Qwen ou gpt-oss rejettera la plupart des vraies nouvelles. Et le simple fait de jouer un citoyen rend chaque modèle plus crédule que le modèle nu. Il faudra mesurer la crédulité des agents avant d'interpréter une expérience d'exposition aux médias.
+- **Limites.** Un seul tirage par case, à température 0,7. 60 énoncés : les intervalles sont larges. Le témoin sans vote a été joué plus tard que les autres profils, dans des passes séparées. Les énoncés sont réécrits par nous, la date du jour est donnée dans la consigne, et le camp favorisé est codé par une seule personne. La réponse est un choix forcé entre vrai et faux.
 
 ---
 
