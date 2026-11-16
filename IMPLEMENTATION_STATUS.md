@@ -326,3 +326,16 @@ DeepSeek ou OpenAI.
 - **Veille.** `systemd-inhibit --what=sleep:idle:handle-lid-switch` est accepté sans droits particuliers ; la passe n'a pas été interrompue.
 - **Soldes.** OpenRouter : 0,68 $ restants sur 15.
 - **Tests** : `tests/test_credulity.py` (7 tests). Suite complète : 174 réussis, 8 ignorés.
+
+## Pilote « exposition » — 16 novembre 2026
+
+- **Code.**
+  - `src/analytics/exposure.py` : votes d'une condition, écart au témoin citoyen par citoyen (changements, part de « pour », score signé, intervalle par rééchantillonnage des foyers), part des réponses qui nomment un média lu, nettoyage des chapôs (signature du flux, ligne d'auteur).
+  - `scripts/run_exposure_pilot.py` : mêmes citoyens que le pilote « société » ; conditions `temoin`, `pour`, `contre`, `neutre` ; articles du jeu ajoutés au profil ; `--reference` compare au tour 0 déjà joué (aléa entre deux tirages).
+  - `scripts/compare_exposure_pilots.py` : synthèse de plusieurs passes.
+- **Passes** (L3, 100 citoyens, 4 conditions, 4 articles par condition) : `20261116_170703` (Llama 8B), `20261116_172706` (Qwen 235B), `20261116_181401` (Llama 70B) ; 0,19 $. Synthèse : `runs/pilote_exposition/synthese_20261116_183407_L3.md`.
+- **Incidents.** DeepInfra a limité le débit de gpt-oss-120b et de Llama 70B pendant environ une heure. Llama 70B est passé à la troisième tentative. gpt-oss-120b a perdu 28 puis 37 réponses sur 100 dans le témoin, puis a été refusé au contrôle : il manque à cet essai. Les dossiers `20261116_170657` et `20261116_174413` sont des passes interrompues, sans manifeste. Leçon : un processus par modèle, sinon les relances d'un modèle limité retiennent les autres.
+- **Résultat.** Entre deux tirages identiques, 25 à 45 votes individuels sur 100 changent ; le total reste stable. Llama 70B suit les articles dans les deux sens (+26 et -32 points de « pour ») ; Qwen seulement vers le « contre » (-22) ; Llama 8B ne sort pas de son bruit. Presque aucune réponse ne nomme un média lu. Lecture dans QUESTIONS_DE_RECHERCHE.md, « Exposition, essai 1 ».
+- **Soldes.** OpenRouter : 0,45 $ restants sur 15.
+- **Tests** : `tests/test_exposure.py` (6 tests). Suite complète : 180 réussis, 8 ignorés.
+

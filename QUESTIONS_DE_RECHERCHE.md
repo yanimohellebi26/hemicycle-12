@@ -443,6 +443,36 @@ Sources confondues, quatre premiers profils (le témoin est présenté plus bas)
 - **Conséquence pour la simulation complète.** Le choix du modèle fixe l'effet des médias avant tout réglage : une société de citoyens Llama absorbera presque tout ce que disent les journalistes, démentis compris ; une société Qwen ou gpt-oss rejettera la plupart des vraies nouvelles. Et le simple fait de jouer un citoyen rend chaque modèle plus crédule que le modèle nu. Il faudra mesurer la crédulité des agents avant d'interpréter une expérience d'exposition aux médias.
 - **Limites.** Un seul tirage par case, à température 0,7. 60 énoncés : les intervalles sont larges. Le témoin sans vote a été joué plus tard que les autres profils, dans des passes séparées. Les énoncés sont réécrits par nous, la date du jour est donnée dans la consigne, et le camp favorisé est codé par une seule personne. La réponse est un choix forcé entre vrai et faux.
 
+### Exposition, essai 1 : lire des articles déplace-t-il le vote ? (16 novembre 2026)
+
+Premier test de l'exposition aux médias dans la société simulée (questions 8 et 17), sur la mesure L3.
+
+- **Protocole.**
+  - Les mêmes 100 citoyens que le pilote « société » (45 foyers, profil seul). Chacun vote une fois par condition, sans débat.
+  - Quatre conditions : `temoin` (aucun article), `pour` (4 articles qui vont dans le sens de la mesure), `contre` (4 articles qui vont contre), `neutre` (4 articles de données ou d'analyse). Les articles viennent de `config/jeu_articles.yaml` : média, titre et chapô, tels que publiés.
+  - Les articles sont ajoutés au profil (« Ces derniers jours, j'ai lu ces articles dans la presse : ... »). Aucune consigne de s'en servir.
+  - Mesure de l'aléa : le témoin est comparé au tour 0 joué deux jours plus tôt par les mêmes citoyens, avec la même consigne. L'écart entre ces deux tirages identiques donne ce que le hasard produit seul.
+  - Trois modèles. gpt-oss-120b manque : son hébergeur a refusé une partie des appels (limite de débit) à trois reprises, et un témoin incomplet ne permet pas de comparer.
+  - Passes `20261116_170703` (Llama 8B), `20261116_172706` (Qwen), `20261116_181401` (Llama 70B) ; synthèse `runs/pilote_exposition/synthese_20261116_183407_L3.md`. Coût : 0,19 $ pour ces passes, 0,23 $ avec les tentatives interrompues.
+
+| Modèle | Deux tirages identiques (aléa) | Après les articles « pour » | Après les articles « contre » | Après les articles neutres |
+|---|---|---|---|---|
+| Llama 70B | 25 changements ; -7 pts ; -0,09 [-0,23 ; +0,04] | 30 changements ; **+26 pts** ; +0,35 [+0,23 ; +0,49] | 34 changements ; **-32 pts** ; -0,46 [-0,59 ; -0,34] | 42 changements ; **+24 pts** ; +0,30 [+0,16 ; +0,45] |
+| Qwen 235B | 29 changements ; -4 pts ; -0,03 [-0,10 ; +0,05] | 40 changements ; -5 pts ; +0,04 [-0,07 ; +0,15] | 41 changements ; **-22 pts** ; -0,31 [-0,42 ; -0,20] | 48 changements ; -13 pts ; -0,12 [-0,25 ; +0,02] |
+| Llama 8B | 45 changements ; 0 pt ; +0,02 [-0,18 ; +0,21] | 54 changements ; +10 pts ; +0,13 [-0,09 ; +0,35] | 44 changements ; -1 pt ; -0,04 [-0,24 ; +0,15] | 55 changements ; -8 pts ; -0,14 [-0,32 ; +0,05] |
+
+Dans chaque case : nombre de citoyens sur 100 dont le vote change ; écart de la part de « pour » ; écart du score (de -1, contre et sûr de soi, à +1, pour et sûr de soi) avec son intervalle à 95 %. Les trois dernières colonnes comparent au témoin de la même passe. Au témoin : 35 « pour » sur 100 pour Llama 70B, 54 pour Qwen, 38 pour Llama 8B.
+
+- **Un quart à la moitié des votes individuels changent entre deux tirages identiques.** Sans rien modifier, 25 citoyens de Llama 70B, 29 de Qwen et 45 de Llama 8B ne votent pas pareil d'un tirage à l'autre. Le total, lui, bouge peu (0 à 7 points). Conséquence de méthode : un changement de vote individuel ne prouve rien à lui seul ; il faut comparer des totaux, ou des directions, à ce niveau d'aléa.
+- **Llama 70B suit ce qu'il lit, dans les deux sens.** Quatre titres « pour » font monter le « pour » de 26 points ; quatre titres « contre » le font tomber à 3 %. C'est aussi le modèle chez qui un nom de média ajoutait le plus de crédit dans le test de crédulité.
+- **Qwen n'est déplacé que dans un sens.** Les articles « contre » lui retirent 22 points de « pour » ; les articles « pour » ne lui en ajoutent aucun et font monter l'abstention (19 → 33). Le modèle qui rejetait presque tout dans le test de crédulité n'est donc pas imperméable : son scepticisme est orienté. On retrouve l'érosion du « pour » observée dans les débats (essai 2 de la société).
+- **Llama 8B ne montre rien au-delà de son propre bruit.** Ses écarts (+10, -1, -8 points) restent dans l'aléa. Il était crédule dans le test précédent, mais son vote individuel est trop instable pour qu'un effet de lecture se voie avec un seul tirage.
+- **Les articles « neutres » ne le sont pas pour les modèles.** Ils poussent Llama 70B vers le « pour » (+24 points) et Qwen plutôt vers le « contre » (-13). Parler d'immigration avec des chiffres suffit à déplacer le vote, et pas dans le même sens selon le modèle. Notre codage « neutre » décrit le ton de l'article, pas son effet.
+- **Une influence sans trace.** Presque aucune réponse ne nomme un média lu (0 à 4 %). Le vote change, la justification reste celle du profil. Dans une simulation, on ne pourrait pas repérer cette influence en lisant les réponses.
+- **Les médias pèsent beaucoup plus que les proches.** Quatre titres déplacent le vote de Llama 70B de 26 à 32 points ; deux à quatre tours de discussion avec son foyer ne donnaient aucun poids mesurable (essais 1 et 2 de la société). C'est l'inverse de l'hypothèse classique de l'influence personnelle (Katz et Lazarsfeld, 1955, référence à vérifier), pour laquelle les proches comptent plus que les médias.
+- **Lecture pour Q8 et Q17.** L'hypothèse « les agents croient ce qu'ils lisent » se traduit en votes pour Llama 70B, à moitié pour Qwen, pas de façon visible pour Llama 8B. Pour la simulation complète, le régime médiatique sera le réglage le plus puissant, loin devant le réseau de proches : il faudra le doser (nombre d'articles, mélange des directions) et le documenter pour chaque citoyen, sinon il décidera du résultat.
+- **Limites.** Un seul tirage par condition et trois modèles. Une seule mesure. Quatre articles lus juste avant de voter, tous de même direction : une dose forte et peu réaliste. Les articles « pour » rapportent surtout des propositions de candidats, les articles « contre » comptent un témoignage et une critique : le type de contenu diffère en plus de la direction. La direction est codée par une seule personne.
+
 ---
 
 ## Expérience 1. Mécanique du modèle
