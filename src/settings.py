@@ -27,6 +27,12 @@ class Settings(BaseSettings):
     huggingface_api_key: str | None = None
     openrouter_api_key: str | None = None
     cohere_api_key: str | None = None
+    # Vertex AI (Gemini billed to a Google Cloud billing account, e.g. the free
+    # trial credit, which AI Studio keys cannot use). API key bound to a service
+    # account holding roles/aiplatform.user; models are called as "vertex/<name>".
+    vertex_api_key: str | None = None
+    vertex_project: str | None = None
+    vertex_location: str = "global"
 
     # --- Local model endpoint (blank while API-only) ---
     local_llm_base_url: str | None = None

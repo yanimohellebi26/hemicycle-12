@@ -8,6 +8,8 @@ Responsibilities:
     agents fire in parallel)
   - cost + token accounting per call
   - optional JSON-mode enforcement (unsupported params are dropped per provider)
+  - Vertex AI models ("vertex/<name>"): Gemini billed to a Google Cloud billing
+    account, called through LiteLLM's Gemini client pointed at the Vertex endpoint
 """
 
 from __future__ import annotations
@@ -35,9 +37,23 @@ logger = structlog.get_logger(__name__)
 DEFAULT_PROVIDER_CONCURRENCY = 4
 DEFAULT_TIMEOUT_S = 60.0
 
+# Upper bound on one backoff wait, so a long retry ladder stays bounded.
+MAX_BACKOFF_S = 60.0
+
+# Vertex AI serves Gemini from shared capacity (no fixed quota on pay-as-you-go):
+# bursts get 429 "Resource exhausted" that clear within seconds, so these models
+# get a longer retry ladder than the router default.
+VERTEX_PREFIX = "vertex/"
+VERTEX_MIN_ATTEMPTS = 6
+
+
+class ConfigurationError(RuntimeError):
+    """Missing key or setting for a provider; retrying cannot fix it."""
+
+
 # Non-retryable: a bad key / bad request / unknown model won't fix itself on
 # retry -> skip straight to the fallback model.
-_NON_RETRYABLE = (AuthenticationError, BadRequestError, NotFoundError)
+_NON_RETRYABLE = (AuthenticationError, BadRequestError, NotFoundError, ConfigurationError)
 
 # Settings field -> env var name LiteLLM reads for that provider.
 _PROVIDER_ENV: dict[str, str] = {
@@ -116,7 +132,36 @@ class LiteLLMRouter:
         return sem
 
     def _backoff(self, attempt: int) -> float:
-        return self._base_delay * (2**attempt) + random.uniform(0, self._base_delay)
+        wait = self._base_delay * (2**attempt) + random.uniform(0, self._base_delay)
+        return min(wait, MAX_BACKOFF_S)
+
+    def _attempts(self, model: str) -> int:
+        if model.startswith(VERTEX_PREFIX):
+            return max(self._max_retries, VERTEX_MIN_ATTEMPTS)
+        return self._max_retries
+
+    def _vertex_target(self, model: str) -> dict:
+        """LiteLLM arguments for a "vertex/<name>" model.
+
+        Vertex's generateContent takes the same request body and ``x-goog-api-key``
+        header as the Gemini API; only the base URL differs. LiteLLM's Gemini client
+        appends ``/models/<name>:generateContent`` to ``api_base``, which gives the
+        Vertex publisher-model URL. The cost is then priced from Gemini's table.
+        """
+        key, project = self._settings.vertex_api_key, self._settings.vertex_project
+        if not key or not project:
+            raise ConfigurationError("VERTEX_API_KEY et VERTEX_PROJECT sont requis pour " + model)
+        location = self._settings.vertex_location or "global"
+        host = "aiplatform.googleapis.com" if location == "global" else (
+            f"{location}-aiplatform.googleapis.com"
+        )
+        return {
+            "model": "gemini/" + model.removeprefix(VERTEX_PREFIX),
+            "api_key": key,
+            "api_base": (
+                f"https://{host}/v1/projects/{project}/locations/{location}/publishers/google"
+            ),
+        }
 
     async def complete(
         self,
@@ -141,7 +186,8 @@ class LiteLLMRouter:
 
         async with self._semaphore(agent.provider):
             for model, is_fallback in candidates:
-                for attempt in range(self._max_retries):
+                attempts = self._attempts(model)
+                for attempt in range(attempts):
                     try:
                         response = await self._call(
                             model,
@@ -150,6 +196,7 @@ class LiteLLMRouter:
                             max_tokens,
                             json_mode,
                             routing=agent.provider_routing,
+                            reasoning_effort=agent.reasoning_effort,
                         )
                         return self._to_result(
                             agent,
@@ -175,11 +222,11 @@ class LiteLLMRouter:
                             agent_id=agent.agent_id,
                             model=model,
                             attempt=attempt + 1,
-                            max_retries=self._max_retries,
+                            max_retries=attempts,
                             error_type=type(exc).__name__,
                             error=str(exc),
                         )
-                        if attempt < self._max_retries - 1:
+                        if attempt < attempts - 1:
                             total_retries += 1
                             await asyncio.sleep(self._backoff(attempt))
 
@@ -197,6 +244,7 @@ class LiteLLMRouter:
         json_mode: bool,
         *,
         routing: tuple[str, ...] = (),
+        reasoning_effort: str | None = None,
     ):
         kwargs: dict = {
             "model": model,
@@ -205,8 +253,12 @@ class LiteLLMRouter:
             "max_tokens": max_tokens,
             "timeout": self._timeout,
         }
+        if model.startswith(VERTEX_PREFIX):
+            kwargs.update(self._vertex_target(model))
         if json_mode:
             kwargs["response_format"] = {"type": "json_object"}
+        if reasoning_effort:
+            kwargs["reasoning_effort"] = reasoning_effort
         if model.startswith("openrouter/"):
             # Ask OpenRouter for the billed cost of each call (usage accounting).
             extra: dict = {"usage": {"include": True}}
@@ -235,6 +287,7 @@ class LiteLLMRouter:
         self._call_count += 1
         self._total_tokens += input_tokens + output_tokens
         self._total_cost_usd += cost
+        host = "vertex" if model.startswith(VERTEX_PREFIX) else getattr(response, "provider", None)
         return CompletionResult(
             agent_id=agent.agent_id,
             model=model,
@@ -244,5 +297,5 @@ class LiteLLMRouter:
             cost_usd=cost,
             used_fallback=used_fallback,
             retries=retries,
-            served_by=host if isinstance(host := getattr(response, "provider", None), str) else None,
+            served_by=host if isinstance(host, str) else None,
         )

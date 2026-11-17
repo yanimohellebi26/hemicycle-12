@@ -136,7 +136,10 @@ direct reste sur http://127.0.0.1:8000/.
 
 Les panels de modèles sont dans `config/panels.yaml` (`defaut` : grands modèles ;
 `petits_modeles` : séries de tailles Llama, Gemma, Qwen, gpt-oss et Mistral, toutes chez un
-seul hébergeur fixé via OpenRouter, plus deux modèles servis aussi par Groq). La synthèse
+seul hébergeur fixé via OpenRouter, plus deux modèles servis aussi par Groq). Les modèles
+`vertex/<nom>` (Gemini 3.5 flash et flash-lite, panel `elargi`) passent par Vertex AI et sont
+facturés au compte Google Cloud : `VERTEX_API_KEY` et `VERTEX_PROJECT` dans `.env`, par exemple
+`--modeles gemini-3.5-flash gemini-3.5-flash-lite`. La synthèse
 compare chaque modèle aux Français : sondages et abstention INSEE, sources dans
 `config/reference_humaine.yaml`.
 

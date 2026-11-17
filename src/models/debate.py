@@ -148,6 +148,9 @@ class SystemConfig(BaseModel):
     # hosts (e.g. ("deepinfra",)). Pins the weights' host so a size or provider
     # comparison is not confounded by OpenRouter's load balancing.
     provider_routing: tuple[str, ...] = ()
+    # Hidden reasoning budget for models that think by default ("minimal", "low",
+    # "medium", "high"; LiteLLM maps it per provider). None = provider default.
+    reasoning_effort: str | None = None
     system_prompt: str
     rag_sources: tuple[str, ...] = Field(default_factory=tuple)
     scrape_frequency: str | None = None

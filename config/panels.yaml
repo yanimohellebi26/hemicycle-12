@@ -114,3 +114,11 @@ panels:
          poids_ouverts: true}
       - {model: deepseek/deepseek-flash, provider: deepseek, nom: deepseek, origine: Chine, max_tokens: 2500,
          poids_ouverts: true}
+      # Gemini par Vertex AI, facturé au compte Google Cloud (crédit d'essai), le 17/11/2026.
+      # Seule la région « global » sert ces modèles ; les Gemini 2.x n'y sont plus (404).
+      # gemini-3.5-flash raisonne par défaut et peut couper sa réponse : effort « minimal ».
+      - {model: vertex/gemini-3.5-flash, provider: vertex, nom: gemini-3.5-flash, max_tokens: 1500,
+         effort_raisonnement: minimal, origine: États-Unis, famille: Gemini 3.5, poids_ouverts: false,
+         raisonnement: true}
+      - {model: vertex/gemini-3.5-flash-lite, provider: vertex, nom: gemini-3.5-flash-lite,
+         origine: États-Unis, famille: Gemini 3.5, poids_ouverts: false}

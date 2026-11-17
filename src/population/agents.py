@@ -50,6 +50,9 @@ class PanelModel(BaseModel):
     parametres_actifs_b: float | None = None  # mélange d'experts : paramètres actifs
     poids_ouverts: bool | None = None
     raisonnement: bool = False  # raisonnement caché avant la réponse
+    # Budget de raisonnement caché (« minimal », « low »...) pour les modèles qui
+    # raisonnent par défaut ; None = réglage du fournisseur.
+    effort_raisonnement: str | None = None
 
     @property
     def slug(self) -> str:
@@ -62,6 +65,8 @@ class PanelModel(BaseModel):
         Le mode JSON fait aussi partie de l'identité (diagnostic de l'effet hébergeur).
         """
         ident = f"{self.model}@{','.join(self.hebergeurs)}" if self.hebergeurs else self.model
+        if self.effort_raisonnement:
+            ident += f"#raisonnement-{self.effort_raisonnement}"
         return ident if self.json_mode else f"{ident}#sans-json"
 
 
@@ -169,6 +174,7 @@ def citizen_agents(
             json_mode=pm.json_mode,
             max_tokens=pm.max_tokens,
             provider_routing=pm.hebergeurs,
+            reasoning_effort=pm.effort_raisonnement,
             system_prompt=SYSTEM_TEMPLATE.format(
                 profil=" ".join(
                     x for x in (render(citizen, population), complements.get(citizen.citizen_id)) if x

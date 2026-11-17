@@ -71,8 +71,9 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_POPULATION = ROOT / "data" / "population" / "france_2000m_g42"
 
 PANELS = ROOT / "config" / "panels.yaml"
-# Offre gratuite Gemini : environ 10 requêtes par minute -> un appel toutes les 6,5 s.
-MIN_INTERVAL_S = {"gemini": 6.5}
+# Espacement minimal entre deux appels d'un même fournisseur (secondes). Gemini gratuit :
+# 10 requêtes par minute. Vertex : capacité partagée, les rafales reçoivent des 429.
+MIN_INTERVAL_S = {"gemini": 6.5, "vertex": 0.5}
 
 
 class TrackingRouter:
@@ -130,7 +131,7 @@ async def health_check(router, panel, *, offline: bool) -> tuple[list[PanelModel
         probe = SystemConfig(
             agent_id=1, archetype="test", provider=pm.provider, model=pm.model,
             fallback_model=None, json_mode=pm.json_mode, system_prompt="Test technique.",
-            provider_routing=pm.hebergeurs,
+            provider_routing=pm.hebergeurs, reasoning_effort=pm.effort_raisonnement,
         )  # fmt: skip
         try:
             await router.complete(

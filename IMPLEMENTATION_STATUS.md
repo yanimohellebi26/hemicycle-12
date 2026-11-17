@@ -88,24 +88,37 @@ Vérifié par un appel minimal à chaque fournisseur (coût négligeable).
 Vu les limites de Groq, ses agents devraient plutôt passer sur Mistral,
 DeepSeek ou OpenAI.
 
-### Crédits Google Cloud réservés au passage à 100 000 agents
+### Crédits Google Cloud : Gemini par Vertex AI (17 novembre 2026)
 
-- Essai gratuit Google Cloud : 300 $ valables **90 jours à partir de
-  l'inscription**. **Pas encore activé**, volontairement : l'activer seulement
-  quand le code est prêt pour le run à grande échelle.
-- Couvre Gemini (API Gemini / Vertex AI). Ne couvre ni Claude ni Mistral via
-  Vertex (modèles partenaires), ni les GPU tant que le compte reste en essai.
-- Après activation : rattacher la clé `GEMINI_API_KEY` au projet lié au compte
-  de facturation d'essai (palier *Paid / Tier 1* dans AI Studio), créer des
-  alertes budgétaires à 50 / 90 / 100 %, relancer le test d'appel.
-- Estimation à vérifier avec les tarifs en vigueur (≈ 0,002 $ par appel avec
-  `gemini-2.5-flash`, ~3 000 tokens en entrée et ~400 en sortie) :
-  100 000 agents × 3 tours ≈ 600 $ en standard, ≈ 300 $ en Batch. Les crédits
-  sont donc juste suffisants : utiliser Batch, `flash-lite`, un budget de
-  *thinking* nul ou faible et des prompts courts.
-- Prérequis avant 100 000 agents : run réel à 10 000 agents pour mesurer le
-  coût réel par appel, état hors mémoire, reprise des runs interrompus,
-  quotas partagés.
+- Essai gratuit Google Cloud **activé le 17/11/2026** : 300 €, valables 90 jours (jusqu'à mi-février 2027).
+- **La clé AI Studio (`GEMINI_API_KEY`) ne peut pas utiliser ce crédit.** La documentation de facturation d'AI Studio l'exclut pour les comptes ouverts après le 2 mars 2026.
+  - Relier le projet de la clé au compte d'essai l'a laissée en offre gratuite.
+  - Une nouvelle clé est tombée en prépayé à 0 € (HTTP 402).
+- **Voie retenue : Vertex AI**, produit Google Cloud couvert par le crédit.
+  - Projet `avid-sunset-515018-h0`, région `global`.
+  - API « Agent Platform API » (ex-Vertex AI API) activée.
+  - Clé `VERTEX_API_KEY` liée au compte de service `hemicycle-vertex-314@…`, qui a le rôle `roles/aiplatform.user`.
+  - La règle d'organisation `iam.managed.disableServiceAccountApiKeyCreation` est levée sur ce projet seulement.
+- Modèles servis en `global` le 17/11/2026 : gemini-3.5-flash, gemini-3.5-flash-lite, gemini-3-flash-preview, gemini-3.1-pro-preview. Les Gemini 2.x renvoient 404, comme les régions us-central1 et europe-west1.
+- Capacité partagée, sans quota fixe : les rafales reçoivent des 429 qui passent en quelques secondes.
+- **Vérification à faire** : que le crédit est bien débité. La facturation Google a environ 24 h de retard (Facturation → Crédits).
+- Prérequis avant 100 000 agents :
+  - mesurer le coût réel par appel sur un run de 10 000 agents ;
+  - état hors mémoire et reprise des runs interrompus ;
+  - prédiction par lots de Vertex, environ moitié prix.
+
+## Gemini par Vertex AI dans le routeur — 17 novembre 2026
+
+- **Code.**
+  - `src/router/litellm_router.py` : un modèle `vertex/<nom>` passe par le client Gemini de LiteLLM, pointé sur l'adresse Vertex du projet. La requête et l'en-tête `x-goog-api-key` sont les mêmes ; le coût est calculé sur le barème Gemini. Les modèles Vertex ont au moins 6 tentatives, avec une attente plafonnée à 60 s. Une clé ou un projet manquant échoue tout de suite, sans relance. `served_by` vaut `vertex`.
+  - `src/settings.py` : `VERTEX_API_KEY`, `VERTEX_PROJECT`, `VERTEX_LOCATION` (défaut `global`).
+  - `SystemConfig.reasoning_effort` et `PanelModel.effort_raisonnement` : budget de raisonnement caché. Il est transmis à LiteLLM et apparaît dans l'identifiant du modèle (`#raisonnement-minimal`).
+  - `config/panels.yaml`, panel `elargi` : `gemini-3.5-flash` (effort `minimal`, 1 500 jetons, sinon il raisonne jusqu'à couper sa réponse) et `gemini-3.5-flash-lite`.
+  - Espacement de 0,5 s entre deux appels Vertex dans les pilotes (`MIN_INTERVAL_S`), désormais appliqué aussi au test de crédulité.
+- **Vérification réelle** (vote d'une citoyenne sur L3, 10 appels par modèle) : 10 JSON complets sur 10 pour chaque modèle.
+  - gemini-3.5-flash : environ 0,0009 $ par appel, deux 429 repris ;
+  - gemini-3.5-flash-lite : environ 0,0002 $ par appel, aucun 429.
+- **Tests** : 5 tests ajoutés dans `tests/test_router.py`. Suite complète : 185 réussis, 8 ignorés.
 
 ## Données collectées — 13 novembre 2026
 

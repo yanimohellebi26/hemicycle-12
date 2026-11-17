@@ -30,7 +30,14 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import yaml
-from scripts.run_citizen_pilot import PANELS, ROOT, TrackingRouter, _git_commit, health_check
+from scripts.run_citizen_pilot import (
+    MIN_INTERVAL_S,
+    PANELS,
+    ROOT,
+    TrackingRouter,
+    _git_commit,
+    health_check,
+)
 from src.analytics.credulity import summarize
 from src.models.debate import SystemConfig
 from src.orchestrator.json_extract import extract_json_object
@@ -313,7 +320,7 @@ async def run_pilot(args: argparse.Namespace, router=None) -> Path:
                 max_retries=4, base_delay=3.0, timeout=120.0,
                 provider_concurrency=args.concurrence,
             )  # fmt: skip
-        router = TrackingRouter(inner)
+        router = TrackingRouter(inner, {} if args.hors_ligne else MIN_INTERVAL_S)
 
     print(f"Contrôle des modèles ({'hors ligne' if args.hors_ligne else 'appels réels'}) :")
     candidates = [
@@ -351,7 +358,7 @@ async def run_pilot(args: argparse.Namespace, router=None) -> Path:
             agent = SystemConfig(
                 agent_id=mi * 100 + pi + 1, archetype=name, provider=pm.provider, model=pm.model,
                 fallback_model=None, json_mode=pm.json_mode, system_prompt=system,
-                provider_routing=pm.hebergeurs,
+                provider_routing=pm.hebergeurs, reasoning_effort=pm.effort_raisonnement,
             )  # fmt: skip
             agents[(pm.slug, name)] = agent
             router.run_of_agent[(agent.agent_id, agent.model, agent.provider_routing)] = pm.slug
