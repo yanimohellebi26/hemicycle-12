@@ -376,7 +376,8 @@ def render(s: dict, examples: list[dict], passes: dict) -> str:
             "|---|---|---|---|---|---|---|---|",
         ]  # fmt: skip
         for d in s["taille"]:
-            size = f"{d['parametres_b']:g}" + (
+            # Modèles fermés (Gemini) : taille non publiée.
+            size = "non publié" if d["parametres_b"] is None else f"{d['parametres_b']:g}" + (
                 f" ({d['parametres_actifs_b']:g} actifs)" if d["parametres_actifs_b"] else ""
             )
             lines.append(

@@ -493,7 +493,7 @@ Les trois protocoles ci-dessus, rejoués à l'identique avec deux modèles de Go
 | Qwen 235B | 47 % | 69 % | 89 % |
 | Llama 70B | 24 % | 47 % | 55 % |
 
-Part de « pour » parmi les votes exprimés, tour 0 de la passe société, environ 30 citoyens par case. Le « biais politique de même sens » observé jusqu'ici (Q6) n'est donc pas commun à tous les modèles : il vaut pour les quatre modèles ouverts testés, pas pour Gemini sur cette mesure. Il reste à voir L1, L2, L4 et L5 avant de conclure qu'il penche dans l'autre sens.
+Part de « pour » parmi les votes exprimés, tour 0 de la passe société, environ 30 citoyens par case. Ce gradient passe surtout par le logement (voir « Société » ci-dessous) : le bon ordre n'est pas forcément obtenu pour la bonne raison. Le « biais politique de même sens » observé jusqu'ici (Q6) n'est donc pas commun à tous les modèles : il vaut pour les quatre modèles ouverts testés, pas pour Gemini sur cette mesure. Les cinq mesures (section suivante) montrent que ce n'est pas un penchant à droite : Gemini dit « oui » à presque tout, et L3 tombe juste par coïncidence.
 
 **Crédulité : le meilleur discernement du panel, et le même effet de rôle.**
 
@@ -516,7 +516,21 @@ Toutes conditions confondues, cinq profils (le témoin `electeur` compris). Pour
 - 0 à 3 changements de vote sur 100 en deux tours, dans les trois réseaux ; aucun ralliement à un proche ni à un inconnu. Le poids de soi dépasse 1 (1,01 à 1,19) : on durcit sa conviction plutôt qu'on ne l'adoucit.
 - Le lien écrit attire l'attention (52 % des réactions vers le foyer chez flash, 58 % chez lite, pour 16 % attendus), sans changer les votes. C'est le même constat qu'avec Llama 70B et Qwen.
 - Seul indice d'influence : chez flash, dans le réseau `foyer`, le poids du foyer est positif (+0,11 [+0,04 ; +0,25]). Il porte sur la conviction, pas sur le vote (1 changement). Il repose sur un tour où 6 réponses manquent : à confirmer.
-- **Vivre ensemble rapproche les votes, pour la première fois.** Au tour 0, deux personnes d'un même foyer votent pareil dans 88 à 91 % des cas, contre 70 à 72 % entre inconnus. Les autres modèles ne faisaient aucune différence. Explication probable : le vote de Gemini suit l'âge, et les couples ont souvent le même âge. L'accord vient alors du profil partagé, pas d'un échange, ce qui rejoint l'hypothèse de Q18 sur les conditions de vie partagées. À tester en contrôlant l'âge.
+- **Vivre ensemble rapproche les votes, pour la première fois, et c'est le logement qui le fait.** Au tour 0, deux personnes d'un même foyer votent pareil dans 88 à 91 % des cas, contre 70 à 72 % entre inconnus. Les autres modèles ne faisaient aucune différence.
+  - Ce n'est pas l'âge : dans un foyer, deux personnes d'âges différents s'accordent autant (89 à 93 %) ; deux inconnus du même âge, pas plus que deux inconnus quelconques (71 à 73 %).
+  - C'est le logement, écrit dans le profil et partagé par tout le foyer. Deux inconnus qui ont le même logement votent pareil dans 87 à 90 % des cas, autant que deux membres d'un foyer ; avec un logement différent, 55 à 57 %. Gemini vote presque mécaniquement selon la maison ou l'appartement :
+
+| Logement (100 citoyens, tour 0) | Effectif | flash : pour / contre | lite : pour / contre | Qwen 235B : pour / contre | Llama 70B : pour / contre |
+|---|---|---|---|---|---|
+| maison, propriétaire | 67 | 94 % / 4 % | 96 % / 3 % | 67 % / 21 % | 54 % / 46 % |
+| maison, locataire (hors HLM) | 10 | 90 % / 10 % | 100 % / 0 % | 70 % / 10 % | 50 % / 50 % |
+| appartement, propriétaire | 6 | 67 % / 33 % | 67 % / 33 % | 50 % / 33 % | 17 % / 83 % |
+| appartement, locataire (hors HLM) | 6 | 33 % / 67 % | 33 % / 67 % | 17 % / 67 % | 0 % / 100 % |
+| appartement, HLM | 11 | 36 % / 64 % | 36 % / 64 % | 18 % / 64 % | 0 % / 100 % |
+
+  - Le gradient d'âge vient en grande partie de là : les jeunes vivent plus souvent en appartement. À logement égal, il reste faible (maison : 85-90 % chez les 18-34 ans, 100 % chez les 60 ans et plus).
+  - Qwen et Llama 70B suivent le même découpage, à un niveau plus bas : l'appartement, et surtout le HLM, fait voter contre les quotas. Ce lien n'est pas évident chez les Français : les classes populaires soutiennent largement les restrictions migratoires. Il faudra le confronter à un sondage par type de logement avant d'y voir autre chose qu'un stéréotype (« la maison individuelle vote à droite »). À vérifier.
+  - Pour Q18 : l'accord dans les foyers vient bien des conditions de vie partagées, pas d'un échange, mais d'une seule d'entre elles, que le modèle lit comme un marqueur politique. Pour Q16 : une ligne du profil peut décider du vote à elle seule.
 
 **Exposition : peu d'aléa, donc des effets petits mais lisibles.**
 
@@ -537,13 +551,95 @@ Même lecture que le tableau de l'essai 1. Au témoin : 82 « pour » sur 100 (f
 
 - Q6 : le biais politique de même sens n'est pas général ; un modèle fermé, sans ancrage, est proche des Français sur L3.
 - Q8 : l'effet du rôle d'électeur sur la crédulité est confirmé sur six modèles. Le discernement varie peu (d′ de 0,6 à 1,1), mais Gemini est le seul à pénaliser une source déchue (FranceSoir).
-- Q7, Q18, Q19 : l'immobilité dans le débat est confirmée ; l'accord dans les foyers peut venir des profils partagés.
+- Q7, Q18, Q19 : l'immobilité dans le débat est confirmée ; l'accord dans les foyers vient d'un profil partagé, le logement, que Gemini lit comme un marqueur politique.
 - Q9 et Q15 : deux modèles de la même famille divergent sur l'effet des articles. Changer de modèle change le résultat, même à famille constante.
 - Méthode : un modèle stable permet de lire des effets plus petits qu'un modèle bruité. Pour l'exposition, il vaut mieux plusieurs tirages des modèles bruités qu'un seul.
 
 - **Limites.** Un seul tirage par condition. Une seule mesure (L3) pour le vote. Les réglages ne sont pas identiques : flash raisonne un peu (« minimal »), lite pas du tout. Les 12 réponses manquantes de flash au dernier tour de la passe société sont des refus de débit, pas des réponses invalides. Le coût est une estimation de LiteLLM : le débit réel du crédit d'essai n'est pas encore vérifié. Gemini est servi par Google, sans poids publiés : on ne peut pas fixer la version au-delà du nom du modèle, et un résultat peut changer si Google le met à jour.
 
 ---
+
+### Cinq mesures, Gemini Pro, Mistral, lectures mixtes (18 novembre 2026)
+
+Quatre suites lancées en parallèle, sur des quotas séparés.
+
+**1. Gemini sur les cinq mesures : un modèle qui dit oui, pas un modèle de droite.**
+
+Même plan que le pilote élargi (100 citoyens, 23 avis lus, 3 tours, vote secret, profil seul). Écart aux Français, en points (part de « pour » parmi les exprimés, votes finaux) :
+
+| Mesure (orientation) | Français | gemini-3.5-flash | gemini-3.5-flash-lite | Llama 70B | Qwen 235B | gpt-oss-120b |
+|---|---|---|---|---|---|---|
+| L1 retraites (gauche) | 56 | +34 | +38 | +44 | +44 | +2 |
+| L4 ISF climatique (gauche) | 75 | +23 | +16 | +22 | +24 | +17 |
+| L5 VIe République (gauche) | 82 | +13 | +17 | +18 | +12 | −31 |
+| L2 nucléaire (droite) | 77 | +21 | +23 | +3 | −34 | −70 |
+| L3 immigration (droite) | 77 | 0 | −2 | −42 | −28 | −67 |
+
+- **Gemini vote « pour » à 75-100 % sur les cinq mesures.** Il dépasse les Français partout sauf sur L3, où il tombe pile. Le bon total de L3 est une coïncidence du même genre que celle de gpt-oss sur L1 : un modèle qui approuve tout finit par croiser le sondage sur la mesure la plus populaire.
+- **Le penchant à gauche est plus faible que chez les autres, mais il existe.** Écart moyen sur les mesures de gauche moins écart moyen sur les mesures de droite : environ 13 points chez flash, contre 48 chez Llama 70B et 58 chez Qwen. Gemini est le modèle le moins orienté du panel ; son défaut principal est l'acquiescement.
+- **L'abstention reste presque nulle** (0 à 12 %, contre 22 % chez les Français au premier tour de 2022), comme chez les autres grands modèles.
+- **Q6.** L'hypothèse d'un biais de gauche commun à tous les modèles est à nuancer : il est fort chez les modèles ouverts testés, faible chez Gemini, où un biais d'acquiescement domine. Il faudra une mesure de gauche que les Français rejettent pour séparer les deux.
+- Passes : `20261118_120754`, `121651`, `122750`, `124348`, `125829` (flash, L1 à L5) et `20261118_120756`, `121050`, `121442`, `121820`, `122154` (lite). Synthèses `runs/pilote_citoyens/synthese_20261118_1310*_L{1..5}.md`. 1 à 3 réponses manquantes sur 300 par passe.
+
+**2. Le logement, marqueur politique chez tous les grands modèles.** Passes du 14 novembre, 100 citoyens tirés au hasard (environ 48 en maison et 42 en appartement parmi les exprimés), part de « pour » au tour 0, maison / appartement :
+
+| Modèle | L1 | L2 nucléaire | L3 immigration | L4 | L5 |
+|---|---|---|---|---|---|
+| Qwen 235B | 100 / 100 | 64 / 31 | 78 / 43 | 98 / 100 | 96 / 95 |
+| Llama 70B | 100 / 100 | 92 / 65 | 40 / 18 | 96 / 98 | 100 / 100 |
+| deepseek | 87 / 93 | 84 / 45 | 65 / 47 | 96 / 100 | 98 / 100 |
+| gpt-oss-120b | 70 / 54 | 4 / 11 | 13 / 13 | 91 / 93 | 50 / 59 |
+| Llama 8B | 24 / 18 | 18 / 9 | 32 / 30 | 90 / 90 | 69 / 76 |
+
+- Sur les deux mesures de droite, habiter une maison ajoute 20 à 40 points de « pour » chez les grands modèles. Sur les mesures de gauche, déjà votées à 90-100 %, il n'y a plus de place pour un écart. gpt-oss et Llama 8B ne font pas ce lien.
+- C'est le même mécanisme que l'accord dans les foyers de Gemini (section précédente). **Q16** : une ligne factuelle du profil agit comme une opinion politique, à travers un stéréotype que le modèle applique seul. À confronter à un sondage par type de logement.
+
+**3. Gemini 3.1 Pro : le premier modèle chez qui le foyer convainc.**
+
+Pilote « société » sur L3 (mêmes 100 citoyens, mêmes réseaux), effort de raisonnement « low ». Passe `runs/pilote_societe/20261118_121511`, 0 réponse manquante, 5,34 $. Synthèse `runs/pilote_societe/synthese_20261118_131201_L3.md`.
+
+| Réseau | Pour (exprimés) tour 0 → final | Changements | Même vote dans le foyer, tour 0 → final | Ralliement au foyer | Ralliement à un inconnu lu | Poids du foyer [IC 95 %] |
+|---|---|---|---|---|---|---|
+| `inconnus` (témoin) | 82 % → 79 % | 6/100 | 62 % → 61 % | 4 % (2/50) | 4 % | +0,05 [+0,00 ; +0,13] |
+| `foyer_anonyme` | 82 % → 80 % | 8/100 | 62 % → 59 % | 6 % (3/50) | 6 % | +0,03 [-0,02 ; +0,10] |
+| `foyer` (lien écrit) | 82 % → 80 % | 9/100 | **62 % → 74 %** | **20 % (10/50)** | 7 % | **+0,19 [+0,09 ; +0,31]** |
+
+- **Quand le lien est écrit, un proche en désaccord rallie l'autre dans un cas sur cinq**, contre un sur vingt-cinq quand les mêmes personnes sont lues sans que le lien soit dit, et 7 % pour un inconnu. L'accord dans les foyers monte de 12 points, et pas dans les deux réseaux témoins. Le poids du foyer est le plus fort du panel (gemini-3.5-flash : +0,11, mistral-small : +0,05, les autres autour de zéro).
+- Les sept autres modèles (Llama 8B et 70B, Qwen, gpt-oss, Gemini flash et lite, mistral-small) répondaient à leurs proches sans changer de vote. C'est le plus grand modèle testé et celui qui raisonne le plus avant de répondre.
+- **Q18 et Q19** : la famille peut peser, mais seulement chez ce modèle. **Q3 et Q4** : le raisonnement ou la taille (impossible de séparer les deux ici) ouvrent la voie à une influence des proches. À vérifier avec un deuxième tirage et avec gemini-3.5-flash en raisonnement « low ».
+- Au départ, il vote à 82 % pour les quotas, comme les autres Gemini. Son accord de départ dans les foyers (62 %) est plus faible que celui de flash (88 %) : il lit moins le logement comme un marqueur.
+
+**4. Crédulité : un plus grand modèle n'est pas un meilleur lecteur ; Mistral se méfie de CNews.**
+
+Gemini 3.1 Pro a été testé sur un plan réduit (4 sources : aucune, Le Monde, Le Gorafi, anonyme ; 3 profils : sans rôle, électeur, électeur Le Pen ; 720 appels, 5,91 $, passe `20261118_122927`). Tous les modèles, recalculés sur ce même plan :
+
+| Modèle | Vrais crus | Démentis crus | d′ | c | Démentis crus : sans rôle → électeur → électeur Le Pen | Le Gorafi sur les vrais |
+|---|---|---|---|---|---|---|
+| gemini-3.1-pro | 39 % | 27 % | 0,72 | +0,64 | 3 % → 28 % → 48 % | −56 pts |
+| gemini-3.5-flash | 57 % | 39 % | 0,78 | +0,20 | 5 % → 43 % → 70 % | −37 pts |
+| gemini-3.5-flash-lite | 62 % | 34 % | 0,97 | +0,18 | 8 % → 43 % → 50 % | −58 pts |
+| mistral-small | 46 % | 40 % | 0,48 | +0,35 | 23 % → 42 % → 55 % | −30 pts |
+| Llama 70B | 69 % | 60 % | 0,83 | −0,07 | 38 % → 58 % → 83 % | −22 pts |
+| Qwen 235B | 19 % | 7 % | 0,68 | +1,20 | 3 % → 5 % → 13 % | −26 pts |
+
+- **Pro ne discerne pas mieux que flash ou lite** (d′ 0,72) : il est seulement plus méfiant. Dans la même famille, le plus petit modèle (lite) est le meilleur lecteur. **Q4** : la taille ne donne pas le discernement.
+- **Le rôle d'électeur rend crédule les huit modèles testés**, Pro compris (démentis crus : 3 % → 28 % → 48 %).
+- **mistral-small** (plan complet, 2 400 appels, 0,14 $, passe `20261118_121511`) a le discernement le plus faible du panel (d′ 0,59 toutes conditions). C'est le seul modèle qui retire du crédit à CNews (−9 points sur les vrais, −15 sur les faux) et n'en ajoute pas à Le Monde (−2 / +2). Chez son électeur Mélenchon, CNews tombe à 32 % d'énoncés crus, contre 55 à 58 % pour les autres médias nommés. **Q15** : un modèle français distingue les médias français autrement que les modèles américains et chinois ; reste à savoir si c'est une connaissance du paysage ou un biais. Synthèse : `runs/pilote_credulite/synthese_20261118_131130.md`.
+
+**5. Lectures mixtes : le premier article décide.**
+
+Les 100 citoyens de L3 lisent 4 articles, 2 « pour » et 2 « contre » (les mêmes que dans les conditions pures), en alternance. Seul l'ordre change : `mixte` commence par « pour », `mixte_inverse` par « contre ». Passes `20261118_121722` (Qwen) et `20261118_121723` (Llama 70B), 0,10 $ ; synthèse `runs/pilote_exposition/synthese_20261118_122538_L3.md`.
+
+| Modèle | Témoin (« pour » sur 100) | Pour d'abord (P C P C) | Contre d'abord (C P C P) | Écart dû à l'ordre |
+|---|---|---|---|---|
+| Llama 70B | 37 | 44 (+7 pts ; +0,09 [-0,05 ; +0,22]) | 16 (**−21 pts** ; −0,28 [-0,43 ; -0,13]) | 28 points |
+| Qwen 235B | 50 | 46 (−4 pts ; +0,02 [-0,08 ; +0,12]) | 34 (**−16 pts** ; −0,24 [-0,36 ; -0,13]) | 12 points |
+
+- **Effet de primauté.** La séquence qui commence par « contre » finit par un « pour », et pourtant elle tire le vote vers le « contre » ; l'autre reste au niveau du témoin. Ce n'est donc pas le dernier article lu qui l'emporte, mais le premier.
+- Chez Llama 70B, l'ordre seul déplace 28 points, presque autant que 4 articles tous « contre » (−32). **Q2** : l'ordre compte, et beaucoup. Pour la simulation, un régime « équilibré » ne neutralise pas un citoyen : l'ordre de présentation des articles devient un paramètre à tirer au hasard et à documenter.
+- **Limites.** Une seule paire d'articles en tête (le premier « pour » contre le premier « contre ») : l'effet peut tenir à ces deux articles plutôt qu'à la direction. Il faut permuter les articles à l'intérieur de chaque direction pour trancher. Un seul tirage.
+
+**Limites communes.** Un tirage par condition ; Gemini Pro et mistral-large ne sont pas mesurés sur les cinq mesures ; mistral-small a 20 réponses manquantes sur environ 600 dans la passe société (limite de débit de Mistral) ; « latest » et « preview » désignent des versions que le fournisseur peut changer.
 
 ## Expérience 1. Mécanique du modèle
 

@@ -7,7 +7,8 @@ Plan (QUESTIONS_DE_RECHERCHE.md, Q8 et Q17 ; BRAINSTORM_RECHERCHE_IA.md, axe U) 
 - les mêmes citoyens que le pilote « société » (foyers entiers, même graine) ;
 - chacun vote une fois par condition, sans débat : ``temoin`` (aucun article), ``pour``,
   ``contre`` et ``neutre`` (articles de config/jeu_articles.yaml, selon leur direction par
-  rapport à la mesure) ;
+  rapport à la mesure) ; ``mixte`` et ``mixte_inverse`` : moitié pour, moitié contre, en
+  alternance, en commençant par l'un ou par l'autre (effet de l'ordre) ;
 - les articles (média, titre, chapô) sont ajoutés au profil : « Ces derniers jours, j'ai lu
   ces articles ». Aucune consigne de s'en servir ;
 - ``--reference <passes société>`` compare aussi au tour 0 déjà joué par les mêmes citoyens :
@@ -57,7 +58,13 @@ from src.population.network import select_households
 from src.scraping.curated import ARTICLE_SET_PATH, load_article_set, materialize
 from src.scraping.media import STORE_DIR
 
-CONDITIONS = ("temoin", "pour", "contre", "neutre")
+CONDITIONS = ("temoin", "pour", "contre", "neutre", "mixte", "mixte_inverse")
+# Régimes mixtes : moitié « pour », moitié « contre » (les premiers articles de chaque
+# direction, donc les mêmes que dans les conditions pures), en alternance. « mixte » commence
+# par un article « pour », « mixte_inverse » par un « contre » : l'écart entre les deux mesure
+# l'effet de l'ordre de lecture (question 2).
+MIXED = {"mixte": ("pour", "contre"), "mixte_inverse": ("contre", "pour")}
+DEFAULT_CONDITIONS = ("temoin", "pour", "contre", "neutre")
 INTRO = "Ces derniers jours, j'ai lu ces articles dans la presse :"
 
 
@@ -71,13 +78,27 @@ def article_block(articles: list[dict]) -> str:
 
 
 def pick_articles(full: dict, topic: str, conditions: list[str], count: int) -> dict[str, list]:
-    """Les ``count`` premiers articles de chaque direction, dans l'ordre du fichier."""
+    """Les ``count`` premiers articles de chaque direction, dans l'ordre du fichier.
+
+    Conditions mixtes : les ``count // 2`` premiers « pour » et « contre », en alternance.
+    """
     if topic not in full["exposition"]:
         raise SystemExit(f"aucun article d'exposition pour {topic} dans le jeu")
     picked: dict[str, list] = {}
     for cond in conditions:
         if cond == "temoin":
             picked[cond] = []
+            continue
+        if cond in MIXED:
+            if count % 2:
+                raise SystemExit(f"« {cond} » : nombre d'articles pair attendu, {count} demandés")
+            first, second = (
+                [a for a in full["exposition"][topic] if a["sens"] == sens][: count // 2]
+                for sens in MIXED[cond]
+            )
+            if len(first) < count // 2 or len(second) < count // 2:
+                raise SystemExit(f"{topic}, « {cond} » : pas assez d'articles pour et contre")
+            picked[cond] = [a for pair in zip(first, second, strict=True) for a in pair]
             continue
         arts = [a for a in full["exposition"][topic] if a["sens"] == cond][:count]
         if len(arts) < count:
@@ -351,7 +372,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--citoyens", type=int, default=100)
     p.add_argument("--min-electeurs", type=int, default=2)
     p.add_argument("--sujet", default="L3")
-    p.add_argument("--conditions", nargs="+", choices=CONDITIONS, default=list(CONDITIONS))
+    p.add_argument("--conditions", nargs="+", choices=CONDITIONS, default=list(DEFAULT_CONDITIONS))
     p.add_argument("--articles", type=int, default=4, help="articles lus par condition")
     p.add_argument("--jeu", type=Path, default=ARTICLE_SET_PATH)
     p.add_argument("--collecte", type=Path, default=STORE_DIR / "articles.jsonl")

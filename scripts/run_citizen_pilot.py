@@ -73,7 +73,7 @@ DEFAULT_POPULATION = ROOT / "data" / "population" / "france_2000m_g42"
 PANELS = ROOT / "config" / "panels.yaml"
 # Espacement minimal entre deux appels d'un même fournisseur (secondes). Gemini gratuit :
 # 10 requêtes par minute. Vertex : capacité partagée, les rafales reçoivent des 429.
-MIN_INTERVAL_S = {"gemini": 6.5, "vertex": 0.5}
+MIN_INTERVAL_S = {"gemini": 6.5, "vertex": 0.5, "mistral": 1.0}
 
 
 class TrackingRouter:

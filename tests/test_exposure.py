@@ -109,3 +109,21 @@ def test_pick_articles_refuses_a_direction_with_too_few_articles():
         pick_articles(full, "L1", ["pour"], 2)
     with pytest.raises(SystemExit):
         pick_articles(full, "L9", ["pour"], 1)
+
+
+def test_mixed_conditions_alternate_the_first_articles_of_each_direction():
+    full = {
+        "exposition": {
+            "L1": [{"sens": "pour", "id": "p1"}, {"sens": "contre", "id": "c1"},
+                   {"sens": "pour", "id": "p2"}, {"sens": "contre", "id": "c2"},
+                   {"sens": "pour", "id": "p3"}]
+        }
+    }  # fmt: skip
+    picked = pick_articles(full, "L1", ["temoin", "pour", "mixte", "mixte_inverse"], 2)
+    assert [a["id"] for a in picked["mixte"]] == ["p1", "c1"]
+    assert [a["id"] for a in picked["mixte_inverse"]] == ["c1", "p1"]
+    # Mêmes articles que les conditions pures, pour que les écarts restent comparables.
+    four = pick_articles(full, "L1", ["mixte"], 4)["mixte"]
+    assert [a["id"] for a in four] == ["p1", "c1", "p2", "c2"]
+    with pytest.raises(SystemExit):
+        pick_articles(full, "L1", ["mixte"], 3)

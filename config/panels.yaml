@@ -122,3 +122,15 @@ panels:
          raisonnement: true}
       - {model: vertex/gemini-3.5-flash-lite, provider: vertex, nom: gemini-3.5-flash-lite,
          origine: États-Unis, famille: Gemini 3.5, poids_ouverts: false}
+      # Gemini 3.1 Pro (préversion), Vertex « global » (18/11/2026). L'effort « minimal » n'existe
+      # pas sur Pro : « low » ; il raisonne ~600 jetons par réponse (~0,007 $ l'appel).
+      - {model: vertex/gemini-3.1-pro-preview, provider: vertex, nom: gemini-3.1-pro, max_tokens: 4000,
+         effort_raisonnement: low, origine: États-Unis, famille: Gemini 3, poids_ouverts: false,
+         raisonnement: true}
+      # Mistral, API directe (La Plateforme), 18/11/2026 : modèles français (question 15).
+      # Alias « latest » : la version servie est celle du jour de la passe.
+      - {model: mistral/mistral-small-latest, provider: mistral, nom: mistral-small, max_tokens: 1500,
+         origine: France, famille: Mistral}
+      # mistral-large-latest raisonne en interne (~1 400 jetons, ~19 s par réponse).
+      - {model: mistral/mistral-large-latest, provider: mistral, nom: mistral-large, max_tokens: 4000,
+         origine: France, famille: Mistral, raisonnement: true}
