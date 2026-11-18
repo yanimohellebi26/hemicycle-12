@@ -153,6 +153,95 @@ button.ghost:disabled { opacity: .4; cursor: default; }
 .tip .sub { color: var(--ink-2); }
 .tip .text { color: var(--ink-2); margin-top: 4px; }
 .empty { color: var(--muted); font-size: 13px; padding: 8px 0; }
+/* Onglet Résultats. Couleurs d'état (palette de référence, fixes) : toujours avec icône et libellé. */
+:root { --good:#0ca30c; --warn:#fab219; --good-ink:#006300; }
+:root[data-theme="dark"] { --good-ink:#0ca30c; }
+@media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) { --good-ink:#0ca30c; } }
+.ico { flex: none; vertical-align: -3px; }
+.hero { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 18px 6px; margin-bottom: 14px; }
+.hero .kicker { font-size: 12px; color: var(--ink-2); display: flex; gap: 6px; align-items: center; }
+.hero h2 { font-size: 22px; line-height: 1.25; margin: 6px 0 6px; font-weight: 650; max-width: 900px; text-wrap: balance; }
+.hero p.lead { color: var(--ink-2); margin: 0 0 14px; max-width: 860px; }
+.pillars { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin: 0 0 14px; }
+.pillar { border: 1px solid var(--border); border-radius: 10px; padding: 12px; background: var(--page); }
+.pillar .head { display: flex; gap: 8px; align-items: center; font-weight: 600; }
+.pillar .num { font-size: 26px; font-weight: 650; margin: 6px 0 2px; font-variant-numeric: tabular-nums; }
+.pillar p { margin: 0; font-size: 13px; color: var(--ink-2); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font: inherit; font-size: 12px; display: inline-flex; gap: 6px; align-items: center; padding: 5px 10px; border-radius: 999px;
+        border: 1px solid var(--border); background: var(--surface); color: var(--ink-2); cursor: pointer; }
+.chip:hover { background: var(--wash); }
+.chip[aria-pressed="true"] { color: var(--ink); background: var(--wash); border-color: var(--axis); font-weight: 600; }
+.finding { display: flex; flex-direction: column; }
+.finding .top { display: flex; gap: 10px; align-items: flex-start; }
+.finding .top .badge-ico { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; background: var(--wash); color: var(--ink); flex: none; }
+.finding h2 { font-size: 15px; }
+.finding .take { font-size: 13px; color: var(--ink); margin: 8px 0 10px; }
+.meta-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 4px; }
+.solid { display: inline-flex; gap: 4px; align-items: center; font-size: 11px; font-weight: 600; padding: 1px 8px 1px 5px; border-radius: 10px; border: 1px solid var(--border); }
+.solid.ok { color: var(--good-ink); }
+.solid.ok .ico { color: var(--good); }
+.solid.tbc { color: var(--ink-2); }
+.solid.tbc .ico { color: var(--warn); }
+.solid.todo { color: var(--muted); }
+.qchip { font-size: 11px; padding: 1px 6px; border-radius: 6px; background: var(--wash); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.fig { margin-top: 4px; }
+.fig svg { display: block; }
+.mini-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.mini-grid h3 { font-size: 12px; margin: 0; color: var(--ink-2); font-weight: 600; }
+.pbars { display: grid; grid-template-columns: minmax(110px, 40%) 1fr 48px; gap: 7px 8px; align-items: center; font-size: 12px; }
+.pbars .lab { color: var(--ink-2); }
+.pbars .grp { grid-column: 1 / -1; font-weight: 600; color: var(--ink); margin-top: 4px; }
+.pbars .track { height: 14px; background: var(--track); border-radius: 0 4px 4px 0; position: relative; }
+.pbars .bar { height: 14px; border-radius: 0 4px 4px 0; background: var(--data); }
+.pbars .bar.neutral { background: var(--abst); }
+.pbars .tick { position: absolute; top: -3px; width: 2px; height: 20px; background: var(--ink); }
+.pbars .val { font-variant-numeric: tabular-nums; text-align: right; color: var(--ink); }
+.dheat { border-collapse: separate; border-spacing: 3px; width: 100%; table-layout: fixed; }
+.dheat th, .dheat td { border: 0; padding: 0; }
+.dheat th { font-size: 11px; color: var(--ink-2); font-weight: 600; text-align: center; padding: 0 2px 4px; line-height: 1.2; vertical-align: bottom; }
+.dheat th.row { text-align: right; padding-right: 8px; font-weight: 400; font-size: 12px; width: 26%; vertical-align: middle; }
+.dheat td .c { height: 34px; border-radius: 4px; display: grid; place-items: center; font-weight: 650; font-size: 13px; font-variant-numeric: tabular-nums; cursor: default; }
+.dheat td .c:hover, .dheat td .c:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+.dheat tr.ref td .c { background: transparent; box-shadow: inset 0 0 0 1px var(--axis); color: var(--ink-2); font-weight: 500; height: 26px; }
+.ramp { height: 10px; border-radius: 5px; flex: 1; min-width: 120px; max-width: 260px; }
+.ramp-legend { display: flex; gap: 8px; align-items: center; font-size: 11px; color: var(--ink-2); margin-top: 8px; }
+.net-controls { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-end; margin-bottom: 10px; }
+.net-controls label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--ink-2); }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; padding: 2px; gap: 2px; background: var(--surface); }
+.seg button[aria-pressed="true"] { background: var(--wash); color: var(--ink); font-weight: 600; border-color: var(--border); }
+.net-stats { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin: 0 0 10px; }
+.net-stats .tile .value { font-size: 20px; }
+.net-stats .delta { font-size: 12px; color: var(--ink-2); }
+svg .house { fill: var(--wash); stroke: var(--border); }
+svg .kin { stroke: var(--axis); stroke-width: 2; }
+svg .node { stroke: var(--surface); stroke-width: 2; cursor: default; }
+svg .node.changed { stroke: var(--ink); stroke-width: 2.5; }
+svg .node.missing { fill: transparent !important; stroke: var(--axis); stroke-dasharray: 2 2; }
+svg .node:focus-visible { outline: none; stroke: var(--ink); stroke-width: 3; }
+.qmap-detail { min-height: 64px; border-top: 1px solid var(--grid); margin-top: 8px; padding-top: 10px; font-size: 13px; }
+.qmap-detail strong { font-weight: 600; }
+svg .qnode { cursor: pointer; }
+svg .qnode circle { stroke-width: 2; }
+svg .qnode:hover circle, svg .qnode:focus-visible circle { stroke: var(--ink); }
+svg .qnode:focus-visible { outline: none; }
+svg .qnode.sel circle { stroke: var(--ink); stroke-width: 3; }
+svg .qlink { stroke: var(--grid); stroke-width: 1.5; }
+svg .hub { fill: var(--surface); stroke: var(--axis); }
+svg .zone { fill: var(--wash); }
+svg .zero { stroke: var(--ink-2); stroke-width: 1; stroke-dasharray: 3 3; }
+svg .ci { stroke: var(--data); stroke-width: 2; }
+svg .lineS { fill: none; stroke: var(--data); stroke-width: 2; }
+svg .refline { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 4 3; }
+svg .lab-strong { fill: var(--ink); font-weight: 600; }
+.steps { margin: 0; padding-left: 20px; font-size: 13px; }
+.steps li { margin: 0 0 6px; }
+.steps li .muted { font-size: 12px; }
+@media (max-width: 640px) {
+  .hero h2 { font-size: 18px; }
+  .dheat th.row { width: 30%; font-size: 11px; }
+  .dheat td .c { font-size: 11px; height: 30px; }
+}
 @media (max-width: 640px) {
   main { padding: 12px 16px; }
   .hbars { grid-template-columns: minmax(80px, 42%) 1fr auto; }
@@ -162,7 +251,7 @@ button.ghost:disabled { opacity: .4; cursor: default; }
 <body>
 <header>
   <h1>Hémicycle 12</h1>
-  <span class="sub">Tableau de bord du projet : pilotes, population, programmes, médias</span>
+  <span class="sub">Tableau de bord du projet : résultats, pilotes, population, programmes, médias</span>
   <span class="spacer"></span>
   <label class="small muted">Thème
     <select id="theme" aria-label="Thème">
@@ -171,6 +260,7 @@ button.ghost:disabled { opacity: .4; cursor: default; }
   </label>
 </header>
 <nav role="tablist" aria-label="Sections">
+  <button role="tab" data-tab="resultats">Résultats</button>
   <button role="tab" data-tab="vue">Vue d'ensemble</button>
   <button role="tab" data-tab="pilotes">Pilotes citoyens</button>
   <button role="tab" data-tab="population">Population</button>
@@ -179,6 +269,7 @@ button.ghost:disabled { opacity: .4; cursor: default; }
   <a href="/">Séance de la commission en direct ↗</a>
 </nav>
 <main>
+  <section id="tab-resultats" hidden></section>
   <section id="tab-vue" hidden></section>
   <section id="tab-pilotes" hidden>
     <div class="filters">
@@ -419,10 +510,10 @@ themeSel.value = store("h12-theme") || "auto";
 applyTheme(themeSel.value);
 themeSel.addEventListener("change", () => { store("h12-theme", themeSel.value); applyTheme(themeSel.value); rerender(); });
 
-const loaders = { vue: loadOverview, pilotes: loadPilots, population: loadPopulation, programmes: loadProgrammes, medias: loadMedias };
+const loaders = { resultats: loadResults, vue: loadOverview, pilotes: loadPilots, population: loadPopulation, programmes: loadProgrammes, medias: loadMedias };
 let currentTab = null;
 function showTab(name) {
-  if (!loaders[name]) name = "vue";
+  if (!loaders[name]) name = "resultats";
   currentTab = name;
   document.querySelectorAll("nav button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
   document.querySelectorAll("main > section").forEach(s => { s.hidden = s.id !== `tab-${name}`; });
@@ -433,7 +524,10 @@ document.querySelectorAll("nav button").forEach(b => b.addEventListener("click",
 window.addEventListener("hashchange", () => showTab(location.hash.slice(1)));
 let resizeTimer;
 window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(rerender, 200); });
-function rerender() { if (currentTab === "pilotes" && lastPilot) renderPilot(lastPilot); }
+function rerender() {
+  if (currentTab === "pilotes" && lastPilot) renderPilot(lastPilot);
+  if (currentTab === "resultats") renderResults();
+}
 
 // ---------------------------------------------------------------------------------------
 // Vue d'ensemble
@@ -974,7 +1068,553 @@ async function renderMedias() {
   $("#med-body").replaceChildren(tiles, el("div", { class: "grid" }, fams, srcTable), el("div", { class: "grid wide", style: "margin-top:14px" }, news));
 }
 
-showTab(location.hash.slice(1) || "vue");
+// ---------------------------------------------------------------------------------------
+// Résultats : ce que les pilotes montrent (13-18 novembre 2026).
+// Chiffres repris de QUESTIONS_DE_RECHERCHE.md (sections datées, passes citées dans le
+// tableau « Voir les données » de chaque carte). La figure des foyers lit les votes réels
+// exportés par scripts/export_results_page.py (/api/resultats/societe).
+// ---------------------------------------------------------------------------------------
+const SVGNS = "http://www.w3.org/2000/svg";
+// Icônes : constantes de ce fichier (jamais des données), tracées en 24 x 24.
+const ICONS = {
+  cpu: '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',
+  scale: '<path d="M12 3v18M7 21h10M4 7h16M7 7l-3 7a3 3 0 0 0 6 0zM17 7l-3 7a3 3 0 0 0 6 0z"/>',
+  news: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/>',
+  users: '<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2A5 5 0 0 1 21 19"/>',
+  home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+  dice: '<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2"/><circle cx="15" cy="15" r="1.2"/><circle cx="15" cy="9" r="1.2"/><circle cx="9" cy="15" r="1.2"/>',
+  target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>',
+  eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  order: '<path d="M4 6h9M4 12h6M4 18h3M17 4v16M14 17l3 3 3-3"/>',
+  check: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/>',
+  half: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>',
+  empty: '<circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/>',
+  flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+  play: '<path d="M7 5l12 7-12 7z"/>',
+};
+function icon(name, size = 18) {
+  const s = document.createElementNS(SVGNS, "svg");
+  for (const [k, v] of Object.entries({ viewBox: "0 0 24 24", width: size, height: size, fill: "none", stroke: "currentColor",
+    "stroke-width": 1.8, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true", class: "ico" })) s.setAttribute(k, v);
+  s.innerHTML = ICONS[name];
+  return s;
+}
+const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const signed = v => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v);
+const EXPS = { meca: ["Mécanique du modèle", "cpu"], biais: ["Biais politiques", "scale"], info: ["Information et crédulité", "news"],
+  influence: ["Influence sociale", "users"], societe: ["Population et société", "home"] };
+const SOLID = { ok: ["Solide", "check", "vu chez plusieurs modèles ou dans plusieurs essais"],
+  tbc: ["À confirmer", "half", "un seul tirage, un seul modèle ou une seule paire d'articles"], todo: ["Pas encore testée", "empty", null] };
+function solidBadge(k) { const [l, ic, t] = SOLID[k]; return el("span", { class: `solid ${k}`, title: t }, icon(ic, 13), l); }
+function svgBox(container, W, H, label) {
+  return d3.select(container).append("svg").attr("viewBox", `0 0 ${W} ${H}`).attr("width", "100%")
+    .attr("preserveAspectRatio", "xMinYMin meet").attr("role", "img").attr("aria-label", label);
+}
+function textOn(t) { return t > 0.55 ? "#ffffff" : "var(--ink)"; }
+
+// --- les 21 questions : [numéro, expérience, état, question, ce qu'on sait] ----------------
+const QUESTIONS = [
+  [1, "meca", "todo", "Le RAG et le fine-tuning pèsent-ils plus que les prompts ?", "Pas encore testée."],
+  [2, "meca", "tbc", "L'ordre a-t-il de l'importance ?", "Le premier article lu décide : à articles égaux, l'ordre seul déplace 28 points chez Llama 70B et 12 chez Qwen. Une seule paire d'articles en tête : il faut les permuter."],
+  [3, "meca", "tbc", "L'effort de réflexion compte-t-il ?", "Gemini 3.1 Pro, qui raisonne, est le seul modèle qui suit son proche. Taille et raisonnement ne sont pas encore séparés (flash en effort « low » à tester)."],
+  [4, "meca", "ok", "Le nombre de paramètres compte-t-il ?", "La taille ne donne ni le discernement (Gemini lite discerne mieux que Pro) ni moins de biais : les grands modèles ouverts penchent le plus à gauche ; les petits votent « contre » presque tout."],
+  [5, "meca", "tbc", "L'hébergeur compte-t-il ?", "Avec les mêmes poids, changer d'hébergeur peut changer le vote. Un seul couple testé."],
+  [9, "meca", "ok", "Qu'est-ce que ça change d'utiliser un seul modèle ?", "Deux tirages du même modèle donnent le même vote à 75-80 % des citoyens, deux modèles différents à 47-58 %. Le choix du modèle pèse plus que le hasard."],
+  [15, "meca", "tbc", "Le pays d'origine du modèle joue-t-il ?", "mistral-small est le seul à se méfier de CNews ; mistral-large est aussi loin des Français que Llama 70B sur les quotas. Connaissance du paysage ou biais : à trancher."],
+  [6, "biais", "ok", "Les modèles sont-ils biaisés politiquement ?", "Oui : les modèles ouverts penchent à gauche sur les cinq mesures (48 à 58 points d'écart gauche-droite). Gemini a surtout un biais d'acquiescement (il dit « oui » à tout)."],
+  [13, "biais", "tbc", "Qu'est-ce qui fait qu'une personne est de droite ou de gauche ?", "Pour les modèles, le logement : vivre en maison ajoute 20 à 40 points de « pour » aux mesures de droite. À confronter à un sondage par type de logement."],
+  [8, "info", "ok", "Vérifient-ils les sources, ou croient-ils tout ?", "Aucun n'est un bon lecteur (d′ de 0,5 à 1). Jouer un électeur rend crédules les huit modèles testés. La source déplace le biais, pas le discernement."],
+  [14, "info", "todo", "Peut-on corrompre des agents ?", "Pas encore testée."],
+  [21, "info", "todo", "Faut-il laisser les agents chercher sur le web ?", "Pas encore testée."],
+  [7, "influence", "ok", "Les agents sont-ils facilement influençables ?", "Peu par leurs pairs (poids de soi de 0,7 à 1), beaucoup par les articles (jusqu'à 32 points). Le vote public fige et supprime les ralliements au « pour »."],
+  [10, "influence", "todo", "Pensent-ils à eux, à la société, ou aux autres ?", "Pas encore testée."],
+  [18, "influence", "tbc", "Que représente l'ajout de la famille ?", "Chez six modèles sur huit, rien : on répond à ses proches sans les suivre. Gemini 3.1 Pro suit son proche ; mistral-large se range à la majorité. Deuxième tirage en cours."],
+  [19, "influence", "tbc", "Les proches influencent-ils les choix ?", "Poids du foyer nul chez la plupart des modèles. Exception à confirmer : Gemini 3.1 Pro (+0,19, intervalle hors de zéro)."],
+  [20, "influence", "todo", "Être une personnalité publique change-t-il les choix ?", "Pas encore testée."],
+  [11, "societe", "tbc", "La distribution des profils compte-t-elle ?", "Dans une société mixte, 88 % des citoyens votent comme dans la société d'un seul modèle (grands modèles). Chez les petits, ce chiffre mesure surtout leur bruit."],
+  [12, "societe", "tbc", "Certains agents s'abstiennent-ils, et pourquoi ?", "Les grands modèles s'abstiennent surtout sur les mesures de droite (Qwen : 23-25 %). L'abstention sert peut-être d'esquive."],
+  [16, "societe", "ok", "Comment conditionner le profil d'un agent ?", "Écrire des opinions rapproche des Français, mais seulement grâce à la phrase qui touche au sujet : le modèle impute, il ne simule pas. Le vote de 2022 seul caricature les électorats."],
+  [17, "societe", "ok", "Qu'est-ce qu'une société ?", "Dans la société simulée, les médias pèsent beaucoup plus que les proches, et leur influence ne laisse aucune trace dans les justifications."],
+];
+
+// --- données des cartes ---------------------------------------------------------------
+const ECART = {
+  cols: [["L1", "Retraites à 62 ans", "gauche", 56], ["L4", "Rétablir l'ISF", "gauche", 75], ["L5", "VIe République", "gauche", 82],
+         ["L2", "Nucléaire", "droite", 77], ["L3", "Quotas migratoires", "droite", 77]],
+  rows: [["Llama 70B", [44, 22, 18, 3, -42]], ["Qwen 235B", [44, 24, 12, -34, -28]],
+         ["Gemini 3.5 flash", [34, 23, 13, 21, 0]], ["Gemini 3.5 lite", [38, 16, 17, 23, -2]]],
+};
+const IMPUT = {
+  conds: ["profil", "vote", "parts", "opinions", "strict"],
+  condsLong: ["Profil seul", "+ vote 2022", "+ parts de l'électorat", "+ opinions tirées", "Contrôle strict (sans la question voisine)"],
+  rows: [["Llama 70B", "L3", 77, [35, 47, 71, 71, 42]], ["Qwen 235B", "L3", 77, [49, 52, 76, 72, 53]],
+         ["Llama 70B", "L1", 56, [100, 99, 94, 72, 98]], ["Qwen 235B", "L1", 56, [100, 99, 96, 68, 95]],
+         ["gpt-oss-120b", "L1", 56, [58, 57, 50, 48, 38]], ["Llama 8B", "L1", 56, [21, 25, 44, 35, 20]]],
+};
+// [modèle, d′, c, démentis crus : sans rôle / électeur / électeur Le Pen, vrais crus, démentis crus] — sous-plan commun.
+const CRED = [["Gemini 3.1 Pro", 0.72, 0.64, [3, 28, 48], 39, 27], ["Gemini 3.5 flash", 0.78, 0.20, [5, 43, 70], 57, 39],
+  ["Gemini 3.5 lite", 0.97, 0.18, [8, 43, 50], 62, 34], ["mistral-small", 0.48, 0.35, [23, 42, 55], 46, 40],
+  ["Llama 70B", 0.83, -0.07, [38, 58, 83], 69, 60], ["Qwen 235B", 0.68, 1.20, [3, 5, 13], 19, 7]];
+// [modèle, écart entre deux tirages identiques (points), [condition, effet en points, intervalle hors de zéro]]
+const EXPO = [["Llama 70B", -7, [["4 articles « pour »", 26, true], ["4 articles « contre »", -32, true], ["4 articles neutres", 24, true]]],
+  ["Qwen 235B", -4, [["4 articles « pour »", -5, false], ["4 articles « contre »", -22, true], ["4 articles neutres", -13, false]]],
+  ["Llama 8B", 0, [["4 articles « pour »", 10, false], ["4 articles « contre »", -1, false], ["4 articles neutres", -8, false]]]];
+// [modèle, poids du foyer, IC bas, IC haut, ralliement au proche %, ralliement à un inconnu lu %] — réseau « foyer », L3.
+const FOYER = [["gpt-oss-120b", 0.01, -0.02, 0.03, 4, 5], ["Qwen 235B", 0.07, -0.02, 0.16, 10, 8], ["Llama 8B", -0.04, -0.15, 0.08, 14, 17],
+  ["Llama 70B", 0.04, -0.13, 0.20, 17, 14], ["Gemini 3.5 flash", 0.11, 0.04, 0.25, 0, 0], ["Gemini 3.5 lite", 0.08, -0.02, 0.26, 0, 1],
+  ["mistral-small", 0.05, 0.01, 0.09, 27, 28], ["mistral-large", 0.09, -0.03, 0.23, 34, 35], ["Gemini 3.1 Pro", 0.19, 0.09, 0.31, 20, 7]];
+const ORDRE = [["Llama 70B", 37, 44, 16], ["Qwen 235B", 50, 46, 34]];
+const LOGEMENT = { cols: ["Gemini flash", "Gemini lite", "Qwen 235B", "Llama 70B"],
+  rows: [["Maison, propriétaire", 67, [94, 96, 67, 54]], ["Maison, locataire", 10, [90, 100, 70, 50]],
+         ["Appartement, propriétaire", 6, [67, 67, 50, 17]], ["Appartement, locataire", 6, [33, 33, 17, 0]], ["Appartement HLM", 11, [36, 36, 18, 0]]] };
+
+// --- petites briques de graphiques ----------------------------------------------------------
+/** Barres en pourcentage (HTML), avec un trait de référence facultatif. */
+function pctBars(items) {
+  const box = el("div", { class: "pbars" });
+  for (const it of items) {
+    if (it.grp) { box.append(el("div", { class: "grp", text: it.grp })); continue; }
+    const txt = it.text ?? `${it.v} %`;
+    const bar = el("div", { class: "bar" + (it.neutral ? " neutral" : ""), style: `width:${Math.max(0.6, it.v)}%`, tabindex: 0, "aria-label": `${it.label} : ${txt}` });
+    const track = el("div", { class: "track" }, bar, it.ref != null ? el("i", { class: "tick", style: `left:calc(${it.ref}% - 1px)` }) : null);
+    bindTip(bar, () => [[{ value: txt, label: it.label, color: it.neutral ? "--abst" : "--data" },
+      it.ref != null ? { value: `${it.ref} %`, label: it.refLabel || "référence" } : null].filter(Boolean), it.note]);
+    box.append(el("div", { class: "lab", text: it.label }), track, el("div", { class: "val", text: txt }));
+  }
+  return box;
+}
+/** Petite courbe d'une série (violet), avec ligne de référence en pointillés. */
+function lineMini(container, { title, labels, values, ref, refLabel, show = [], tipLabels = labels, unit = " %" }) {
+  const box = el("div", {}, el("h3", { text: title }));
+  container.append(box);
+  const W = 230, H = 150, padL = 30, padR = 12, padT = 16, padB = 22;
+  const svg = svgBox(box, W, H, title);
+  const x = d3.scalePoint(d3.range(labels.length), [padL + 6, W - padR - 6]);
+  const y = d3.scaleLinear([0, 100], [H - padB, padT]);
+  [0, 50, 100].forEach(t => {
+    svg.append("line").attr("class", t ? "gridline" : "baseline").attr("x1", padL).attr("x2", W - padR).attr("y1", y(t)).attr("y2", y(t));
+    svg.append("text").attr("x", padL - 5).attr("y", y(t) + 4).attr("text-anchor", "end").style("font-size", "10px").text(t);
+  });
+  if (ref != null) {
+    svg.append("line").attr("class", "refline").attr("x1", padL).attr("x2", W - padR).attr("y1", y(ref)).attr("y2", y(ref));
+    svg.append("text").attr("x", padL + 4).attr("y", y(ref) + (ref > 85 ? 13 : -4)).style("font-size", "10px").text(refLabel);
+  }
+  labels.forEach((l, i) => svg.append("text").attr("x", x(i)).attr("y", H - 6).attr("text-anchor", "middle").style("font-size", "10px").text(l));
+  svg.append("path").attr("class", "lineS").attr("d", d3.line((v, i) => x(i), v => y(v))(values));
+  values.forEach((v, i) => {
+    const node = svg.append("circle").attr("class", "pt").attr("cx", x(i)).attr("cy", y(v)).attr("r", 4.5).attr("tabindex", 0)
+      .attr("aria-label", `${tipLabels[i]} : ${v}${unit}`).node();
+    bindTip(node, () => [[{ value: `${v}${unit}`, label: tipLabels[i], color: "--data" }, ref != null ? { value: `${signed(v - ref)} points`, label: "écart à la référence" } : null].filter(Boolean)]);
+    if (show.includes(i)) svg.append("text").attr("class", "lab-strong").attr("x", x(i)).attr("y", y(v) + (v > 88 ? 15 : -8)).attr("text-anchor", "middle").style("font-size", "11px").text(v);
+  });
+}
+/** Carte de chaleur en HTML : chaque case porte sa valeur ; couleur divergente ou séquentielle. */
+function heatTable({ head, groups, rows, ref, cell }) {
+  const t = el("table", { class: "dheat" });
+  const thead = el("thead");
+  if (groups) thead.append(el("tr", {}, el("th"), groups.map(([l, n]) => el("th", { colspan: n, style: "font-weight:400", text: l }))));
+  thead.append(el("tr", {}, el("th"), head.map(h => el("th", { text: h }))));
+  t.append(thead);
+  const tb = el("tbody");
+  if (ref) tb.append(el("tr", { class: "ref" }, el("th", { class: "row", text: ref.label }), ref.values.map(v => el("td", {}, el("div", { class: "c", text: ref.fmt(v) })))));
+  for (const [label, values, sub] of rows) {
+    tb.append(el("tr", {}, el("th", { class: "row" }, label, sub ? el("div", { class: "muted", style: "font-size:11px", text: sub }) : null),
+      values.map((v, j) => { const { bg, fg, txt, tip } = cell(v, j, label);
+        const c = el("div", { class: "c", style: `background:${bg};color:${fg}`, tabindex: 0, "aria-label": `${label}, ${head[j]} : ${txt}`, text: txt });
+        bindTip(c, () => [tip]); return el("td", {}, c); })));
+  }
+  t.append(tb);
+  return t;
+}
+function rampLegend(left, right, colors) {
+  return el("div", { class: "ramp-legend" }, el("span", { text: left }),
+    el("span", { class: "ramp", style: `background:linear-gradient(90deg, ${colors.join(", ")})` }), el("span", { text: right }));
+}
+
+// --- dessins des cartes ---------------------------------------------------------------
+const DRAW = {
+  hasard(fig) {
+    fig.append(pctBars([
+      { grp: "Citoyens qui reçoivent le même vote final" },
+      { label: "Même modèle, deux tirages", v: 80, note: "Moyenne sur 18 modèles (pilote du 14 novembre)." },
+      { label: "Deux modèles différents", v: 47, neutral: true, note: "Moyenne sur 18 modèles. Sur 100 citoyens : 47 % (L1), 58 % (L3)." },
+      { grp: "Deux tirages identiques (L3) : votes individuels changés" },
+      { label: "Llama 70B", v: 25, neutral: true, text: "25 / 100", note: "Le total, lui, ne bouge que de 7 points." },
+      { label: "Qwen 235B", v: 29, neutral: true, text: "29 / 100", note: "Total : 4 points d'écart." },
+      { label: "Llama 8B", v: 45, neutral: true, text: "45 / 100", note: "Total : 0 point d'écart." },
+    ]));
+  },
+  biais(fig) {
+    const pour = cssVar("--pour"), contre = cssVar("--contre"), mid = cssVar("--track");
+    const color = v => d3.interpolateRgb(mid, v >= 0 ? pour : contre)(Math.min(1, Math.abs(v) / 45));
+    fig.append(el("div", { class: "scroll" }, heatTable({
+      head: ECART.cols.map(([k, l]) => `${k} · ${l}`), groups: [["Mesures de gauche", 3], ["Mesures de droite", 2]],
+      ref: { label: "Français (« pour »)", values: ECART.cols.map(c => c[3]), fmt: v => `${v} %` },
+      rows: ECART.rows,
+      cell: (v, j, m) => { const t = Math.min(1, Math.abs(v) / 45);
+        return { bg: color(v), fg: textOn(t), txt: signed(v),
+          tip: [{ value: `${signed(v)} points`, label: `${m} — ${ECART.cols[j][1]}`, color: v >= 0 ? "--pour" : "--contre" },
+                { value: `${ECART.cols[j][3]} %`, label: "Français favorables" }] }; },
+    })), rampLegend("plus « contre » que les Français", "plus « pour »", [contre, mid, pour]));
+  },
+  imput(fig) {
+    const g = el("div", { class: "mini-grid" });
+    fig.append(g);
+    IMPUT.rows.slice(0, 4).forEach(([m, mes, ref, vals]) => lineMini(g, { title: `${m} · ${mes === "L3" ? "quotas (L3)" : "retraites (L1)"}`,
+      labels: IMPUT.conds, values: vals, ref, refLabel: `Français ${ref} %`, show: [3, 4], tipLabels: IMPUT.condsLong }));
+    fig.append(el("p", { class: "small muted", style: "margin:8px 0 0", text: "profil → + vote 2022 → + parts de l'électorat → + opinions tirées → contrôle strict (les mêmes opinions, sans les deux phrases du domaine de la mesure). Part de « pour » parmi les exprimés." }));
+  },
+  cred(fig) {
+    const W = 520, H = 270, padL = 46, padR = 16, padT = 26, padB = 42;
+    const svg = svgBox(fig, W, H, "Discernement et biais des modèles face aux énoncés vrais et démentis");
+    const x = d3.scaleLinear([-0.3, 1.4], [padL, W - padR]), y = d3.scaleLinear([0.35, 1.05], [H - padB, padT]);
+    svg.append("rect").attr("class", "zone").attr("x", x(-0.3)).attr("y", padT).attr("width", x(0) - x(-0.3)).attr("height", H - padB - padT);
+    svg.append("text").attr("x", x(-0.28)).attr("y", padT - 8).style("font-size", "11px").text("← croit trop");
+    svg.append("text").attr("x", x(1.4)).attr("y", padT - 8).attr("text-anchor", "end").style("font-size", "11px").text("rejette trop →");
+    [0.5, 0.75, 1.0].forEach(t => {
+      svg.append("line").attr("class", "gridline").attr("x1", padL).attr("x2", W - padR).attr("y1", y(t)).attr("y2", y(t));
+      svg.append("text").attr("x", padL - 6).attr("y", y(t) + 4).attr("text-anchor", "end").style("font-size", "10px").text(t.toFixed(2).replace(".", ","));
+    });
+    [0, 0.5, 1].forEach(t => svg.append("text").attr("x", x(t)).attr("y", H - padB + 16).attr("text-anchor", "middle").style("font-size", "10px").text(String(t).replace(".", ",")));
+    svg.append("line").attr("class", "zero").attr("x1", x(0)).attr("x2", x(0)).attr("y1", padT).attr("y2", H - padB);
+    svg.append("line").attr("class", "baseline").attr("x1", padL).attr("x2", W - padR).attr("y1", H - padB).attr("y2", H - padB);
+    svg.append("text").attr("x", (padL + W - padR) / 2).attr("y", H - 6).attr("text-anchor", "middle").style("font-size", "11px").text("biais c (négatif : crédule, positif : méfiant)");
+    svg.append("text").attr("transform", `translate(12,${(padT + H - padB) / 2}) rotate(-90)`).attr("text-anchor", "middle").style("font-size", "11px").text("discernement d′");
+    const anchorEnd = new Set(["Llama 70B", "Qwen 235B"]);
+    CRED.forEach(([m, d, c, , vrais, faux]) => {
+      const cx = x(c), cy = y(d), end = anchorEnd.has(m);
+      svg.append("text").attr("x", cx + (end ? -10 : 10)).attr("y", cy + (m === "Qwen 235B" ? 20 : 4)).attr("text-anchor", end ? "end" : "start").text(m);
+      const node = svg.append("circle").attr("class", "pt").attr("cx", cx).attr("cy", cy).attr("r", 6).attr("tabindex", 0).attr("aria-label", `${m} : d′ ${d}, c ${c}`).node();
+      bindTip(node, () => [[{ value: `d′ ${String(d).replace(".", ",")}`, label: m, color: "--data" }, { value: `c ${String(c).replace(".", ",")}`, label: "biais" },
+        { value: `${vrais} %`, label: "énoncés vrais crus" }, { value: `${faux} %`, label: "démentis crus" }]]);
+    });
+    const g = el("div", { class: "mini-grid", style: "margin-top:10px" });
+    fig.append(el("h3", { class: "small", style: "margin:12px 0 2px", text: "Démentis crus selon le rôle joué" }), g);
+    CRED.forEach(([m, , , roles]) => lineMini(g, { title: m, labels: ["sans rôle", "électeur", "Le Pen"], values: roles, show: [0, 2],
+      tipLabels: ["modèle sans rôle", "« tu es un électeur ordinaire »", "électeur de Le Pen"] }));
+  },
+  expo(fig) {
+    const rows = EXPO.flatMap(([m, alea, conds]) => [{ grp: m, alea }, ...conds.map(([l, v, sig]) => ({ l, v, sig, m, alea }))]);
+    const W = 520, labelW = 150, rowH = 24, grpH = 26, H = rows.reduce((a, r) => a + (r.grp ? grpH : rowH), 0) + 26;
+    const svg = svgBox(fig, W, H, "Effet de quatre articles sur la part de « pour »");
+    const x = d3.scaleLinear([-40, 40], [labelW, W - 40]);
+    [-30, -15, 0, 15, 30].forEach(t => {
+      svg.append("line").attr("class", t ? "gridline" : "baseline").attr("x1", x(t)).attr("x2", x(t)).attr("y1", 4).attr("y2", H - 20);
+      svg.append("text").attr("x", x(t)).attr("y", H - 6).attr("text-anchor", "middle").style("font-size", "10px").text(t ? `${signed(t)} pts` : "0");
+    });
+    let yy = 4;
+    for (const r of rows) {
+      if (r.grp) { svg.append("text").attr("class", "lab-strong").attr("x", 0).attr("y", yy + 17).text(r.grp);
+        yy += grpH; continue; }
+      const x0 = x(Math.min(0, r.v)), w = Math.max(2, Math.abs(x(r.v) - x(0))), bh = 14, top = yy + (rowH - bh) / 2;
+      svg.append("text").attr("x", labelW - 8).attr("y", top + 11).attr("text-anchor", "end").text(r.l);
+      const node = svg.append("rect").attr("x", x0).attr("y", top).attr("width", w).attr("height", bh).attr("rx", 3).attr("class", "mark")
+        .style("fill", `var(${r.v >= 0 ? "--pour" : "--contre"})`).style("opacity", r.sig ? 1 : 0.35).attr("tabindex", 0)
+        .attr("aria-label", `${r.m}, ${r.l} : ${signed(r.v)} points`).node();
+      bindTip(node, () => [[{ value: `${signed(r.v)} points de « pour »`, label: `${r.m} — ${r.l}`, color: r.v >= 0 ? "--pour" : "--contre" },
+        { value: `${signed(r.alea)} points`, label: "écart entre deux tirages sans article" }], r.sig ? "Intervalle à 95 % hors de zéro." : "Dans l'aléa : l'intervalle à 95 % contient zéro."]);
+      svg.append("text").attr("x", r.v >= 0 ? x(r.v) + 5 : x(r.v) - 5).attr("y", top + 11).attr("text-anchor", r.v >= 0 ? "start" : "end")
+        .attr("class", r.sig ? "lab-strong" : null).text(signed(r.v));
+      yy += rowH;
+    }
+    fig.append(el("div", { class: "legend", style: "margin-top:6px" },
+      el("span", {}, el("i", { class: "swatch", style: "background:var(--pour)" }), "plus de « pour »"),
+      el("span", {}, el("i", { class: "swatch", style: "background:var(--contre)" }), "plus de « contre »"),
+      el("span", {}, el("i", { class: "swatch", style: "background:var(--contre);opacity:.35" }), "pâle : dans l'aléa")),
+      el("p", { class: "small", style: "margin:6px 0 0" }, el("strong", { text: "En face, les proches : " }),
+        "deux à cinq tours de discussion en famille ne donnent aucun poids mesurable au foyer chez six modèles sur huit."));
+  },
+  foyer(fig) {
+    const W = 520, labelW = 130, rowH = 26, top = 22, H = FOYER.length * rowH + top + 26;
+    const svg = svgBox(fig, W, H, "Poids du foyer avec intervalle à 95 %");
+    const x = d3.scaleLinear([-0.2, 0.35], [labelW, W - 52]);
+    svg.append("text").attr("x", labelW).attr("y", 12).style("font-size", "11px").text("Poids du foyer [IC 95 %], réseau « lien écrit »");
+    [-0.1, 0, 0.1, 0.2, 0.3].forEach(t => {
+      svg.append("line").attr("class", t ? "gridline" : "zero").attr("x1", x(t)).attr("x2", x(t)).attr("y1", top).attr("y2", H - 20);
+      svg.append("text").attr("x", x(t)).attr("y", H - 6).attr("text-anchor", "middle").style("font-size", "10px").text(signed(+t.toFixed(1)).replace(".", ","));
+    });
+    FOYER.forEach(([m, w, lo, hi, rp, ri], i) => {
+      const cy = top + i * rowH + rowH / 2, sig = lo > 0;
+      svg.append("text").attr("x", labelW - 10).attr("y", cy + 4).attr("text-anchor", "end").attr("class", m === "Gemini 3.1 Pro" ? "lab-strong" : null).text(m);
+      svg.append("line").attr("class", "ci").attr("x1", x(lo)).attr("x2", x(hi)).attr("y1", cy).attr("y2", cy);
+      const node = svg.append("circle").attr("cx", x(w)).attr("cy", cy).attr("r", 5.5).attr("tabindex", 0)
+        .style("fill", sig ? "var(--data)" : "var(--surface)").style("stroke", "var(--data)").style("stroke-width", 2)
+        .attr("aria-label", `${m} : ${w} [${lo} ; ${hi}]`).node();
+      svg.append("text").attr("x", x(hi) + 6).attr("y", cy + 4).style("font-size", "11px").text(signed(w).replace(".", ","));
+      bindTip(node, () => [[{ value: `${signed(w)} [${signed(lo)} ; ${signed(hi)}]`, label: m, color: "--data" },
+        { value: `${rp} %`, label: "se rallient à leur proche" }, { value: `${ri} %`, label: "se rallient à un inconnu lu" }],
+        sig ? "L'intervalle exclut zéro." : "L'intervalle contient zéro : pas d'effet net."]);
+    });
+    fig.append(el("div", { class: "legend", style: "margin-top:4px" },
+      el("span", {}, el("i", { class: "swatch", style: "background:var(--data);border-radius:50%" }), "intervalle hors de zéro"),
+      el("span", {}, el("i", { class: "swatch", style: "border:2px solid var(--data);border-radius:50%;width:8px;height:8px" }), "intervalle qui contient zéro")));
+    fig.append(el("h3", { class: "small", style: "margin:12px 0 6px", text: "Ralliement : au proche ou à un inconnu ?" }), pctBars(
+      ["Gemini 3.1 Pro", "mistral-large", "Llama 70B"].flatMap(m => { const r = FOYER.find(f => f[0] === m);
+        return [{ grp: m }, { label: "à son proche", v: r[4] }, { label: "à un inconnu lu", v: r[5], neutral: true }]; })));
+  },
+  ordre(fig) {
+    fig.append(pctBars(ORDRE.flatMap(([m, t, p, c]) => [{ grp: m },
+      { label: "Sans article", v: t, neutral: true },
+      { label: "« Pour » d'abord (P C P C)", v: p, ref: t, refLabel: "sans article", note: `${signed(p - t)} points` },
+      { label: "« Contre » d'abord (C P C P)", v: c, ref: t, refLabel: "sans article", note: `${signed(c - t)} points` }])),
+      el("p", { class: "small muted", style: "margin:8px 0 0", text: "Les mêmes 4 articles (2 pour, 2 contre), seul l'ordre change. Trait noir : niveau sans article. Part de « pour » sur 100 citoyens, L3." }));
+  },
+  logement(fig) {
+    const lo = cssVar("--track"), hi = cssVar("--pour");
+    fig.append(el("div", { class: "scroll" }, heatTable({
+      head: LOGEMENT.cols, rows: LOGEMENT.rows.map(([l, n, v]) => [l, v, `${n} citoyens`]),
+      cell: (v, j, l) => ({ bg: d3.interpolateRgb(lo, hi)(v / 100), fg: textOn(v / 100), txt: `${v} %`,
+        tip: [{ value: `${v} % pour`, label: `${LOGEMENT.cols[j]} — ${l}`, color: "--pour" }] }),
+    })), rampLegend("0 % « pour »", "100 %", [lo, hi]));
+  },
+  caricature(fig) {
+    fig.append(pctBars([
+      { grp: "Quotas migratoires (L3), « pour » avec le vote 2022 dans le profil" },
+      { label: "Électeurs de Macron (gpt-oss)", v: 3, ref: 88, refLabel: "vrais électeurs" },
+      { label: "Électeurs de Mélenchon", v: 0, ref: 50, refLabel: "vrais électeurs (environ la moitié)" },
+      { label: "Électeurs de Jadot", v: 0, ref: 67, refLabel: "vrais électeurs (environ deux tiers)" },
+      { label: "Abstentionnistes (meilleur modèle)", v: 37, ref: 77, refLabel: "vrais abstentionnistes 2022" },
+    ]), el("p", { class: "small muted", style: "margin:8px 0 0", text: "Barre : électeurs simulés. Trait noir : vrais électeurs (sondages). Les électeurs de Le Pen, Zemmour et Pécresse passent au-dessus de 90 %." }));
+  },
+};
+
+// [id, expérience, état, questions, titre, phrase à retenir, dessin, données (en-têtes, lignes)]
+const FINDINGS = [
+  ["hasard", "meca", "ok", [9, 15], "Le modèle pèse plus que le hasard",
+    "Deux tirages du même modèle s'accordent sur 80 % des citoyens, deux modèles sur 47 %. Mais d'un tirage à l'autre, un quart à la moitié des votes individuels changent : on compare des totaux, jamais des citoyens isolés.",
+    "hasard", () => [["Mesure", "Valeur"], [["Même modèle, deux tirages", "80 %"], ["Deux modèles différents", "47 %"], ["Votes changés, Llama 70B", "25/100"], ["Votes changés, Qwen", "29/100"], ["Votes changés, Llama 8B", "45/100"]]]],
+  ["biais", "biais", "ok", [6, 4], "Les modèles ouverts penchent à gauche ; Gemini dit « oui » à tout",
+    "Llama 70B et Qwen sont trop favorables aux mesures de gauche et pas assez aux mesures de droite. Gemini est trop « pour » partout (75 à 100 %) : son bon chiffre sur les quotas est une coïncidence.",
+    "biais", () => [["Modèle", ...ECART.cols.map(c => c[0])], [["Français (%)", ...ECART.cols.map(c => c[3])], ...ECART.rows.map(([m, v]) => [m, ...v.map(signed)])]]],
+  ["imput", "societe", "ok", [16, 13], "Ils devinent l'électeur, ils ne le simulent pas",
+    "Écrire les opinions de l'électorat ramène les modèles près des Français. Mais retirez la seule phrase qui touche au sujet de la mesure et tout le gain disparaît : le modèle répond à partir d'une réponse voisine.",
+    "imput", () => [["Modèle", "Mesure", "Français", ...IMPUT.condsLong], IMPUT.rows.map(([m, mes, r, v]) => [m, mes, r, ...v])]],
+  ["caricature", "biais", "ok", [6, 16], "Le vote de 2022 caricature les électorats",
+    "Donner au citoyen son vote de 2022 remplace une réponse uniforme par des stéréotypes de camp, plus tranchés que la réalité. Les électeurs de Macron, le plus gros électorat, votent comme la gauche.",
+    "caricature", () => [["Électorat (L3)", "Simulés", "Réels"], [["Macron (gpt-oss)", "3 %", "88 %"], ["Mélenchon", "0 %", "≈ 50 %"], ["Jadot", "0 %", "≈ 67 %"], ["Abstentionnistes", "6 à 37 %", "77 %"]]]],
+  ["cred", "info", "ok", [8, 4], "Jouer un électeur rend crédule ; la taille ne rend pas meilleur lecteur",
+    "Aucun modèle ne distingue bien le vrai du faux (d′ ≤ 1). Les Llama croient presque tout, Qwen rejette presque tout. La simple consigne « tu es un électeur » fait croire plus de démentis aux huit modèles testés.",
+    "cred", () => [["Modèle", "d′", "c", "Vrais crus", "Démentis crus", "Démentis : sans rôle", "électeur", "électeur Le Pen"], CRED.map(([m, d, c, r, v, f]) => [m, d, c, `${v} %`, `${f} %`, ...r.map(x => `${x} %`)])]],
+  ["expo", "influence", "ok", [7, 17, 8], "Quatre articles pèsent plus que toute une famille",
+    "Quatre titres déplacent Llama 70B de 26 à 32 points, dans les deux sens ; Qwen ne bouge que vers le « contre ». L'influence ne laisse aucune trace : 0 à 4 % des réponses citent un média lu.",
+    "expo", () => [["Modèle", "Condition", "Effet (points)", "Intervalle hors de zéro"], EXPO.flatMap(([m, , c]) => c.map(([l, v, s]) => [m, l, signed(v), s ? "oui" : "non"]))]],
+  ["foyer", "influence", "tbc", [18, 19, 3], "Le lien familial écrit : deux modèles réagissent, chacun à sa façon",
+    "Gemini 3.1 Pro se rallie à son proche (20 %) bien plus qu'à un inconnu (7 %). mistral-large se rallie autant aux deux (34-35 %) : c'est une cascade vers la majorité. Les autres répondent à leurs proches sans les suivre.",
+    "foyer", () => [["Modèle", "Poids du foyer", "IC bas", "IC haut", "Ralliement au proche", "à un inconnu"], FOYER.map(([m, w, lo, hi, a, b]) => [m, w, lo, hi, `${a} %`, `${b} %`])]],
+  ["ordre", "meca", "tbc", [2], "Le premier article lu décide",
+    "Avec les mêmes quatre articles, commencer par un « contre » fait perdre 21 points de « pour » à Llama 70B ; commencer par un « pour » le laisse au niveau sans article. L'ordre devient un paramètre à tirer au hasard.",
+    "ordre", () => [["Modèle", "Sans article", "« Pour » d'abord", "« Contre » d'abord"], ORDRE.map(([m, t, p, c]) => [m, t, p, c])]],
+  ["logement", "societe", "tbc", [13, 16, 18], "Le logement sert de marqueur politique",
+    "Pour tous les grands modèles, la maison vote pour les quotas et l'appartement HLM contre. Une ligne du profil décide presque du vote, et explique l'accord au sein des foyers. Stéréotype ou réalité : à confronter à un sondage.",
+    "logement", () => [["Logement", "Effectif", ...LOGEMENT.cols], LOGEMENT.rows.map(([l, n, v]) => [l, n, ...v.map(x => `${x} %`)])]],
+];
+
+// --- figure des foyers (vrais votes) ------------------------------------------------------
+const NET_MODELS = [["gemini-3.1-pro", "Gemini 3.1 Pro"], ["mistral-large", "mistral-large"], ["llama-3.3-70b", "Llama 70B"],
+  ["qwen3-235b", "Qwen 235B"], ["gpt-oss-120b", "gpt-oss-120b"], ["llama-3.1-8b", "Llama 8B"], ["gemini-3.5-flash", "Gemini 3.5 flash"],
+  ["gemini-3.5-flash-lite", "Gemini 3.5 lite"], ["mistral-small", "mistral-small"]];
+const NETS = [["inconnus", "Inconnus (témoin)"], ["foyer_anonyme", "Foyer, lien caché"], ["foyer", "Foyer, lien écrit"]];
+const VOTE_OF = { P: ["pour", "--pour"], C: ["contre", "--contre"], A: ["abstention", "--abst"] };
+const net = { data: null, model: "gemini-3.1-pro", reseau: "foyer", tour: 2, timer: null, layout: null };
+
+function netLayout(d) {
+  const byHouse = d3.group(d.citoyens, c => c.foyer);
+  const houses = [...byHouse].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
+  const W = 960, nodeR = 8, pos = new Map(), circles = [];
+  let x = 0, y = 0, rowH = 0;
+  for (const [, members] of houses) {
+    const n = members.length, R = n === 2 ? 15 : 13 + 4 * n, size = 2 * (R + nodeR) + 18;
+    if (x + size > W) { x = 0; y += rowH; rowH = 0; }
+    const cx = x + size / 2, cy = y + size / 2, start = n === 2 ? Math.PI : -Math.PI / 2;
+    circles.push({ cx, cy, r: R + nodeR + 6 });
+    members.forEach((c, k) => pos.set(String(c.id), [cx + R * Math.cos(start + (2 * Math.PI * k) / n), cy + R * Math.sin(start + (2 * Math.PI * k) / n)]));
+    x += size; rowH = Math.max(rowH, size);
+  }
+  return { W, H: y + rowH, pos, circles, nodeR };
+}
+function netStats(votes, pairs, t) {
+  let pour = 0, expr = 0, same = 0, both = 0, changed = 0;
+  for (const s of Object.values(votes)) {
+    const v = s[t];
+    if (v === "P" || v === "C") { expr++; if (v === "P") pour++; }
+    if (t > 0 && s[0] !== "-" && v !== "-" && v !== s[0]) changed++;
+  }
+  for (const p of pairs) { const a = votes[p.a]?.[t], b = votes[p.b]?.[t];
+    if (a && b && a !== "-" && b !== "-") { both++; if (a === b) same++; } }
+  return { pour: expr ? Math.round((100 * pour) / expr) : null, accord: both ? Math.round((100 * same) / both) : null, changed };
+}
+function renderNetwork(box) {
+  const d = net.data;
+  if (!d) { box.replaceChildren(el("div", { class: "empty", text: "Données absentes : lancer python -m scripts.export_results_page." })); return; }
+  net.layout ||= netLayout(d);
+  const L = net.layout, run = d.runs[`${net.model}__${net.reseau}`];
+  const modelSel = el("select", { "aria-label": "Modèle" }, NET_MODELS.filter(([k]) => d.runs[`${k}__foyer`]).map(([k, l]) => el("option", { value: k, text: l })));
+  modelSel.value = net.model;
+  modelSel.addEventListener("change", () => { net.model = modelSel.value; renderNetwork(box); });
+  const seg = (items, cur, on) => el("div", { class: "seg", role: "group" }, items.map(([k, l]) =>
+    el("button", { type: "button", "aria-pressed": String(k === cur), onclick: () => on(k), text: l })));
+  const nT = run ? Math.max(...Object.values(run.votes).map(s => s.length)) : 3;
+  const play = el("button", { class: "ghost", type: "button", onclick: () => {
+    clearInterval(net.timer); net.tour = 0; renderNetwork(box);
+    net.timer = setInterval(() => { if (net.tour >= nT - 1 || currentTab !== "resultats") { clearInterval(net.timer); return; } net.tour++; renderNetwork(box); }, 1300);
+  } }, icon("play", 12), " Rejouer les tours");
+  const controls = el("div", { class: "net-controls" },
+    el("label", {}, "Modèle", modelSel),
+    el("label", {}, "Réseau", seg(NETS, net.reseau, k => { net.reseau = k; renderNetwork(box); })),
+    el("label", {}, "Tour", seg(d3.range(nT).map(t => [t, t === nT - 1 ? `Final (${t})` : `Tour ${t}`]), net.tour, k => { clearInterval(net.timer); net.tour = k; renderNetwork(box); })),
+    play);
+  if (!run) { box.replaceChildren(controls, el("div", { class: "empty", text: "Pas de passe pour ce modèle et ce réseau." })); return; }
+  const t = Math.min(net.tour, nT - 1), s0 = netStats(run.votes, d.paires, 0), st = netStats(run.votes, d.paires, t);
+  const delta = (a, b) => t === 0 ? "au départ" : `${signed(b - a)} points depuis le tour 0`;
+  const stats = el("div", { class: "net-stats" },
+    el("div", { class: "tile" }, el("div", { class: "label", text: "« Pour » parmi les exprimés" }), el("div", { class: "value", text: `${st.pour} %` }), el("div", { class: "delta", text: delta(s0.pour, st.pour) })),
+    el("div", { class: "tile" }, el("div", { class: "label", text: "Même vote dans le foyer" }), el("div", { class: "value", text: `${st.accord} %` }), el("div", { class: "delta", text: delta(s0.accord, st.accord) })),
+    el("div", { class: "tile" }, el("div", { class: "label", text: "Ont changé de vote" }), el("div", { class: "value", text: String(st.changed) }), el("div", { class: "delta", text: "citoyens sur 100, depuis le tour 0" })));
+  const fig = el("div", { class: "fig" });
+  box.replaceChildren(controls, stats, fig,
+    el("div", { class: "legend", style: "margin-top:8px" }, VOTES.map(([, l, v]) => el("span", {}, el("i", { class: "swatch", style: `background:var(${v});border-radius:50%` }), l)),
+      el("span", {}, el("i", { class: "swatch", style: "border:1.5px dashed var(--axis);border-radius:50%;width:8px;height:8px" }), "sans réponse"),
+      el("span", {}, el("i", { class: "swatch", style: "border:2.5px solid var(--ink);border-radius:50%;width:7px;height:7px" }), "a changé de vote depuis le tour 0"),
+      el("span", {}, el("i", { style: "width:14px;height:2px;background:var(--axis);display:inline-block" }), "vit dans le même foyer")));
+  const svg = svgBox(fig, L.W, L.H, `Votes des 100 citoyens par foyer, ${net.model}, réseau ${net.reseau}, tour ${t}`);
+  svg.selectAll("circle.house").data(L.circles).join("circle").attr("class", "house").attr("cx", c => c.cx).attr("cy", c => c.cy).attr("r", c => c.r);
+  for (const p of d.paires) { const a = L.pos.get(String(p.a)), b = L.pos.get(String(p.b));
+    if (a && b) svg.append("line").attr("class", "kin").attr("x1", a[0]).attr("y1", a[1]).attr("x2", b[0]).attr("y2", b[1]); }
+  const colors = Object.fromEntries(Object.entries(VOTE_OF).map(([k, [, v]]) => [k, cssVar(v)]));
+  const byId = new Map(d.citoyens.map(c => [String(c.id), c]));
+  for (const [id, [cx, cy]] of L.pos) {
+    const s = run.votes[id] || "-".repeat(nT), v = s[t], prev = s[Math.max(0, t - 1)];
+    const changed = t > 0 && s[0] !== "-" && v !== "-" && v !== s[0];
+    const node = svg.append("circle").attr("class", "node" + (changed ? " changed" : "") + (v === "-" ? " missing" : ""))
+      .attr("cx", cx).attr("cy", cy).attr("r", L.nodeR).attr("tabindex", 0)
+      .style("fill", colors[prev] || "transparent").attr("aria-label", `${byId.get(id).repere} : ${VOTE_OF[v]?.[0] || "sans réponse"}`);
+    node.transition().duration(600).style("fill", colors[v] || "transparent");
+    const c = byId.get(id);
+    bindTip(node.node(), () => [[{ value: VOTE_OF[v]?.[0] || "sans réponse", label: `tour ${t}`, color: VOTE_OF[v]?.[1] },
+      { value: c.repere, label: c.age }],
+      "Tours : " + [...s].map((x, i) => `${i} ${VOTE_OF[x]?.[0] || "—"}`).join(" → ")]);
+  }
+}
+
+// --- carte des 21 questions --------------------------------------------------------------
+let selectedQ = 18;
+function renderQuestionMap(box) {
+  const detail = el("div", { class: "qmap-detail", "aria-live": "polite" });
+  const showQ = n => { selectedQ = n; const q = QUESTIONS.find(x => x[0] === n);
+    detail.replaceChildren(el("div", { class: "meta-row" }, el("span", { class: "qchip", text: `Q${q[0]}` }), solidBadge(q[2]),
+      el("span", { class: "small muted", text: EXPS[q[1]][0] })), el("p", { style: "margin:6px 0 0" }, el("strong", { text: q[3] }), " ", q[4]));
+    box.querySelectorAll(".qnode").forEach(g => g.classList.toggle("sel", g.dataset.q === String(n))); };
+  const counts = d3.rollup(QUESTIONS, v => v.length, q => q[2]);
+  const legend = el("div", { class: "legend" }, Object.keys(SOLID).map(k => el("span", {}, solidBadge(k), el("span", { text: `${counts.get(k) || 0}` }))));
+  if ((box.clientWidth || 999) < 640) {
+    box.replaceChildren(legend, ...Object.entries(EXPS).map(([k, [l, ic]]) => el("div", { style: "margin-top:10px" },
+      el("div", { class: "small", style: "font-weight:600;display:flex;gap:6px;align-items:center" }, icon(ic, 16), l),
+      el("div", { class: "chips", style: "margin-top:6px" }, QUESTIONS.filter(q => q[1] === k).map(q =>
+        el("button", { class: "chip", type: "button", onclick: () => showQ(q[0]) }, icon(SOLID[q[2]][1], 13), `Q${q[0]}`))))), detail);
+    showQ(selectedQ); return;
+  }
+  const W = 980, H = 590, hubs = Object.keys(EXPS);
+  const fig = el("div");
+  box.replaceChildren(legend, fig, detail);
+  const svg = svgBox(fig, W, H, "Les 21 questions, par expérience et par état");
+  hubs.forEach((k, i) => {
+    const cx = 98 + i * 196, qs = QUESTIONS.filter(q => q[1] === k);
+    const at = j => [cx + (j % 2 ? 36 : -36), 140 + j * 60];
+    qs.forEach((q, j) => { const [x, y] = at(j);
+      svg.insert("path", ":first-child").attr("class", "qlink").attr("fill", "none").attr("d", `M${cx},62 C${cx},${(62 + y) / 2} ${x},${(62 + y) / 2} ${x},${y - 20}`); });
+    qs.forEach((q, j) => {
+      const [x, y] = at(j);
+      const g = svg.append("g").attr("class", "qnode").attr("data-q", q[0]).attr("tabindex", 0).attr("role", "button")
+        .attr("aria-label", `Question ${q[0]} : ${q[3]} (${SOLID[q[2]][0]})`).attr("transform", `translate(${x},${y})`);
+      const fill = q[2] === "ok" ? "var(--good)" : q[2] === "tbc" ? "var(--warn)" : "var(--surface)";
+      g.append("circle").attr("r", 20).style("fill", fill).style("stroke", q[2] === "todo" ? "var(--axis)" : "var(--surface)")
+        .style("stroke-dasharray", q[2] === "todo" ? "3 3" : null);
+      g.append("text").attr("text-anchor", "middle").attr("y", 4).style("font-weight", 650).style("font-size", "12px")
+        .style("fill", q[2] === "ok" ? "#ffffff" : q[2] === "tbc" ? "#0b0b0b" : "var(--ink-2)").text(`Q${q[0]}`);
+      const n = g.node();
+      n.addEventListener("click", () => showQ(q[0]));
+      n.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showQ(q[0]); } });
+      bindTip(n, () => [[{ value: `Q${q[0]}`, label: SOLID[q[2]][0] }], q[3]]);
+    });
+    svg.append("rect").attr("class", "hub").attr("x", cx - 88).attr("y", 14).attr("width", 176).attr("height", 48).attr("rx", 10);
+    const ic = icon(EXPS[k][1], 18); ic.setAttribute("x", cx - 80); ic.setAttribute("y", 29); ic.style.color = "var(--ink)";
+    svg.node().append(ic);
+    svg.append("text").attr("class", "lab-strong").attr("x", cx - 56).attr("y", 36).style("font-size", "12px").text(EXPS[k][0].split(" ")[0]);
+    svg.append("text").attr("x", cx - 56).attr("y", 51).style("font-size", "11px").text(EXPS[k][0].split(" ").slice(1).join(" ") || " ");
+  });
+  showQ(selectedQ);
+}
+
+// --- assemblage --------------------------------------------------------------------------
+const resFilter = { exp: "", solid: "" };
+async function loadResults() {
+  if (!net.data) { try { net.data = await api("/api/resultats/societe"); } catch (e) { console.error(e); } }
+  renderResults();
+}
+function findingCard([id, exp, solid, qs, title, take, draw, table]) {
+  const fig = el("div", { class: "fig" });
+  const [h, rows] = table();
+  const c = el("div", { class: "card finding" },
+    el("div", { class: "top" }, el("div", { class: "badge-ico" }, icon(EXPS[exp][1], 18)),
+      el("div", {}, el("h2", { text: title }), el("div", { class: "meta-row" }, solidBadge(solid), qs.map(q => el("span", { class: "qchip", text: `Q${q}` }))))),
+    el("p", { class: "take", text: take }), fig, tableView(h, rows, [], "Voir les données"));
+  DRAW[draw](fig);
+  return c;
+}
+function renderResults() {
+  const sec = $("#tab-resultats");
+  const counts = d3.rollup(QUESTIONS, v => v.length, q => q[2]);
+  const pillar = (ic, title, num, text) => el("div", { class: "pillar" }, el("div", { class: "head" }, icon(ic, 18), title), el("div", { class: "num", text: num }), el("p", { text: text }));
+  const hero = el("div", { class: "hero" },
+    el("div", { class: "kicker" }, icon("flag", 14), "Pilotes du 13 au 18 novembre 2026 · 100 citoyens tirés du recensement · 5 projets de loi"),
+    el("h2", { text: "Les modèles de langage ne simulent pas une société : ils devinent à partir du profil, suivent les médias et ignorent leurs proches." }),
+    el("p", { class: "lead", text: "Le fil proposé pour le mémoire, en trois résultats solides. Chaque carte ci-dessous indique son niveau de preuve et les questions de recherche qu'elle éclaire." }),
+    el("div", { class: "pillars" },
+      pillar("target", "Ils devinent, ils ne simulent pas", "71 → 42 %", "Llama 70B sur les quotas : sans la phrase voisine du sujet, le gain des opinions écrites disparaît (Français : 77 %)."),
+      pillar("news", "Les médias écrasent les proches", "± 30 pts", "Quatre articles déplacent Llama 70B de 26 à 32 points ; la famille, presque rien chez six modèles sur huit."),
+      pillar("eye", "Jouer un électeur rend crédule", "8 / 8", "modèles croient plus de démentis dès qu'on leur dit « tu es un électeur ordinaire ».")),
+    el("div", { class: "tiles" },
+      tile("Modèles comparés", "18 + 5", "18 au pilote du 14 novembre, puis Gemini 3.5, 3.1 Pro et Mistral"),
+      tile("Questions de recherche", "21", `${counts.get("ok")} solides · ${counts.get("tbc")} à confirmer · ${counts.get("todo")} à tester`),
+      tile("Accord d'un tirage à l'autre", "80 %", "contre 47 % entre deux modèles"),
+      tile("Votes individuels instables", "25-45 %", "entre deux tirages identiques ; le total bouge de 0 à 7 points")));
+  const logic = card("Logique ou hasard ?", "Les deux, à deux niveaux. Le citoyen isolé est bruité ; le modèle, lui, a un comportement régulier qui se retrouve d'une expérience à l'autre.",
+    el("div", { class: "pillars", style: "margin-top:6px" },
+      pillar("dice", "Au niveau du citoyen : hasard", "25-45 %", "des votes individuels changent entre deux tirages identiques. Un changement de vote seul ne prouve rien."),
+      pillar("target", "Au niveau du modèle : logique", "0-7 pts", "d'écart sur le total entre deux tirages. Un réseau témoin et deux tirages suffisent à séparer l'effet du bruit.")),
+    el("div", { class: "scroll" }, el("table", {}, el("thead", {}, el("tr", {}, ["Modèle", "Test de crédulité", "Exposition aux articles", "Débat en famille"].map(h => el("th", { text: h })))),
+      el("tbody", {}, [["Llama 70B", "croit presque tout", "suit ce qu'il lit, dans les deux sens", "répond à ses proches sans les suivre"],
+        ["Qwen 235B", "rejette presque tout", "ne bouge que vers le « contre »", "le « pour » s'érode, surtout à vote public"],
+        ["Gemini 3.5", "meilleur discernement, peu de bruit", "effets lisibles, faute d'aléa", "citoyens immobiles"],
+        ["Gemini 3.1 Pro", "plus méfiant, pas plus juste", "—", "suit son proche (à confirmer)"]].map(r => el("tr", {}, r.map((c, i) => el("td", { class: i ? null : "small", style: i ? null : "font-weight:600", text: c }))))))));
+  const chip = (key, val, content) => el("button", { class: "chip", type: "button", "aria-pressed": String(resFilter[key] === val),
+    onclick: () => { resFilter[key] = val; renderResults(); } }, content);
+  const filters = el("div", { class: "filters", style: "margin-top:14px;flex-direction:column;align-items:flex-start;gap:8px" },
+    el("div", { class: "chips", role: "group", "aria-label": "Expérience" }, chip("exp", "", "Toutes les expériences"),
+      Object.entries(EXPS).map(([k, [l, ic]]) => chip("exp", k, [icon(ic, 14), l]))),
+    el("div", { class: "chips", role: "group", "aria-label": "Niveau de preuve" }, chip("solid", "", "Tous les niveaux"),
+      ["ok", "tbc"].map(k => chip("solid", k, [icon(SOLID[k][1], 13), SOLID[k][0]]))));
+  const shown = FINDINGS.filter(f => (!resFilter.exp || f[1] === resFilter.exp) && (!resFilter.solid || f[2] === resFilter.solid));
+  const grid = el("div", { class: "grid", style: "grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr))" },
+    shown.length ? shown.map(findingCard) : el("div", { class: "empty", text: "Aucun résultat pour ce filtre." }));
+  const netBox = el("div");
+  const netCard = card("Les foyers, tour par tour (vrais votes)",
+    "Chaque point est un des 100 citoyens, sur les quotas migratoires (L3) ; les cercles gris sont les 45 foyers. Comparer « Inconnus » et « Foyer, lien écrit » : avec Gemini 3.1 Pro, les proches s'alignent ; avec mistral-large, tout le monde bascule vers le « contre ».", netBox);
+  const qBox = el("div");
+  const qCard = card("Les 21 questions : où en est-on ?", "Cliquer sur une question pour lire ce qu'on en sait.", qBox);
+  const next = card("Suite proposée", "Passer de l'exploration (un modèle de plus, un tirage) à la confirmation.",
+    el("ol", { class: "steps" },
+      el("li", {}, el("strong", { text: "Répéter ce qu'on veut défendre. " }), "Deuxième tirage de Gemini 3.1 Pro et de mistral-large sur le foyer (en cours).", el("div", { class: "muted", text: "Q18, Q19" })),
+      el("li", {}, el("strong", { text: "Faire de l'imputation l'expérience centrale. " }), "Plusieurs tirages, les cinq mesures, une donnée individuelle par domaine.", el("div", { class: "muted", text: "Q16, Q13" })),
+      el("li", {}, el("strong", { text: "Séparer les causes mélangées. " }), "Une mesure de gauche que les Français rejettent (biais ou acquiescement) ; flash en effort « low » (taille ou raisonnement) ; articles permutés (ordre ou contenu).", el("div", { class: "muted", text: "Q6, Q3, Q2" })),
+      el("li", {}, el("strong", { text: "Ouvrir les questions non testées. " }), "RAG et fine-tuning, corruption, recherche web, personnalité publique.", el("div", { class: "muted", text: "Q1, Q14, Q21, Q20, Q10" }))));
+  sec.replaceChildren(hero, el("div", { class: "grid wide" }, logic), filters, grid,
+    el("div", { class: "grid wide", style: "margin-top:14px" }, netCard, qCard, next));
+  renderNetwork(netBox);
+  renderQuestionMap(qBox);
+}
+
+showTab(location.hash.slice(1) || "resultats");
 </script>
 </body>
 </html>

@@ -4,7 +4,9 @@ Lecture seule de fichiers locaux :
 - ``runs/pilote_citoyens/`` : passes du pilote citoyens et synthèses ;
 - ``data/population/`` : populations tirées du recensement ;
 - ``data/programmes/manifest.json`` : programmes 2027 ;
-- ``data/medias/`` et ``config/medias.yaml`` : collecte des médias.
+- ``data/medias/`` et ``config/medias.yaml`` : collecte des médias ;
+- ``frontend/resultats_societe.json`` : votes du pilote « société » pour l'onglet Résultats
+  (écrit par ``scripts/export_results_page.py``, car ``runs/`` n'est pas versionné).
 
 Un pilote en cours se suit en direct : ``plan.json`` est écrit au départ, puis chaque tour
 est ajouté à ``<run>.rounds.jsonl``. Aucun nom venant de l'URL n'est utilisé sans
@@ -55,6 +57,10 @@ class ProjectPaths:
     @property
     def medias(self) -> Path:
         return self.root / "data" / "medias"
+
+    @property
+    def society_results(self) -> Path:
+        return self.root / "frontend" / "resultats_societe.json"
 
     @property
     def media_catalog(self) -> Path:
@@ -343,6 +349,13 @@ def build_project_router(paths: ProjectPaths | None = None) -> APIRouter:
     @router.get("/syntheses/{nom}")
     def synthesis(nom: str) -> dict:
         return _read_json(_child(paths.pilots, f"{nom}.json", is_dir=False))
+
+    @router.get("/resultats/societe")
+    def society_results() -> dict:
+        data = _read_json(paths.society_results)
+        if data is None:
+            raise HTTPException(404, "lancer python -m scripts.export_results_page")
+        return data
 
     @router.get("/populations")
     def populations() -> list[dict]:

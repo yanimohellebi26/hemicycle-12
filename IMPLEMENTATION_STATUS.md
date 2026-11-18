@@ -380,3 +380,15 @@ DeepSeek ou OpenAI.
 - **Coûts.** Vertex, estimation LiteLLM : 23,1 $ ce jour, environ 31,7 $ depuis le 17 novembre (débit réel du crédit d'essai à vérifier). OpenRouter : environ 0,35 $ restants sur 15. Mistral : environ 4,95 $ (small 0,41 $, large 4,53 $).
 - **Attentes en arrière-plan.** `pgrep -f "run_xxx_pilot"` dans une boucle d'attente se trouve lui-même (le motif est dans sa propre ligne de commande) et ne se termine jamais. Utiliser `pgrep -f "[r]un_xxx_pilot"`.
 - **Résultat.** Gemini dit « oui » à presque tout (75-100 % de « pour » sur les cinq mesures) ; le logement sert de marqueur politique à tous les grands modèles ; Gemini 3.1 Pro est le premier modèle chez qui le lien familial écrit fait changer des votes vers le proche ; chez mistral-large, le même lien déclenche une cascade vers la majorité (« pour » 29 % → 7 %) sans préférence pour le proche ; la taille ne donne pas le discernement ; l'ordre de lecture d'articles mixtes décide du sens de l'effet. Lecture dans QUESTIONS_DE_RECHERCHE.md, « Cinq mesures, Gemini Pro, Mistral, lectures mixtes ».
+
+## Onglet « Résultats » du tableau de bord — 18 novembre 2026
+
+- **But.** Présenter les résultats des pilotes (13-18 novembre) sous une forme lisible et présentable, ouverte par défaut sur `/projet`.
+- **Contenu** (`frontend/projet.html`, onglet `#resultats`) :
+  - thèse du mémoire et trois résultats solides, avec chiffres clés ;
+  - « Logique ou hasard ? » : bruit au niveau du citoyen, régularité au niveau du modèle, profils croisés des modèles ;
+  - neuf cartes de résultats, filtrables par expérience et par niveau de preuve (solide / à confirmer), chacune avec ses questions, son graphique et ses données : accord entre tirages, carte de chaleur des écarts aux Français sur les cinq mesures, imputation (courbes par condition), caricature des électorats, crédulité (carte d′ / c et effet du rôle), effet des articles (barres divergentes, effets dans l'aléa en pâle), poids du foyer (intervalles à 95 %) et ralliements, ordre des articles, logement ;
+  - figure des 100 citoyens par foyer avec leurs vrais votes, par modèle, réseau et tour, avec relecture animée des tours ;
+  - carte des 21 questions par expérience et par état, cliquable ; suite proposée.
+- **Données.** Les chiffres des cartes viennent de QUESTIONS_DE_RECHERCHE.md. Les votes de la figure des foyers sont exportés par `scripts/export_results_page.py` dans `frontend/resultats_societe.json` (versionné, car `runs/` ne l'est pas) et servis par `GET /api/resultats/societe`. À relancer après chaque nouvelle passe société sur les mêmes citoyens.
+- **Tests.** `tests/test_export_results_page.py`, `test_society_results_are_served_once_exported`.

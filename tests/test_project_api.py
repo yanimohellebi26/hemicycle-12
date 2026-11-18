@@ -155,3 +155,12 @@ def test_programmes_and_medias(client):
 ])  # fmt: skip
 def test_unknown_or_unsafe_names_are_404(client, path):
     assert client.get(path).status_code == 404
+
+
+def test_society_results_are_served_once_exported(client, tmp_path):
+    assert client.get("/api/resultats/societe").status_code == 404
+    write_json(
+        tmp_path / "frontend" / "resultats_societe.json",
+        {"runs": {"m__foyer": {"votes": {"1": "PC"}}}},
+    )
+    assert client.get("/api/resultats/societe").json()["runs"]["m__foyer"]["votes"] == {"1": "PC"}
