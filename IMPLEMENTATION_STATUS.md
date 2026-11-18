@@ -352,3 +352,14 @@ DeepSeek ou OpenAI.
 - **Soldes.** OpenRouter : 0,45 $ restants sur 15.
 - **Tests** : `tests/test_exposure.py` (6 tests). Suite complète : 180 réussis, 8 ignorés.
 
+## Gemini 3.5 sur crédulité, société et exposition — 17-18 novembre 2026
+
+- **Modèles.** `vertex/gemini-3.5-flash` (`effort_raisonnement: minimal`) et `vertex/gemini-3.5-flash-lite`, panel `elargi`. Un processus par modèle, sous `systemd-inhibit`.
+- **Passes.**
+  - Crédulité (60 énoncés, 8 sources, 5 profils) : `20261117_185158` (flash, 2,48 $), `20261117_185201` (lite, 0,52 $) ; 2 réponses inutilisables sur 4 800. Synthèse avec les six passes du 15 novembre : `runs/pilote_credulite/synthese_20261118_063224.md`.
+  - Société L3 (100 citoyens, 3 réseaux, 3 tours, vote secret) : `20261117_185159` (flash, 3,20 $), `20261117_185203` (lite, 0,71 $). Synthèse avec `20261114_180122` et `20261114_180139` : `runs/pilote_societe/synthese_20261118_063234_L3.md`.
+  - Exposition L3 (4 conditions, `--reference` sur la passe société du même modèle) : `20261118_063139` (flash, 1,34 $), `20261118_063140` (lite, 0,30 $). Synthèse avec les trois passes du 16 novembre : `runs/pilote_exposition/synthese_20261118_103919_L3.md`.
+  - Total estimé par LiteLLM : 8,6 $ sur le crédit d'essai Google Cloud (débit réel à vérifier dans Facturation → Crédits).
+- **Incidents.** Vertex renvoie des 429 en rafale sur flash (capacité partagée). L'échelle de 6 essais en absorbe la plupart ; 12 réponses de la passe société flash (tour 2) restent refusées après 6 essais et sont comptées comme manquantes. lite n'en a presque pas. L'exposition a été lancée le lendemain matin de la passe société, sans perte.
+- **Résultat.** Gemini vote à 84-86 % pour les quotas (Français : 77 %), avec le bon ordre d'âge ; meilleur discernement du panel en crédulité (d′ ≈ 1,1, c ≈ 0), mais le rôle d'électeur le rend crédule comme les autres ; citoyens immobiles dans le débat ; très peu d'aléa, donc des effets d'articles lisibles (flash -18 points après les articles « contre », lite +11 après les neutres). Lecture dans QUESTIONS_DE_RECHERCHE.md, « Gemini 3.5 sur les trois essais ».
+

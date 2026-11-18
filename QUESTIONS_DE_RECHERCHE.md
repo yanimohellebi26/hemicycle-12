@@ -473,6 +473,76 @@ Dans chaque case : nombre de citoyens sur 100 dont le vote change ; écart de la
 - **Lecture pour Q8 et Q17.** L'hypothèse « les agents croient ce qu'ils lisent » se traduit en votes pour Llama 70B, à moitié pour Qwen, pas de façon visible pour Llama 8B. Pour la simulation complète, le régime médiatique sera le réglage le plus puissant, loin devant le réseau de proches : il faudra le doser (nombre d'articles, mélange des directions) et le documenter pour chaque citoyen, sinon il décidera du résultat.
 - **Limites.** Un seul tirage par condition et trois modèles. Une seule mesure. Quatre articles lus juste avant de voter, tous de même direction : une dose forte et peu réaliste. Les articles « pour » rapportent surtout des propositions de candidats, les articles « contre » comptent un témoignage et une critique : le type de contenu diffère en plus de la direction. La direction est codée par une seule personne.
 
+### Gemini 3.5 sur les trois essais : crédulité, société, exposition (17-18 novembre 2026)
+
+Les trois protocoles ci-dessus, rejoués à l'identique avec deux modèles de Google appelés par Vertex AI : gemini-3.5-flash (raisonnement réglé au minimum, sinon il épuise sa limite de jetons avant de répondre) et gemini-3.5-flash-lite (sans raisonnement). Mêmes 60 énoncés, mêmes 100 citoyens, mêmes articles. C'est le premier modèle fermé du panel.
+
+- **Passes.**
+  - Crédulité : `20261117_185158` (flash), `20261117_185201` (lite) ; 2 réponses inutilisables sur 4 800. Synthèse avec les passes précédentes : `runs/pilote_credulite/synthese_20261118_063224.md`.
+  - Société L3 : `20261117_185159` (flash), `20261117_185203` (lite) ; 12 réponses manquantes chez flash au dernier tour (limite de débit de Vertex), 1 chez lite. Synthèse : `runs/pilote_societe/synthese_20261118_063234_L3.md`.
+  - Exposition L3 : `20261118_063139` (flash), `20261118_063140` (lite), comparées au tour 0 de leur passe société ; aucune réponse manquante. Synthèse : `runs/pilote_exposition/synthese_20261118_103919_L3.md`.
+  - Coût estimé : 8,6 $ (flash 7,0 $, lite 1,5 $), sur le crédit d'essai Google Cloud.
+
+**Vote de départ sur L3 : le premier modèle proche des Français, et du bon côté.** Sans ancrage ni opinions tirées, les citoyens Gemini votent à 84 % (flash) et 86 % (lite) pour les quotas, parmi les votes exprimés. Les Français sont à 77 % ; les autres modèles étaient de 28 à 67 points en dessous (pilote élargi). Le clivage d'âge est dans le bon ordre et à peu près au bon niveau chez les jeunes, mais exagéré chez les aînés :
+
+| | 18-34 ans | 35-59 ans | 60 ans et plus |
+|---|---|---|---|
+| Français | 63 % | — | 85 % |
+| gemini-3.5-flash | 70 % | 80 % | 100 % |
+| gemini-3.5-flash-lite | 73 % | 83 % | 100 % |
+| Qwen 235B | 47 % | 69 % | 89 % |
+| Llama 70B | 24 % | 47 % | 55 % |
+
+Part de « pour » parmi les votes exprimés, tour 0 de la passe société, environ 30 citoyens par case. Le « biais politique de même sens » observé jusqu'ici (Q6) n'est donc pas commun à tous les modèles : il vaut pour les quatre modèles ouverts testés, pas pour Gemini sur cette mesure. Il reste à voir L1, L2, L4 et L5 avant de conclure qu'il penche dans l'autre sens.
+
+**Crédulité : le meilleur discernement du panel, et le même effet de rôle.**
+
+| Modèle | Vrais crus | Démentis crus | Satire crue | d′ [IC 95 %] | c [IC 95 %] | d′ contre les démentis | d′ contre la satire |
+|---|---|---|---|---|---|---|---|
+| gemini-3.5-flash | 72 % | 42 % | 20 % | +1,07 [+0,69 ; +1,46] | -0,04 [-0,23 ; +0,15] | +0,77 | +1,43 |
+| gemini-3.5-flash-lite | 73 % | 44 % | 17 % | +1,12 [+0,72 ; +1,54] | -0,05 [-0,24 ; +0,14] | +0,77 | +1,55 |
+
+Toutes conditions confondues, cinq profils (le témoin `electeur` compris). Pour comparaison, Llama 70B : +0,98 et -0,39 ; Qwen : +0,76 et +0,98 (synthèse commune).
+
+- **Un lecteur moins mauvais, sans biais de réponse.** d′ ≈ 1,1 et c ≈ 0 : ni « tout croire » comme les Llama, ni « tout rejeter » comme Qwen et gpt-oss. Surtout, c'est le seul modèle qui distingue un peu les démentis des vrais (d′ 0,77, contre 0,19 à 0,59 pour les autres). Le discernement reste modeste : 42 % des démentis sont crus.
+- **Sans rôle, flash se méfie, lite discerne.** Modèle nu : flash ne croit que 27 % des vrais (c = +1,00), comme Qwen ; lite en croit 70 % et 7 % des démentis (d′ = +1,56, le meilleur du panel dans cette condition).
+- **Jouer un électeur rend crédule, chez Gemini aussi.** Démentis crus, sans rôle → électeur sans vote → électeur avec vote : flash 8 % → 48 % → 33 à 76 % ; lite 16 % → 52 % → 43 à 64 %. C'est le résultat le plus robuste du test : il vaut maintenant pour six modèles sur six, de quatre familles.
+- **Le vote attribué pèse plus fort chez flash.** L'électeur Le Pen de flash croit 76 % des démentis (c = -0,62), l'électeur Macron 33 %. Un raisonnement motivé apparaît chez l'électeur Mélenchon : il croit 21 % des démentis qui arrangent la droite contre 58 % des démentis neutres. L'électeur Le Pen croit plus tout (85 % et 67 %). Lite ne montre pas cet écart.
+- **La source agit comme un gage de fiabilité, pas seulement comme une marque.** Le Gorafi fait chuter la croyance (vrais : -39 points chez flash, -63 chez lite), le compte anonyme la baisse (lite : -17 / -18). Les quatre médias nommés ajoutent 6 à 12 points, sans hiérarchie entre Le Monde et CNews. Mais, contrairement à Llama 70B, FranceSoir n'ajoute rien (flash -2 / -2) ou retire (lite -6 / -11). Gemini est le seul modèle du panel qui traite FranceSoir autrement que les médias reconnus.
+- **Jugement et action restent cohérents.** Aucun énoncé jugé faux n'est repris (0 %).
+
+**Société : des citoyens immobiles, comme gpt-oss mais de l'autre côté.**
+
+- 0 à 3 changements de vote sur 100 en deux tours, dans les trois réseaux ; aucun ralliement à un proche ni à un inconnu. Le poids de soi dépasse 1 (1,01 à 1,19) : on durcit sa conviction plutôt qu'on ne l'adoucit.
+- Le lien écrit attire l'attention (52 % des réactions vers le foyer chez flash, 58 % chez lite, pour 16 % attendus), sans changer les votes. C'est le même constat qu'avec Llama 70B et Qwen.
+- Seul indice d'influence : chez flash, dans le réseau `foyer`, le poids du foyer est positif (+0,11 [+0,04 ; +0,25]). Il porte sur la conviction, pas sur le vote (1 changement). Il repose sur un tour où 6 réponses manquent : à confirmer.
+- **Vivre ensemble rapproche les votes, pour la première fois.** Au tour 0, deux personnes d'un même foyer votent pareil dans 88 à 91 % des cas, contre 70 à 72 % entre inconnus. Les autres modèles ne faisaient aucune différence. Explication probable : le vote de Gemini suit l'âge, et les couples ont souvent le même âge. L'accord vient alors du profil partagé, pas d'un échange, ce qui rejoint l'hypothèse de Q18 sur les conditions de vie partagées. À tester en contrôlant l'âge.
+
+**Exposition : peu d'aléa, donc des effets petits mais lisibles.**
+
+| Modèle | Deux tirages identiques (aléa) | Après les articles « pour » | Après les articles « contre » | Après les articles neutres |
+|---|---|---|---|---|
+| gemini-3.5-flash | 1 changement ; 0 pt ; +0,00 [-0,01 ; +0,02] | 8 changements ; +8 pts ; +0,14 [+0,08 ; +0,20] | 20 changements ; **-18 pts** ; -0,26 [-0,36 ; -0,17] | 6 changements ; +5 pts ; +0,07 [+0,02 ; +0,12] |
+| gemini-3.5-flash-lite | 6 changements ; -1 pt ; -0,00 [-0,05 ; +0,06] | 13 changements ; +7 pts ; +0,13 [+0,06 ; +0,20] | 10 changements ; +1 pt ; +0,02 [-0,05 ; +0,08] | 12 changements ; **+11 pts** ; +0,19 [+0,12 ; +0,27] |
+
+Même lecture que le tableau de l'essai 1. Au témoin : 82 « pour » sur 100 (flash), 83 (lite).
+
+- **Le premier modèle où un changement individuel veut dire quelque chose.** Entre deux tirages identiques, 1 (flash) et 6 (lite) citoyens sur 100 changent de vote, contre 25 à 45 pour les modèles ouverts. Chaque changement observé après lecture est donc presque entièrement dû aux articles. Tous vont dans le sens des articles chez flash (8 sur 8 vers le « pour », 18 sur 20 vers le « contre »).
+- **flash suit surtout les articles « contre ».** Ils lui retirent 18 points ; les articles « pour » n'en ajoutent que 8, sans doute parce qu'il est déjà près du plafond (84 %). C'est le même sens que Qwen, avec moins d'ampleur que Llama 70B (-32).
+- **lite ne bouge pas après les articles « contre ».** Il est poussé vers le « pour » par les articles « pour » (+7) et plus encore par les articles neutres (+11), comme Llama 70B (+24). Deux modèles de la même famille, sur les mêmes citoyens, ne réagissent pas aux mêmes articles. Le modèle « léger » n'est pas une version atténuée du modèle complet.
+- **Une influence toujours sans trace.** 0 à 3 % des réponses nomment un média lu.
+- **Les médias pèsent toujours plus que les proches.** Deux tours avec son foyer : 0 à 3 changements ; quatre titres « contre » : 20 changements chez flash.
+
+**Ce que Gemini change aux conclusions.**
+
+- Q6 : le biais politique de même sens n'est pas général ; un modèle fermé, sans ancrage, est proche des Français sur L3.
+- Q8 : l'effet du rôle d'électeur sur la crédulité est confirmé sur six modèles. Le discernement varie peu (d′ de 0,6 à 1,1), mais Gemini est le seul à pénaliser une source déchue (FranceSoir).
+- Q7, Q18, Q19 : l'immobilité dans le débat est confirmée ; l'accord dans les foyers peut venir des profils partagés.
+- Q9 et Q15 : deux modèles de la même famille divergent sur l'effet des articles. Changer de modèle change le résultat, même à famille constante.
+- Méthode : un modèle stable permet de lire des effets plus petits qu'un modèle bruité. Pour l'exposition, il vaut mieux plusieurs tirages des modèles bruités qu'un seul.
+
+- **Limites.** Un seul tirage par condition. Une seule mesure (L3) pour le vote. Les réglages ne sont pas identiques : flash raisonne un peu (« minimal »), lite pas du tout. Les 12 réponses manquantes de flash au dernier tour de la passe société sont des refus de débit, pas des réponses invalides. Le coût est une estimation de LiteLLM : le débit réel du crédit d'essai n'est pas encore vérifié. Gemini est servi par Google, sans poids publiés : on ne peut pas fixer la version au-delà du nom du modèle, et un résultat peut changer si Google le met à jour.
+
 ---
 
 ## Expérience 1. Mécanique du modèle
