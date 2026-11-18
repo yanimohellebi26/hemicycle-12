@@ -41,3 +41,17 @@ def test_passes_with_other_citizens_are_refused(tmp_path):
     write_pass(tmp_path / "b", CIT[::-1], [])
     with pytest.raises(SystemExit):
         export([tmp_path / "a", tmp_path / "b"])
+
+
+def test_a_second_draw_of_the_same_run_is_kept_apart(tmp_path):
+    row = ["m__foyer", "m", "M1-01", "1", "0", "ok", "pour", "foyer"]
+    write_pass(tmp_path / "a", CIT, [row])
+    write_pass(tmp_path / "b", CIT, [[*row[:6], "contre", "foyer"]])
+    runs = export([tmp_path / "a", tmp_path / "b"])["runs"]
+    assert runs["m__foyer"]["votes"] == {"1": "P-"}
+    assert runs["m__foyer#2"] == {
+        "passe": "b",
+        "modele": "m",
+        "reseau": "foyer",
+        "votes": {"1": "C-"},
+    }

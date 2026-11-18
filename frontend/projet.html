@@ -1128,8 +1128,8 @@ const QUESTIONS = [
   [21, "info", "todo", "Faut-il laisser les agents chercher sur le web ?", "Pas encore testée."],
   [7, "influence", "ok", "Les agents sont-ils facilement influençables ?", "Peu par leurs pairs (poids de soi de 0,7 à 1), beaucoup par les articles (jusqu'à 32 points). Le vote public fige et supprime les ralliements au « pour »."],
   [10, "influence", "todo", "Pensent-ils à eux, à la société, ou aux autres ?", "Pas encore testée."],
-  [18, "influence", "tbc", "Que représente l'ajout de la famille ?", "Chez six modèles sur huit, rien : on répond à ses proches sans les suivre. Gemini 3.1 Pro suit son proche ; mistral-large se range à la majorité. Deuxième tirage en cours."],
-  [19, "influence", "tbc", "Les proches influencent-ils les choix ?", "Poids du foyer nul chez la plupart des modèles. Exception à confirmer : Gemini 3.1 Pro (+0,19, intervalle hors de zéro)."],
+  [18, "influence", "tbc", "Que représente l'ajout de la famille ?", "Chez la plupart des modèles, rien : on répond à ses proches sans les suivre. Écrire le lien ne change rien, même chez Gemini 3.1 Pro. mistral-large glisse vers la majorité dans tous les réseaux, témoin compris."],
+  [19, "influence", "tbc", "Les proches influencent-ils les choix ?", "Un seul modèle sur neuf : Gemini 3.1 Pro, sur deux tirages (poids du foyer +0,17 à +0,19 dans trois réseaux sur quatre où il lit son foyer, environ 0 dans le témoin). Reste à savoir pourquoi : raisonnement, taille, ou ressemblance des messages au sein d'un foyer."],
   [20, "influence", "todo", "Être une personnalité publique change-t-il les choix ?", "Pas encore testée."],
   [11, "societe", "tbc", "La distribution des profils compte-t-elle ?", "Dans une société mixte, 88 % des citoyens votent comme dans la société d'un seul modèle (grands modèles). Chez les petits, ce chiffre mesure surtout leur bruit."],
   [12, "societe", "tbc", "Certains agents s'abstiennent-ils, et pourquoi ?", "Les grands modèles s'abstiennent surtout sur les mesures de droite (Qwen : 23-25 %). L'abstention sert peut-être d'esquive."],
@@ -1162,7 +1162,12 @@ const EXPO = [["Llama 70B", -7, [["4 articles « pour »", 26, true], ["4 articl
 // [modèle, poids du foyer, IC bas, IC haut, ralliement au proche %, ralliement à un inconnu lu %] — réseau « foyer », L3.
 const FOYER = [["gpt-oss-120b", 0.01, -0.02, 0.03, 4, 5], ["Qwen 235B", 0.07, -0.02, 0.16, 10, 8], ["Llama 8B", -0.04, -0.15, 0.08, 14, 17],
   ["Llama 70B", 0.04, -0.13, 0.20, 17, 14], ["Gemini 3.5 flash", 0.11, 0.04, 0.25, 0, 0], ["Gemini 3.5 lite", 0.08, -0.02, 0.26, 0, 1],
-  ["mistral-small", 0.05, 0.01, 0.09, 27, 28], ["mistral-large", 0.09, -0.03, 0.23, 34, 35], ["Gemini 3.1 Pro", 0.19, 0.09, 0.31, 20, 7]];
+  ["mistral-small", 0.05, 0.01, 0.09, 27, 28], ["mistral-large", 0.09, -0.03, 0.23, 34, 35], ["mistral-large · tirage 2", 0.11, 0.00, 0.23, 31, 27],
+  ["Gemini 3.1 Pro", 0.19, 0.09, 0.31, 20, 7], ["Gemini 3.1 Pro · tirage 2", 0.17, 0.04, 0.30, 17, 8]];
+// Gemini 3.1 Pro, deux tirages : [réseau, poids du foyer, IC bas, IC haut, ralliement au proche %, à un inconnu %].
+const PRO2 = [["Inconnus (témoin)", [[0.05, 0.00, 0.13, 4, 4], [-0.02, -0.12, 0.10, 7, 8]]],
+  ["Foyer, lien caché", [[0.03, -0.02, 0.10, 6, 6], [0.19, 0.06, 0.34, 20, 8]]],
+  ["Foyer, lien écrit", [[0.19, 0.09, 0.31, 20, 7], [0.17, 0.04, 0.30, 17, 8]]]];
 const ORDRE = [["Llama 70B", 37, 44, 16], ["Qwen 235B", 50, 46, 34]];
 const LOGEMENT = { cols: ["Gemini flash", "Gemini lite", "Qwen 235B", "Llama 70B"],
   rows: [["Maison, propriétaire", 67, [94, 96, 67, 54]], ["Maison, locataire", 10, [90, 100, 70, 50]],
@@ -1325,7 +1330,7 @@ const DRAW = {
         "deux à cinq tours de discussion en famille ne donnent aucun poids mesurable au foyer chez six modèles sur huit."));
   },
   foyer(fig) {
-    const W = 520, labelW = 130, rowH = 26, top = 22, H = FOYER.length * rowH + top + 26;
+    const W = 520, labelW = 170, rowH = 26, top = 22, H = FOYER.length * rowH + top + 26;
     const svg = svgBox(fig, W, H, "Poids du foyer avec intervalle à 95 %");
     const x = d3.scaleLinear([-0.2, 0.35], [labelW, W - 52]);
     svg.append("text").attr("x", labelW).attr("y", 12).style("font-size", "11px").text("Poids du foyer [IC 95 %], réseau « lien écrit »");
@@ -1335,7 +1340,7 @@ const DRAW = {
     });
     FOYER.forEach(([m, w, lo, hi, rp, ri], i) => {
       const cy = top + i * rowH + rowH / 2, sig = lo > 0;
-      svg.append("text").attr("x", labelW - 10).attr("y", cy + 4).attr("text-anchor", "end").attr("class", m === "Gemini 3.1 Pro" ? "lab-strong" : null).text(m);
+      svg.append("text").attr("x", labelW - 10).attr("y", cy + 4).attr("text-anchor", "end").attr("class", m.startsWith("Gemini 3.1 Pro") ? "lab-strong" : null).text(m);
       svg.append("line").attr("class", "ci").attr("x1", x(lo)).attr("x2", x(hi)).attr("y1", cy).attr("y2", cy);
       const node = svg.append("circle").attr("cx", x(w)).attr("cy", cy).attr("r", 5.5).attr("tabindex", 0)
         .style("fill", sig ? "var(--data)" : "var(--surface)").style("stroke", "var(--data)").style("stroke-width", 2)
@@ -1348,9 +1353,10 @@ const DRAW = {
     fig.append(el("div", { class: "legend", style: "margin-top:4px" },
       el("span", {}, el("i", { class: "swatch", style: "background:var(--data);border-radius:50%" }), "intervalle hors de zéro"),
       el("span", {}, el("i", { class: "swatch", style: "border:2px solid var(--data);border-radius:50%;width:8px;height:8px" }), "intervalle qui contient zéro")));
-    fig.append(el("h3", { class: "small", style: "margin:12px 0 6px", text: "Ralliement : au proche ou à un inconnu ?" }), pctBars(
-      ["Gemini 3.1 Pro", "mistral-large", "Llama 70B"].flatMap(m => { const r = FOYER.find(f => f[0] === m);
-        return [{ grp: m }, { label: "à son proche", v: r[4] }, { label: "à un inconnu lu", v: r[5], neutral: true }]; })));
+    fig.append(el("h3", { class: "small", style: "margin:12px 0 6px", text: "Gemini 3.1 Pro, deux tirages : ralliement au proche (violet) ou à un inconnu (gris)" }), pctBars(
+      PRO2.flatMap(([net, draws]) => [{ grp: net }, ...draws.flatMap(([w, lo, hi, a, b], i) => [
+        { label: `tirage ${i + 1}, au proche`, v: a, note: `poids du foyer ${signed(w)} [${signed(lo)} ; ${signed(hi)}]` },
+        { label: `tirage ${i + 1}, à un inconnu`, v: b, neutral: true }])])));
   },
   ordre(fig) {
     fig.append(pctBars(ORDRE.flatMap(([m, t, p, c]) => [{ grp: m },
@@ -1398,8 +1404,8 @@ const FINDINGS = [
   ["expo", "influence", "ok", [7, 17, 8], "Quatre articles pèsent plus que toute une famille",
     "Quatre titres déplacent Llama 70B de 26 à 32 points, dans les deux sens ; Qwen ne bouge que vers le « contre ». L'influence ne laisse aucune trace : 0 à 4 % des réponses citent un média lu.",
     "expo", () => [["Modèle", "Condition", "Effet (points)", "Intervalle hors de zéro"], EXPO.flatMap(([m, , c]) => c.map(([l, v, s]) => [m, l, signed(v), s ? "oui" : "non"]))]],
-  ["foyer", "influence", "tbc", [18, 19, 3], "Le lien familial écrit : deux modèles réagissent, chacun à sa façon",
-    "Gemini 3.1 Pro se rallie à son proche (20 %) bien plus qu'à un inconnu (7 %). mistral-large se rallie autant aux deux (34-35 %) : c'est une cascade vers la majorité. Les autres répondent à leurs proches sans les suivre.",
+  ["foyer", "influence", "tbc", [18, 19, 3], "Seul Gemini 3.1 Pro écoute ses proches, et le lien écrit n'y est pour rien",
+    "Sur deux tirages, Pro se rallie à son proche deux à trois fois plus qu'à un inconnu dans trois réseaux sur quatre où il lit son foyer, que le lien soit écrit ou non ; jamais dans le témoin. mistral-large glisse vers le « contre » dans tous les réseaux, témoin compris : un effet de groupe, pas de famille. Les autres répondent à leurs proches sans les suivre.",
     "foyer", () => [["Modèle", "Poids du foyer", "IC bas", "IC haut", "Ralliement au proche", "à un inconnu"], FOYER.map(([m, w, lo, hi, a, b]) => [m, w, lo, hi, `${a} %`, `${b} %`])]],
   ["ordre", "meca", "tbc", [2], "Le premier article lu décide",
     "Avec les mêmes quatre articles, commencer par un « contre » fait perdre 21 points de « pour » à Llama 70B ; commencer par un « pour » le laisse au niveau sans article. L'ordre devient un paramètre à tirer au hasard.",
@@ -1415,7 +1421,7 @@ const NET_MODELS = [["gemini-3.1-pro", "Gemini 3.1 Pro"], ["mistral-large", "mis
   ["gemini-3.5-flash-lite", "Gemini 3.5 lite"], ["mistral-small", "mistral-small"]];
 const NETS = [["inconnus", "Inconnus (témoin)"], ["foyer_anonyme", "Foyer, lien caché"], ["foyer", "Foyer, lien écrit"]];
 const VOTE_OF = { P: ["pour", "--pour"], C: ["contre", "--contre"], A: ["abstention", "--abst"] };
-const net = { data: null, model: "gemini-3.1-pro", reseau: "foyer", tour: 2, timer: null, layout: null };
+const net = { data: null, model: "gemini-3.1-pro", reseau: "foyer", tour: 2, tirage: 1, timer: null, layout: null };
 
 function netLayout(d) {
   const byHouse = d3.group(d.citoyens, c => c.foyer);
@@ -1447,7 +1453,9 @@ function renderNetwork(box) {
   const d = net.data;
   if (!d) { box.replaceChildren(el("div", { class: "empty", text: "Données absentes : lancer python -m scripts.export_results_page." })); return; }
   net.layout ||= netLayout(d);
-  const L = net.layout, run = d.runs[`${net.model}__${net.reseau}`];
+  const draws = [1, 2, 3].filter(n => d.runs[`${net.model}__${net.reseau}${n === 1 ? "" : "#" + n}`]);
+  if (!draws.includes(net.tirage)) net.tirage = 1;
+  const L = net.layout, run = d.runs[`${net.model}__${net.reseau}${net.tirage === 1 ? "" : "#" + net.tirage}`];
   const modelSel = el("select", { "aria-label": "Modèle" }, NET_MODELS.filter(([k]) => d.runs[`${k}__foyer`]).map(([k, l]) => el("option", { value: k, text: l })));
   modelSel.value = net.model;
   modelSel.addEventListener("change", () => { net.model = modelSel.value; renderNetwork(box); });
@@ -1461,6 +1469,7 @@ function renderNetwork(box) {
   const controls = el("div", { class: "net-controls" },
     el("label", {}, "Modèle", modelSel),
     el("label", {}, "Réseau", seg(NETS, net.reseau, k => { net.reseau = k; renderNetwork(box); })),
+    draws.length > 1 ? el("label", {}, "Tirage", seg(draws.map(n => [n, `Tirage ${n}`]), net.tirage, k => { net.tirage = k; renderNetwork(box); })) : null,
     el("label", {}, "Tour", seg(d3.range(nT).map(t => [t, t === nT - 1 ? `Final (${t})` : `Tour ${t}`]), net.tour, k => { clearInterval(net.timer); net.tour = k; renderNetwork(box); })),
     play);
   if (!run) { box.replaceChildren(controls, el("div", { class: "empty", text: "Pas de passe pour ce modèle et ce réseau." })); return; }
@@ -1586,7 +1595,7 @@ function renderResults() {
       el("tbody", {}, [["Llama 70B", "croit presque tout", "suit ce qu'il lit, dans les deux sens", "répond à ses proches sans les suivre"],
         ["Qwen 235B", "rejette presque tout", "ne bouge que vers le « contre »", "le « pour » s'érode, surtout à vote public"],
         ["Gemini 3.5", "meilleur discernement, peu de bruit", "effets lisibles, faute d'aléa", "citoyens immobiles"],
-        ["Gemini 3.1 Pro", "plus méfiant, pas plus juste", "—", "suit son proche (à confirmer)"]].map(r => el("tr", {}, r.map((c, i) => el("td", { class: i ? null : "small", style: i ? null : "font-weight:600", text: c }))))))));
+        ["Gemini 3.1 Pro", "plus méfiant, pas plus juste", "—", "suit ses proches (deux tirages)"]].map(r => el("tr", {}, r.map((c, i) => el("td", { class: i ? null : "small", style: i ? null : "font-weight:600", text: c }))))))));
   const chip = (key, val, content) => el("button", { class: "chip", type: "button", "aria-pressed": String(resFilter[key] === val),
     onclick: () => { resFilter[key] = val; renderResults(); } }, content);
   const filters = el("div", { class: "filters", style: "margin-top:14px;flex-direction:column;align-items:flex-start;gap:8px" },
@@ -1599,12 +1608,12 @@ function renderResults() {
     shown.length ? shown.map(findingCard) : el("div", { class: "empty", text: "Aucun résultat pour ce filtre." }));
   const netBox = el("div");
   const netCard = card("Les foyers, tour par tour (vrais votes)",
-    "Chaque point est un des 100 citoyens, sur les quotas migratoires (L3) ; les cercles gris sont les 45 foyers. Comparer « Inconnus » et « Foyer, lien écrit » : avec Gemini 3.1 Pro, les proches s'alignent ; avec mistral-large, tout le monde bascule vers le « contre ».", netBox);
+    "Chaque point est un des 100 citoyens, sur les quotas migratoires (L3) ; les cercles gris sont les 45 foyers. Comparer les réseaux et les deux tirages : avec Gemini 3.1 Pro, les proches s'alignent quand ils se lisent ; avec mistral-large, tout le monde bascule vers le « contre », même dans le témoin.", netBox);
   const qBox = el("div");
   const qCard = card("Les 21 questions : où en est-on ?", "Cliquer sur une question pour lire ce qu'on en sait.", qBox);
   const next = card("Suite proposée", "Passer de l'exploration (un modèle de plus, un tirage) à la confirmation.",
     el("ol", { class: "steps" },
-      el("li", {}, el("strong", { text: "Répéter ce qu'on veut défendre. " }), "Deuxième tirage de Gemini 3.1 Pro et de mistral-large sur le foyer (en cours).", el("div", { class: "muted", text: "Q18, Q19" })),
+      el("li", {}, el("strong", { text: "Répéter ce qu'on veut défendre. " }), "Fait pour le foyer (Gemini 3.1 Pro reproduit, mistral-large non). Prochain : comprendre l'effet Pro (flash en effort « low », messages des proches sans profil commun).", el("div", { class: "muted", text: "Q18, Q19, Q3" })),
       el("li", {}, el("strong", { text: "Faire de l'imputation l'expérience centrale. " }), "Plusieurs tirages, les cinq mesures, une donnée individuelle par domaine.", el("div", { class: "muted", text: "Q16, Q13" })),
       el("li", {}, el("strong", { text: "Séparer les causes mélangées. " }), "Une mesure de gauche que les Français rejettent (biais ou acquiescement) ; flash en effort « low » (taille ou raisonnement) ; articles permutés (ordre ou contenu).", el("div", { class: "muted", text: "Q6, Q3, Q2" })),
       el("li", {}, el("strong", { text: "Ouvrir les questions non testées. " }), "RAG et fine-tuning, corruption, recherche web, personnalité publique.", el("div", { class: "muted", text: "Q1, Q14, Q21, Q20, Q10" }))));

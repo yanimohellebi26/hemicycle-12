@@ -392,3 +392,11 @@ DeepSeek ou OpenAI.
   - carte des 21 questions par expérience et par état, cliquable ; suite proposée.
 - **Données.** Les chiffres des cartes viennent de QUESTIONS_DE_RECHERCHE.md. Les votes de la figure des foyers sont exportés par `scripts/export_results_page.py` dans `frontend/resultats_societe.json` (versionné, car `runs/` ne l'est pas) et servis par `GET /api/resultats/societe`. À relancer après chaque nouvelle passe société sur les mêmes citoyens.
 - **Tests.** `tests/test_export_results_page.py`, `test_society_results_are_served_once_exported`.
+
+## Deuxièmes tirages société L3 : Gemini 3.1 Pro et mistral-large — 18 novembre 2026
+
+- **Passes.** `runs/pilote_societe/20261118_161508` (Gemini 3.1 Pro, 5,54 $, 0 manquante) et `20261118_161334` (mistral-large, 5,99 $, 62 réponses manquantes, surtout des délais dépassés). Synthèses séparées (`compare_society_pilots` refuse deux passes du même modèle) : `synthese_20261118_193533_L3.md` et `synthese_20261118_195753_L3.md`.
+- **Incident.** Lancées à la même seconde, les deux passes visaient le même dossier horodaté : Pro s'est arrêté au départ (`FileExistsError`) et a été relancé une minute plus tard. À éviter : décaler les lancements d'au moins une seconde.
+- **Tableau de bord.** `scripts/export_results_page.py` range un deuxième tirage sous `<run>#2` (test `test_a_second_draw_of_the_same_run_is_kept_apart`) ; la figure des foyers a un sélecteur « Tirage » ; la carte du foyer montre les deux tirages.
+- **Coûts.** 11,5 $ pour ces deux passes, dont 5,54 $ sur le crédit Google Cloud.
+- **Résultat.** L'effet du foyer chez Gemini 3.1 Pro se reproduit, mais il ne dépend pas du lien écrit ; la cascade de mistral-large se produit dans tous les réseaux, témoin compris. Lecture dans QUESTIONS_DE_RECHERCHE.md, « Deuxième tirage ».

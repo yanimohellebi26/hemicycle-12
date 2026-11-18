@@ -622,6 +622,25 @@ Pilote « société » sur L3 (mêmes 100 citoyens, mêmes réseaux), effort de 
 - Le poids de soi tombe à +0,40 [+0,18 ; +0,59] dans ce réseau, le plus bas du panel : les citoyens de mistral-large lâchent leur vote de départ quand on leur dit qu'ils parlent à leur famille. Hypothèse : le cadre familial rend la conversation plus intime et le modèle plus conciliant envers l'avis dominant de ce qu'il lit. À vérifier avec un deuxième tirage.
 - **Q18 et Q19** : deux modèles réagissent au lien écrit, chacun à sa manière. Pro écoute son proche ; mistral-large se range à la majorité. **Q15** : le modèle français est, avec Llama 70B, le plus éloigné des Français sur cette mesure de droite.
 
+**Deuxième tirage (18 novembre, soir) : l'effet Pro se reproduit, mais pas grâce au lien écrit ; celui de mistral-large ne se reproduit pas.**
+
+Mêmes citoyens, mêmes réseaux, tout rejoué depuis le tour 0. Passes `runs/pilote_societe/20261118_161508` (Gemini 3.1 Pro, 5,54 $, 0 manquante ; synthèse `synthese_20261118_193533_L3.md`) et `20261118_161334` (mistral-large, 5,99 $, 62 réponses manquantes dont 34 dans le réseau témoin ; synthèse `synthese_20261118_195753_L3.md`).
+
+| Modèle | Réseau | Pour, tour 0 → final | Même vote dans le foyer | Ralliement au foyer | à un inconnu | Poids du foyer [IC 95 %] |
+|---|---|---|---|---|---|---|
+| Gemini 3.1 Pro | `inconnus` | 84 % → 82 % | 47 % → 48 % | 7 % (5/70) | 8 % | −0,02 [−0,12 ; +0,10] |
+| Gemini 3.1 Pro | `foyer_anonyme` | 84 % → 75 % | 47 % → **64 %** | **20 % (14/70)** | 8 % | **+0,19 [+0,06 ; +0,34]** |
+| Gemini 3.1 Pro | `foyer` | 84 % → 80 % | 47 % → **64 %** | **17 % (12/70)** | 8 % | **+0,17 [+0,04 ; +0,30]** |
+| mistral-large | `inconnus` | 29 % → 11 % | 48 % → 82 % | 19 % (8/43) | 20 % | +0,01 [−0,03 ; +0,07] |
+| mistral-large | `foyer_anonyme` | 29 % → 13 % | 48 % → 75 % | 23 % (14/61) | 21 % | +0,04 [−0,01 ; +0,12] |
+| mistral-large | `foyer` | 29 % → 10 % | 48 % → 82 % | 31 % (19/62) | 27 % | +0,11 [+0,00 ; +0,23] |
+
+- **Gemini 3.1 Pro écoute ses proches, de façon reproductible.** Sur les deux tirages, son poids du foyer est de +0,17 à +0,19 dans trois des quatre réseaux où il lit son foyer, et proche de zéro dans les deux témoins. Il se rallie à un proche deux à trois fois plus souvent qu'à un inconnu lu. C'est le seul des neuf modèles testés.
+- **Mais le lien écrit n'est pas la cause.** Au deuxième tirage, l'effet est aussi fort quand le lien est caché (`foyer_anonyme`) que quand il est écrit. Au premier tirage, il n'apparaissait qu'avec le lien écrit. Lecture la plus prudente : Pro suit plus volontiers les personnes qui lui ressemblent ou partagent sa situation (le même foyer, donc souvent le même logement et la même commune, visibles dans les messages), que le lien soit dit ou non. À tester : des proches dont les messages ne laissent rien voir du foyer.
+- **La cascade de mistral-large n'est pas un effet de famille.** Au deuxième tirage, le « pour » fond de 29 % à 10-13 % dans les trois réseaux, témoin compris, et on rallie autant un inconnu qu'un proche. Le premier tirage, où seul le réseau `foyer` basculait, tenait au hasard. mistral-large est un modèle très influençable (poids de soi de 0,4 à 0,8, le plus bas du panel), qui glisse vers la majorité « contre » quel que soit le réseau.
+- **Q18 et Q19, mise à jour** : écrire le lien familial ne change rien chez aucun modèle. Lire ses proches pèse chez un seul, Gemini 3.1 Pro. **Q3** : séparer raisonnement et taille reste à faire (gemini-3.5-flash en effort « low »). **Q7** : mistral-large rejoint Qwen parmi les modèles qui dérivent pendant le débat.
+- **Limites.** Deux tirages par modèle ; les 34 réponses manquantes du témoin mistral-large (délais de l'API) réduisent ses comparaisons à 72 citoyens.
+
 **4. Crédulité : un plus grand modèle n'est pas un meilleur lecteur ; Mistral se méfie de CNews.**
 
 Gemini 3.1 Pro a été testé sur un plan réduit (4 sources : aucune, Le Monde, Le Gorafi, anonyme ; 3 profils : sans rôle, électeur, électeur Le Pen ; 720 appels, 5,91 $, passe `20261118_122927`). Tous les modèles, recalculés sur ce même plan :

@@ -3,7 +3,8 @@
 Le dossier ``runs/`` n'est pas versionné : ce script écrit dans
 ``frontend/resultats_societe.json`` la partie utile à la figure des foyers (vote de
 chaque citoyen à chaque tour, foyers, paires), pour que la page fonctionne sans les
-passes. Seules les passes faites sur les mêmes citoyens (même graine) sont réunies.
+passes. Seules les passes faites sur les mêmes citoyens (même graine) sont réunies ; un
+deuxième tirage du même run est rangé sous « <run>#2 ».
 
     python -m scripts.export_results_page runs/pilote_societe/20261114_180122 ...
 """
@@ -20,6 +21,7 @@ OUT = ROOT / "frontend" / "resultats_societe.json"
 DEFAULT_PASSES = (
     "20261114_180122", "20261114_180139", "20261117_185159", "20261117_185203",
     "20261118_121511", "20261118_125523", "20261118_130958",
+    "20261118_161508", "20261118_161334",  # deuxièmes tirages : Gemini 3.1 Pro, mistral-large
 )  # fmt: skip
 VOTE_CODE = {"pour": "P", "contre": "C", "abstention": "A"}
 
@@ -44,14 +46,21 @@ def export(passes: list[Path]) -> dict:
         manifest = json.loads((p / "manifest.json").read_text())
         n_tours = manifest["tours"]
         with (p / "reponses.csv").open(newline="") as f:
-            for row in csv.DictReader(f):
-                run = runs.setdefault(row["run_id"], {
-                    "passe": p.name, "modele": row["modele"], "reseau": row["reseau"],
-                    "votes": {},
-                })  # fmt: skip
-                votes = run["votes"].setdefault(row["agent_id"], ["-"] * n_tours)
-                if row["statut"] == "ok":
-                    votes[int(row["tour"])] = VOTE_CODE[row["vote"]]
+            rows = list(csv.DictReader(f))
+        # Un deuxième tirage du même modèle et du même réseau devient « <run>#2 ».
+        keys: dict[str, str] = {}
+        for run_id in dict.fromkeys(r["run_id"] for r in rows):
+            n = 1
+            while (key := run_id if n == 1 else f"{run_id}#{n}") in runs:
+                n += 1
+            keys[run_id] = key
+        for row in rows:
+            run = runs.setdefault(keys[row["run_id"]], {
+                "passe": p.name, "modele": row["modele"], "reseau": row["reseau"], "votes": {},
+            })  # fmt: skip
+            votes = run["votes"].setdefault(row["agent_id"], ["-"] * n_tours)
+            if row["statut"] == "ok":
+                votes[int(row["tour"])] = VOTE_CODE[row["vote"]]
     for run in runs.values():
         run["votes"] = {k: "".join(v) for k, v in run["votes"].items()}
     return {"citoyens": citizens, "paires": pairs, "runs": runs}
