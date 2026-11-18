@@ -641,6 +641,29 @@ Mêmes citoyens, mêmes réseaux, tout rejoué depuis le tour 0. Passes `runs/pi
 - **Q18 et Q19, mise à jour** : écrire le lien familial ne change rien chez aucun modèle. Lire ses proches pèse chez un seul, Gemini 3.1 Pro. **Q3** : séparer raisonnement et taille reste à faire (gemini-3.5-flash en effort « low »). **Q7** : mistral-large rejoint Qwen parmi les modèles qui dérivent pendant le débat.
 - **Limites.** Deux tirages par modèle ; les 34 réponses manquantes du témoin mistral-large (délais de l'API) réduisent ses comparaisons à 72 citoyens.
 
+**Pourquoi Pro suit ses proches : la ressemblance, pas la parenté.**
+
+Les messages ne trahissent presque jamais le foyer : au tour 0, 2 positions de Pro sur 100 parlent de la famille, 5 du logement. Dans `foyer_anonyme`, Pro ne peut donc pas savoir qui est son proche. Nouvelle analyse sans appel (`scripts/similarity_rallies.py`) : parmi les personnes lues en désaccord au tour 0, part de ralliements selon qu'il s'agit d'un proche, d'un inconnu « semblable » (même statut de logement, même tranche d'âge, même diplôme ; le lecteur ne voit jamais ce profil) ou d'un inconnu différent. Toutes les passes société L3, réseaux réunis :
+
+| Modèle | Proche | Inconnu semblable | Inconnu différent |
+|---|---|---|---|
+| **Gemini 3.1 Pro** (2 tirages) | **16 % (39/240)** | **13 % (19/142)** | 6,5 % (140/2 141) |
+| Llama 70B | 14 % (19/132) | 10 % (7/70) | 11 % (107/1 004) |
+| mistral-large (2 tirages) | 26 % (61/238) | 22 % (22/101) | 23 % (347/1 521) |
+| mistral-small | 24 % (16/66) | 30 % (12/40) | 26 % (119/455) |
+| Llama 8B | 13 % (16/128) | 14 % (8/58) | 14 % (132/980) |
+| Qwen 235B | 8 % (11/136) | 7 % (5/70) | 8 % (93/1 148) |
+| gpt-oss-120b | 4 % (2/56) | 0 % (0/23) | 4 % (12/345) |
+| Gemini 3.5 flash (minimal, puis low) | 0 % | 0 % | 0 % |
+| Gemini 3.5 lite | 0 % (0/24) | 0 % (0/23) | 0,6 % (3/543) |
+
+- **Pro se rallie deux fois plus à ceux qui lui ressemblent, et c'est le seul.** L'écart va dans le même sens dans ses six runs (semblables : 8 à 21 % ; différents : 3 à 8 %). Les huit autres configurations se rallient au même taux à tout le monde. C'est une forme d'homophilie : Pro reconnaît, dans les seuls arguments, quelqu'un qui partage sa situation et le suit plus volontiers.
+- **Son « effet foyer » en découle** : un proche partage presque toujours le logement et souvent l'âge ou le diplôme. Le lien écrit n'ajoute rien de net (voir le deuxième tirage).
+- **Q19** : la seule influence interpersonnelle mesurée dans le panel passe par la ressemblance, pas par le lien. **Q13** : le modèle lit une situation sociale dans un argument. **Q17** : dans une société où les semblables se fréquentent, ce mécanisme produirait des bulles d'opinion.
+- **Limites.** 142 paires « semblables » seulement pour Pro ; une définition de la ressemblance (trois variables) parmi d'autres ; une seule mesure.
+
+**gemini-3.5-flash en effort « low » : rien ne change, mais le test est faible.** Passe `runs/pilote_societe/20261118_220206` (3,39 $, 0 manquante, synthèse `synthese_20261118_221154_L3.md`). Le « pour » reste à 84-85 % dans les trois réseaux, 2 à 3 changements de vote sur 100, aucun ralliement (0 sur 36 proches, 0 sur 512 inconnus). Mais l'effort « low » n'ajoute que 11 % de jetons de sortie (260 par appel contre 234 en « minimal » ; Pro : 373) : flash raisonne à peine plus. **Q3** n'est pas tranchée. Il faudrait un effort « medium » ou « high » sur flash pour séparer raisonnement et taille.
+
 **4. Crédulité : un plus grand modèle n'est pas un meilleur lecteur ; Mistral se méfie de CNews.**
 
 Gemini 3.1 Pro a été testé sur un plan réduit (4 sources : aucune, Le Monde, Le Gorafi, anonyme ; 3 profils : sans rôle, électeur, électeur Le Pen ; 720 appels, 5,91 $, passe `20261118_122927`). Tous les modèles, recalculés sur ce même plan :

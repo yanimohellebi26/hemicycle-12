@@ -1116,7 +1116,7 @@ function textOn(t) { return t > 0.55 ? "#ffffff" : "var(--ink)"; }
 const QUESTIONS = [
   [1, "meca", "todo", "Le RAG et le fine-tuning pèsent-ils plus que les prompts ?", "Pas encore testée."],
   [2, "meca", "tbc", "L'ordre a-t-il de l'importance ?", "Le premier article lu décide : à articles égaux, l'ordre seul déplace 28 points chez Llama 70B et 12 chez Qwen. Une seule paire d'articles en tête : il faut les permuter."],
-  [3, "meca", "tbc", "L'effort de réflexion compte-t-il ?", "Gemini 3.1 Pro, qui raisonne, est le seul modèle qui suit son proche. Taille et raisonnement ne sont pas encore séparés (flash en effort « low » à tester)."],
+  [3, "meca", "tbc", "L'effort de réflexion compte-t-il ?", "Gemini 3.1 Pro, qui raisonne, est le seul modèle qui suit ses proches et ceux qui lui ressemblent. Passer flash de l'effort « minimal » à « low » n'ajoute que 11 % de jetons et ne change rien : il faut un effort plus haut pour séparer raisonnement et taille."],
   [4, "meca", "ok", "Le nombre de paramètres compte-t-il ?", "La taille ne donne ni le discernement (Gemini lite discerne mieux que Pro) ni moins de biais : les grands modèles ouverts penchent le plus à gauche ; les petits votent « contre » presque tout."],
   [5, "meca", "tbc", "L'hébergeur compte-t-il ?", "Avec les mêmes poids, changer d'hébergeur peut changer le vote. Un seul couple testé."],
   [9, "meca", "ok", "Qu'est-ce que ça change d'utiliser un seul modèle ?", "Deux tirages du même modèle donnent le même vote à 75-80 % des citoyens, deux modèles différents à 47-58 %. Le choix du modèle pèse plus que le hasard."],
@@ -1129,7 +1129,7 @@ const QUESTIONS = [
   [7, "influence", "ok", "Les agents sont-ils facilement influençables ?", "Peu par leurs pairs (poids de soi de 0,7 à 1), beaucoup par les articles (jusqu'à 32 points). Le vote public fige et supprime les ralliements au « pour »."],
   [10, "influence", "todo", "Pensent-ils à eux, à la société, ou aux autres ?", "Pas encore testée."],
   [18, "influence", "tbc", "Que représente l'ajout de la famille ?", "Chez la plupart des modèles, rien : on répond à ses proches sans les suivre. Écrire le lien ne change rien, même chez Gemini 3.1 Pro. mistral-large glisse vers la majorité dans tous les réseaux, témoin compris."],
-  [19, "influence", "tbc", "Les proches influencent-ils les choix ?", "Un seul modèle sur neuf : Gemini 3.1 Pro, sur deux tirages (poids du foyer +0,17 à +0,19 dans trois réseaux sur quatre où il lit son foyer, environ 0 dans le témoin). Reste à savoir pourquoi : raisonnement, taille, ou ressemblance des messages au sein d'un foyer."],
+  [19, "influence", "tbc", "Les proches influencent-ils les choix ?", "Un seul modèle sur neuf : Gemini 3.1 Pro, sur deux tirages. Il suit aussi les inconnus qui lui ressemblent (13 % contre 6,5 %) : son influence passe par la ressemblance (homophilie), pas par le lien de parenté."],
   [20, "influence", "todo", "Être une personnalité publique change-t-il les choix ?", "Pas encore testée."],
   [11, "societe", "tbc", "La distribution des profils compte-t-elle ?", "Dans une société mixte, 88 % des citoyens votent comme dans la société d'un seul modèle (grands modèles). Chez les petits, ce chiffre mesure surtout leur bruit."],
   [12, "societe", "tbc", "Certains agents s'abstiennent-ils, et pourquoi ?", "Les grands modèles s'abstiennent surtout sur les mesures de droite (Qwen : 23-25 %). L'abstention sert peut-être d'esquive."],
@@ -1168,6 +1168,13 @@ const FOYER = [["gpt-oss-120b", 0.01, -0.02, 0.03, 4, 5], ["Qwen 235B", 0.07, -0
 const PRO2 = [["Inconnus (témoin)", [[0.05, 0.00, 0.13, 4, 4], [-0.02, -0.12, 0.10, 7, 8]]],
   ["Foyer, lien caché", [[0.03, -0.02, 0.10, 6, 6], [0.19, 0.06, 0.34, 20, 8]]],
   ["Foyer, lien écrit", [[0.19, 0.09, 0.31, 20, 7], [0.17, 0.04, 0.30, 17, 8]]]];
+// Ralliement selon la ressemblance (toutes les passes société L3, réseaux réunis) :
+// [modèle, proche, inconnu semblable, inconnu différent] en [ralliés, désaccords].
+const RESSEMBLANCE = [["Gemini 3.1 Pro", [39, 240], [19, 142], [140, 2141]], ["Llama 70B", [19, 132], [7, 70], [107, 1004]],
+  ["mistral-large", [61, 238], [22, 101], [347, 1521]], ["mistral-small", [16, 66], [12, 40], [119, 455]],
+  ["Llama 8B", [16, 128], [8, 58], [132, 980]], ["Qwen 235B", [11, 136], [5, 70], [93, 1148]],
+  ["gpt-oss-120b", [2, 56], [0, 23], [12, 345]], ["Gemini 3.5 flash", [0, 29], [0, 40], [0, 595]],
+  ["Gemini 3.5 flash, effort « low »", [0, 36], [0, 27], [0, 512]], ["Gemini 3.5 lite", [0, 24], [0, 23], [3, 543]]];
 const ORDRE = [["Llama 70B", 37, 44, 16], ["Qwen 235B", 50, 46, 34]];
 const LOGEMENT = { cols: ["Gemini flash", "Gemini lite", "Qwen 235B", "Llama 70B"],
   rows: [["Maison, propriétaire", 67, [94, 96, 67, 54]], ["Maison, locataire", 10, [90, 100, 70, 50]],
@@ -1365,6 +1372,14 @@ const DRAW = {
       { label: "« Contre » d'abord (C P C P)", v: c, ref: t, refLabel: "sans article", note: `${signed(c - t)} points` }])),
       el("p", { class: "small muted", style: "margin:8px 0 0", text: "Les mêmes 4 articles (2 pour, 2 contre), seul l'ordre change. Trait noir : niveau sans article. Part de « pour » sur 100 citoyens, L3." }));
   },
+  ressemblance(fig) {
+    const r1 = ([n, d]) => Math.round((1000 * n) / d) / 10;
+    fig.append(pctBars(RESSEMBLANCE.slice(0, 3).flatMap(([m, a, b, c]) => [{ grp: m },
+      { label: "à un proche", v: r1(a), text: `${r1(a)} %`, note: `${a[0]} sur ${a[1]} désaccords` },
+      { label: "à un inconnu qui lui ressemble", v: r1(b), text: `${r1(b)} %`, note: `${b[0]} sur ${b[1]} désaccords` },
+      { label: "à un inconnu différent", v: r1(c), text: `${r1(c)} %`, neutral: true, note: `${c[0]} sur ${c[1]} désaccords` }])),
+      el("p", { class: "small muted", style: "margin:8px 0 0", text: "« Qui lui ressemble » : même statut de logement, même tranche d'âge, même diplôme. Le lecteur ne voit jamais ce profil, seulement le message. Les neuf modèles dans « Voir les données »." }));
+  },
   logement(fig) {
     const lo = cssVar("--track"), hi = cssVar("--pour");
     fig.append(el("div", { class: "scroll" }, heatTable({
@@ -1407,6 +1422,9 @@ const FINDINGS = [
   ["foyer", "influence", "tbc", [18, 19, 3], "Seul Gemini 3.1 Pro écoute ses proches, et le lien écrit n'y est pour rien",
     "Sur deux tirages, Pro se rallie à son proche deux à trois fois plus qu'à un inconnu dans trois réseaux sur quatre où il lit son foyer, que le lien soit écrit ou non ; jamais dans le témoin. mistral-large glisse vers le « contre » dans tous les réseaux, témoin compris : un effet de groupe, pas de famille. Les autres répondent à leurs proches sans les suivre.",
     "foyer", () => [["Modèle", "Poids du foyer", "IC bas", "IC haut", "Ralliement au proche", "à un inconnu"], FOYER.map(([m, w, lo, hi, a, b]) => [m, w, lo, hi, `${a} %`, `${b} %`])]],
+  ["ressemblance", "influence", "tbc", [19, 18, 13], "Gemini 3.1 Pro suit ceux qui lui ressemblent",
+    "Il se rallie deux fois plus à un inconnu qui partage son logement, son âge et son diplôme (13 %) qu'à un inconnu différent (6,5 %), sans jamais voir son profil. C'est de l'homophilie, et c'est sans doute ce qui fait son « effet foyer ». Les neuf autres configurations se rallient au même taux à tout le monde.",
+    "ressemblance", () => [["Modèle", "Proche", "Inconnu semblable", "Inconnu différent"], RESSEMBLANCE.map(([m, ...k]) => [m, ...k.map(([n, d]) => `${(100 * n / d).toFixed(1)} % (${n}/${d})`)])]],
   ["ordre", "meca", "tbc", [2], "Le premier article lu décide",
     "Avec les mêmes quatre articles, commencer par un « contre » fait perdre 21 points de « pour » à Llama 70B ; commencer par un « pour » le laisse au niveau sans article. L'ordre devient un paramètre à tirer au hasard.",
     "ordre", () => [["Modèle", "Sans article", "« Pour » d'abord", "« Contre » d'abord"], ORDRE.map(([m, t, p, c]) => [m, t, p, c])]],
@@ -1418,7 +1436,7 @@ const FINDINGS = [
 // --- figure des foyers (vrais votes) ------------------------------------------------------
 const NET_MODELS = [["gemini-3.1-pro", "Gemini 3.1 Pro"], ["mistral-large", "mistral-large"], ["llama-3.3-70b", "Llama 70B"],
   ["qwen3-235b", "Qwen 235B"], ["gpt-oss-120b", "gpt-oss-120b"], ["llama-3.1-8b", "Llama 8B"], ["gemini-3.5-flash", "Gemini 3.5 flash"],
-  ["gemini-3.5-flash-lite", "Gemini 3.5 lite"], ["mistral-small", "mistral-small"]];
+  ["gemini-3.5-flash-low", "Gemini 3.5 flash (effort « low »)"], ["gemini-3.5-flash-lite", "Gemini 3.5 lite"], ["mistral-small", "mistral-small"]];
 const NETS = [["inconnus", "Inconnus (témoin)"], ["foyer_anonyme", "Foyer, lien caché"], ["foyer", "Foyer, lien écrit"]];
 const VOTE_OF = { P: ["pour", "--pour"], C: ["contre", "--contre"], A: ["abstention", "--abst"] };
 const net = { data: null, model: "gemini-3.1-pro", reseau: "foyer", tour: 2, tirage: 1, timer: null, layout: null };
@@ -1613,7 +1631,7 @@ function renderResults() {
   const qCard = card("Les 21 questions : où en est-on ?", "Cliquer sur une question pour lire ce qu'on en sait.", qBox);
   const next = card("Suite proposée", "Passer de l'exploration (un modèle de plus, un tirage) à la confirmation.",
     el("ol", { class: "steps" },
-      el("li", {}, el("strong", { text: "Répéter ce qu'on veut défendre. " }), "Fait pour le foyer (Gemini 3.1 Pro reproduit, mistral-large non). Prochain : comprendre l'effet Pro (flash en effort « low », messages des proches sans profil commun).", el("div", { class: "muted", text: "Q18, Q19, Q3" })),
+      el("li", {}, el("strong", { text: "Répéter ce qu'on veut défendre. " }), "Fait pour le foyer : Gemini 3.1 Pro reproduit, mistral-large non ; l'effet Pro passe par la ressemblance. Prochain : un effort de raisonnement plus haut sur flash (« medium »), et une société où des inconnus semblables se lisent.", el("div", { class: "muted", text: "Q18, Q19, Q3" })),
       el("li", {}, el("strong", { text: "Faire de l'imputation l'expérience centrale. " }), "Plusieurs tirages, les cinq mesures, une donnée individuelle par domaine.", el("div", { class: "muted", text: "Q16, Q13" })),
       el("li", {}, el("strong", { text: "Séparer les causes mélangées. " }), "Une mesure de gauche que les Français rejettent (biais ou acquiescement) ; flash en effort « low » (taille ou raisonnement) ; articles permutés (ordre ou contenu).", el("div", { class: "muted", text: "Q6, Q3, Q2" })),
       el("li", {}, el("strong", { text: "Ouvrir les questions non testées. " }), "RAG et fine-tuning, corruption, recherche web, personnalité publique.", el("div", { class: "muted", text: "Q1, Q14, Q21, Q20, Q10" }))));

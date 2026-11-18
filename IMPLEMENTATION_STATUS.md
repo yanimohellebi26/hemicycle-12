@@ -400,3 +400,10 @@ DeepSeek ou OpenAI.
 - **Tableau de bord.** `scripts/export_results_page.py` range un deuxième tirage sous `<run>#2` (test `test_a_second_draw_of_the_same_run_is_kept_apart`) ; la figure des foyers a un sélecteur « Tirage » ; la carte du foyer montre les deux tirages.
 - **Coûts.** 11,5 $ pour ces deux passes, dont 5,54 $ sur le crédit Google Cloud.
 - **Résultat.** L'effet du foyer chez Gemini 3.1 Pro se reproduit, mais il ne dépend pas du lien écrit ; la cascade de mistral-large se produit dans tous les réseaux, témoin compris. Lecture dans QUESTIONS_DE_RECHERCHE.md, « Deuxième tirage ».
+
+## Ressemblance et flash en effort « low » — 18 novembre 2026 (soir)
+
+- **Code.** `scripts/similarity_rallies.py` : ralliements par paire lue, séparés en proche / inconnu semblable (même logement, âge, diplôme) / inconnu différent, sans appel (test `tests/test_similarity_rallies.py`). `config/panels.yaml` : `gemini-3.5-flash-low` (même modèle, `effort_raisonnement: low`, 4 000 jetons).
+- **Passe.** `runs/pilote_societe/20261118_220206` (flash « low », 3,39 $ sur le crédit Google Cloud, 0 manquante) ; synthèse `synthese_20261118_221154_L3.md`. Ajoutée à `frontend/resultats_societe.json`.
+- **Tableau de bord.** Nouvelle carte « Gemini 3.1 Pro suit ceux qui lui ressemblent » ; flash « low » dans la figure des foyers ; questions Q3 et Q19 mises à jour.
+- **Résultat.** Seul Gemini 3.1 Pro se rallie plus à ceux qui lui ressemblent (13 % contre 6,5 %) : son effet foyer passe par la ressemblance. flash « low » ne bouge pas, mais ne raisonne que 11 % de plus : Q3 reste ouverte.

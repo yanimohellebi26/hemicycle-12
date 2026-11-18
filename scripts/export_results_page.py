@@ -22,6 +22,7 @@ DEFAULT_PASSES = (
     "20261114_180122", "20261114_180139", "20261117_185159", "20261117_185203",
     "20261118_121511", "20261118_125523", "20261118_130958",
     "20261118_161508", "20261118_161334",  # deuxièmes tirages : Gemini 3.1 Pro, mistral-large
+    "20261118_220206",  # gemini-3.5-flash en effort « low »
 )  # fmt: skip
 VOTE_CODE = {"pour": "P", "contre": "C", "abstention": "A"}
 
