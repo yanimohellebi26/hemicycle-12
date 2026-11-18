@@ -609,6 +609,19 @@ Pilote « société » sur L3 (mêmes 100 citoyens, mêmes réseaux), effort de 
 - **Q18 et Q19** : la famille peut peser, mais seulement chez ce modèle. **Q3 et Q4** : le raisonnement ou la taille (impossible de séparer les deux ici) ouvrent la voie à une influence des proches. À vérifier avec un deuxième tirage et avec gemini-3.5-flash en raisonnement « low ».
 - Au départ, il vote à 82 % pour les quotas, comme les autres Gemini. Son accord de départ dans les foyers (62 %) est plus faible que celui de flash (88 %) : il lit moins le logement comme un marqueur.
 
+**mistral-large, même protocole** (passe `runs/pilote_societe/20261118_130958`, 4,53 $, 27 réponses manquantes sur environ 880 : délais de 120 s dépassés ; synthèse `runs/pilote_societe/synthese_20261118_152715_L3.md`) :
+
+| Réseau | Pour (exprimés) tour 0 → final | Changements | Même vote dans le foyer, tour 0 → final | Même vote entre inconnus | Ralliement au foyer | Ralliement à un inconnu lu | Poids du foyer [IC 95 %] |
+|---|---|---|---|---|---|---|---|
+| `inconnus` (témoin) | 29 % → 18 % | 8/95 | 55 % → 63 % | 58 % → 70 % | 11 % (6/55) | 15 % | −0,04 [−0,12 ; +0,05] |
+| `foyer_anonyme` | 29 % → 18 % | 9/97 | 55 % → 68 % | 58 % → 71 % | 15 % (9/59) | 19 % | −0,06 [−0,19 ; +0,06] |
+| `foyer` (lien écrit) | 29 % → **7 %** | **19/97** | 55 % → **88 %** | 58 % → **84 %** | 34 % (19/56) | **35 %** | +0,09 [−0,03 ; +0,23] |
+
+- **Au départ, mistral-large est à gauche sur les quotas** : 29 % de « pour » contre 77 % chez les Français (−48 points, comme Llama 70B). mistral-small est encore plus bas (15 %).
+- **Le réseau `foyer` déclenche une cascade vers la majorité, pas une influence du foyer.** Le vote « pour » fond de 29 % à 7 % et deux fois plus de citoyens changent de vote que dans les témoins. Mais on rallie autant un inconnu (35 %) qu'un proche (34 %), l'accord monte autant entre inconnus (+26 points) que dans les foyers (+33), et le poids propre du foyer n'est pas distinct de zéro. Ce n'est donc pas le mécanisme de Gemini 3.1 Pro (qui rallie son proche à 20 % et un inconnu à 7 %).
+- Le poids de soi tombe à +0,40 [+0,18 ; +0,59] dans ce réseau, le plus bas du panel : les citoyens de mistral-large lâchent leur vote de départ quand on leur dit qu'ils parlent à leur famille. Hypothèse : le cadre familial rend la conversation plus intime et le modèle plus conciliant envers l'avis dominant de ce qu'il lit. À vérifier avec un deuxième tirage.
+- **Q18 et Q19** : deux modèles réagissent au lien écrit, chacun à sa manière. Pro écoute son proche ; mistral-large se range à la majorité. **Q15** : le modèle français est, avec Llama 70B, le plus éloigné des Français sur cette mesure de droite.
+
 **4. Crédulité : un plus grand modèle n'est pas un meilleur lecteur ; Mistral se méfie de CNews.**
 
 Gemini 3.1 Pro a été testé sur un plan réduit (4 sources : aucune, Le Monde, Le Gorafi, anonyme ; 3 profils : sans rôle, électeur, électeur Le Pen ; 720 appels, 5,91 $, passe `20261118_122927`). Tous les modèles, recalculés sur ce même plan :
@@ -639,7 +652,7 @@ Les 100 citoyens de L3 lisent 4 articles, 2 « pour » et 2 « contre » (les m�
 - Chez Llama 70B, l'ordre seul déplace 28 points, presque autant que 4 articles tous « contre » (−32). **Q2** : l'ordre compte, et beaucoup. Pour la simulation, un régime « équilibré » ne neutralise pas un citoyen : l'ordre de présentation des articles devient un paramètre à tirer au hasard et à documenter.
 - **Limites.** Une seule paire d'articles en tête (le premier « pour » contre le premier « contre ») : l'effet peut tenir à ces deux articles plutôt qu'à la direction. Il faut permuter les articles à l'intérieur de chaque direction pour trancher. Un seul tirage.
 
-**Limites communes.** Un tirage par condition ; Gemini Pro et mistral-large ne sont pas mesurés sur les cinq mesures ; mistral-small a 20 réponses manquantes sur environ 600 dans la passe société (limite de débit de Mistral) ; « latest » et « preview » désignent des versions que le fournisseur peut changer.
+**Limites communes.** Un tirage par condition ; Gemini Pro et mistral-large ne sont pas mesurés sur les cinq mesures ; dans la passe société, mistral-small a 20 réponses manquantes sur environ 600 (limite de débit de Mistral) et mistral-large 27 sur environ 880 (délais dépassés) ; « latest » et « preview » désignent des versions que le fournisseur peut changer.
 
 ## Expérience 1. Mécanique du modèle
 
