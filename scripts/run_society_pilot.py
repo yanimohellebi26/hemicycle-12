@@ -8,7 +8,8 @@ Plan (questions 18 et 19 de QUESTIONS_DE_RECHERCHE.md) :
 - Tour 0 joué une seule fois par modèle : chacun donne son avis sans rien lire.
 - Puis le débat repart de ce tour 0 dans chaque réseau (src/population/network.py) :
   ``inconnus`` (on ne lit jamais son foyer), ``foyer_anonyme`` (on lit son foyer sans le
-  savoir), ``foyer`` (on lit son foyer et le lien est écrit).
+  savoir), ``foyer`` (on lit son foyer et le lien est écrit) ; sur demande, ``semblables``
+  (on lit les inconnus qui nous ressemblent le plus).
 - Mêmes citoyens, mêmes opinions initiales, même nombre de personnes lues : seul le réseau
   change. Aucun modèle de repli : une panne est une réponse manquante.
 
@@ -58,7 +59,13 @@ from src.population.agents import (
     prompt_template_sha256,
     short_label,
 )
-from src.population.network import MODES, household_pairs, select_households, social_network
+from src.population.network import (
+    DEFAULT_MODES,
+    MODES,
+    household_pairs,
+    select_households,
+    social_network,
+)
 from src.population.render import render_recit
 
 DEFAULT_POPULATION = ROOT / "data" / "population" / "france_2000m_g42"
@@ -79,9 +86,12 @@ def render_report(meta: dict, summaries: dict[str, dict[str, dict]]) -> str:
         f"- Chacun lit {meta['voisins']} personnes ; {meta['tours']} tours ; "
         f"vote {meta['mode_vote']} ; ancrage : {meta['ancrage']}",
         *(
-            [f"- {'Suite des débats' if meta.get('prolonge') else 'Tour 0 repris'} de : "
-             + ", ".join(meta["depuis"])]
-            if meta.get("depuis") else []
+            [
+                f"- {'Suite des débats' if meta.get('prolonge') else 'Tour 0 repris'} de : "
+                + ", ".join(meta["depuis"])
+            ]
+            if meta.get("depuis")
+            else []
         ),
         f"- Coût : {meta['cout_total_usd']:.4f} $ ({meta['appels']} appels)",
         "",
@@ -128,9 +138,7 @@ def render_report(meta: dict, summaries: dict[str, dict[str, dict]]) -> str:
     for model, by_net in summaries.items():
         for net, s in by_net.items():
             r, a = s["ralliement"], s["attention"]
-            seen = (
-                f"{_pct(a['vers_le_foyer'])} ({_pct(a['attendu'])})" if s["foyer_lu"] else "—"
-            )
+            seen = f"{_pct(a['vers_le_foyer'])} ({_pct(a['attendu'])})" if s["foyer_lu"] else "—"
             lines.append(
                 f"| {model} | {net} "
                 f"| {_pct(r['foyer']['taux'])} ({r['foyer']['rallies']}/{r['foyer']['desaccords']}) "
@@ -281,9 +289,7 @@ async def run_pilot(args: argparse.Namespace, router=None) -> Path:
         for a in agents:
             router.run_of_agent[(a.agent_id, a.model, a.provider_routing)] = pm.slug
         started = time.monotonic()
-        source = next(
-            (d for d in args.depuis if any(d.glob(f"{pm.slug}__*.rounds.jsonl"))), None
-        )
+        source = next((d for d in args.depuis if any(d.glob(f"{pm.slug}__*.rounds.jsonl"))), None)
         if args.depuis and source is None:
             print(f"  [{pm.slug}] sauté : absent des passes reprises")
             return
@@ -422,7 +428,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="nombre minimal d'électeurs par foyer (1 : inclut les personnes seules)",
     )  # fmt: skip
     p.add_argument("--voisins", type=int, default=8, help="nombre de personnes lues par citoyen")
-    p.add_argument("--reseaux", nargs="+", choices=MODES, default=list(MODES))
+    p.add_argument("--reseaux", nargs="+", choices=MODES, default=list(DEFAULT_MODES))
     p.add_argument("--tours", type=int, default=3)
     p.add_argument("--sujet", default="L3")
     p.add_argument("--graine", type=int, default=7)

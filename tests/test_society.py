@@ -87,9 +87,7 @@ def test_networks_differ_only_by_household_members():
     home, labels = social_network(citizens, 5, seed=2, mode="foyer")
     assert not no_labels and not hidden_labels and hidden == home
     for i, c in enumerate(citizens, start=1):
-        mate = next(
-            j for j, o in enumerate(citizens, 1) if o.menage_id == c.menage_id and j != i
-        )
+        mate = next(j for j, o in enumerate(citizens, 1) if o.menage_id == c.menage_id and j != i)
         assert len(strangers[i]) == len(home[i]) == 5
         assert mate not in strangers[i] and mate in home[i] and i not in home[i]
         # Les inconnus gardés sont les mêmes : le proche en remplace un seul.
@@ -308,8 +306,9 @@ async def test_levers_branch_from_an_earlier_pass(tmp_path):
     by_net = {r["reseau"]: r for r in rows if (r["vote"], r["tours"]) == ("public", 5)}
     assert by_net["inconnus"]["ecart_au_temoin"] is None
     assert by_net["foyer"]["ecart_au_temoin"]["paires"] == 8
-    assert sum(by_net["foyer"]["sens_des_changements"].values()) == (
-        by_net["foyer"]["changements_de_vote"]
+    assert (
+        sum(by_net["foyer"]["sens_des_changements"].values())
+        == (by_net["foyer"]["changements_de_vote"])
     )
     # Une suite ne change pas de mode de vote en route.
     with pytest.raises(SystemExit):
@@ -327,9 +326,7 @@ def test_public_vote_is_announced_to_citizens():
         config = DebateConfig(
             topic_id="T", question="Q ?", max_rounds=3, frame="panel_citoyen", vote_mode=mode
         )
-        agent = SystemConfig(
-            agent_id=1, archetype="a", provider="p", model="m", system_prompt="s"
-        )
+        agent = SystemConfig(agent_id=1, archetype="a", provider="p", model="m", system_prompt="s")
         return build_user_prompt(agent, "Q ?", DebateState(debate_id="d", config=config), round_num)
 
     assert "votes sont publics" in prompt(VoteMode.PUBLIC, 1)
@@ -349,3 +346,17 @@ def test_concordance_gap_compares_the_same_pairs_in_two_networks():
     gap = concordance_gap(treated, control, household_of, n_boot=200)
     assert gap == {"paires": 4, "ecart": 1.0, "ic95": [1.0, 1.0]}
     assert vote_flows(treated) == {"vers_pour": 4, "vers_contre": 0, "vers_abstention": 0}
+
+
+def test_similar_network_reads_the_most_similar_strangers_never_household():
+    def who(h: int, age: int, stocd: str) -> Citizen:
+        return Citizen(
+            citizen_id=f"M{h:05d}-01", menage_id=f"M{h:05d}", age=age, electeur=True, poids=1.0,
+            attributs={}, codes={"SEXE": "1", "DIPL": "16", "STOCD": stocd, "TACT": "11"},
+        )  # fmt: skip
+
+    mate = who(1, 30, "10").model_copy(update={"citizen_id": "M00001-02"})
+    citizens = [who(1, 30, "10"), mate, who(2, 30, "10"), who(3, 70, "22"), who(4, 31, "10")]
+    near, labels = social_network(citizens, 2, seed=1, mode="semblables")
+    assert near[1] == {3, 5} and not labels  # deux inconnus jeunes propriétaires, pas le conjoint
+    assert 2 not in near[1] and 4 not in near[1]

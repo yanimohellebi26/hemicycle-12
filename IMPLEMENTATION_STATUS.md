@@ -407,3 +407,11 @@ DeepSeek ou OpenAI.
 - **Passe.** `runs/pilote_societe/20261118_220206` (flash « low », 3,39 $ sur le crédit Google Cloud, 0 manquante) ; synthèse `synthese_20261118_221154_L3.md`. Ajoutée à `frontend/resultats_societe.json`.
 - **Tableau de bord.** Nouvelle carte « Gemini 3.1 Pro suit ceux qui lui ressemblent » ; flash « low » dans la figure des foyers ; questions Q3 et Q19 mises à jour.
 - **Résultat.** Seul Gemini 3.1 Pro se rallie plus à ceux qui lui ressemblent (13 % contre 6,5 %) : son effet foyer passe par la ressemblance. flash « low » ne bouge pas, mais ne raisonne que 11 % de plus : Q3 reste ouverte.
+
+## Flash en effort « medium » et réseau « semblables » — 19 novembre 2026
+
+- **Code.** `src/population/network.py` : réseau `semblables` (k inconnus les plus semblables d'abord : logement, âge, diplôme, activité ; jamais le foyer), hors des réseaux joués par défaut (`DEFAULT_MODES`) ; test `test_similar_network_reads_the_most_similar_strangers_never_household`. `config/panels.yaml` : `gemini-3.5-flash-medium` (6 000 jetons).
+- **Passes.** `runs/pilote_societe/20261119_130604` (flash « medium », 7,68 $, 8 manquantes) ; `20261119_130843` (Gemini 3.1 Pro, réseau `semblables`, reprise du tour 0 de `20261118_161508`, 1,39 $). Synthèses `synthese_20261119_133354_L3.md` et `synthese_20261119_133357_L3.md`. Les deux sont dans `frontend/resultats_societe.json`.
+- **Incident.** En nettoyant une synthèse hors ligne (écrite à côté de la passe hors ligne, dans le dossier temporaire), une commande a supprimé `synthese_20261118_221154_L3.{md,json}` (flash « low ») ; régénérée à l'identique depuis la passe et remise sous le même nom.
+- **Coûts.** 9,1 $ sur le crédit Google Cloud (estimation LiteLLM), soit environ 49 $ depuis le 17 novembre.
+- **Résultat.** Le raisonnement ne fait pas écouter les autres (flash « medium » immobile) ; l'homophilie de Pro se confirme et un réseau de semblables crée une bulle naissante. Lecture dans QUESTIONS_DE_RECHERCHE.md.

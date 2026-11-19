@@ -664,6 +664,27 @@ Les messages ne trahissent presque jamais le foyer : au tour 0, 2 positions de P
 
 **gemini-3.5-flash en effort « low » : rien ne change, mais le test est faible.** Passe `runs/pilote_societe/20261118_220206` (3,39 $, 0 manquante, synthèse `synthese_20261118_221154_L3.md`). Le « pour » reste à 84-85 % dans les trois réseaux, 2 à 3 changements de vote sur 100, aucun ralliement (0 sur 36 proches, 0 sur 512 inconnus). Mais l'effort « low » n'ajoute que 11 % de jetons de sortie (260 par appel contre 234 en « minimal » ; Pro : 373) : flash raisonne à peine plus. **Q3** n'est pas tranchée. Il faudrait un effort « medium » ou « high » sur flash pour séparer raisonnement et taille.
 
+**Le raisonnement ne fait pas écouter les autres ; les semblables forment une bulle naissante (19 novembre 2026).**
+
+*gemini-3.5-flash en effort « medium »* (passe `runs/pilote_societe/20261119_130604`, 7,68 $, 8 manquantes ; synthèse `synthese_20261119_133354_L3.md`). Cette fois, flash raisonne vraiment : 940 jetons de sortie par réponse, contre 234 en « minimal », 260 en « low » et 373 pour Gemini 3.1 Pro.
+- Il reste immobile : 2 à 3 changements de vote sur 100, 3 ralliements sur 586 désaccords, aucun vers un proche ni vers un semblable. Le « pour » reste à 82-85 %.
+- Le poids du foyer est positif dans le réseau `foyer` (+0,18 [+0,08 ; +0,30]) sans aucun changement de vote : il vient des scores de conviction, qui se rapprochent de ceux des proches quand le lien est écrit. Ce n'est pas une influence sur le vote.
+- **Q3 : le raisonnement n'est pas la cause.** Un flash qui raisonne plus que Pro ne suit personne. Ce qui fait écouter Pro tient au modèle lui-même (taille ou entraînement), pas à l'effort de raisonnement.
+
+*Gemini 3.1 Pro dans un réseau d'inconnus semblables.* Nouveau réseau `semblables` (`src/population/network.py`) : chacun lit 8 inconnus, les plus semblables d'abord (logement, âge, diplôme, activité), jamais son foyer. 68 % des personnes lues partagent logement, âge et diplôme, contre 6 % dans `inconnus`. La passe repart du tour 0 du deuxième tirage (`--depuis 20261118_161508`) : mêmes citoyens, mêmes avis de départ, seul le réseau change (`runs/pilote_societe/20261119_130843`, 1,39 $, 0 manquante ; synthèse `synthese_20261119_133357_L3.md`).
+
+| Réseau (même tour 0) | Changements | Ralliement : inconnu semblable / différent | Poids des personnes lues | Même vote dans le foyer (non lu) | Accord avec ceux qu'on lit | « Pour » : propriétaires / autres |
+|---|---|---|---|---|---|---|
+| `inconnus` | 11/100 | 21 % (6/29) / 7 % | +0,02 [−0,24 ; +0,36] | 47 % → 48 % | 44 % → 48 % | 91/65 → 89/62 (écart 26 → 27) |
+| `semblables` | 11/100 | **13 % (40/314) / 5 % (7/138)** | **+0,31 [+0,05 ; +0,53]** | 47 % → **58 %** | 44 % → **54 %** | 91/65 → 91/57 (écart 26 → **34**) |
+| `foyer` (pour comparaison) | 12/100 | 9 % / 8 % | +0,04 [−0,24 ; +0,36] | 47 % → 64 % | 45 % → 51 % | 91/65 → 89/57 (écart 26 → 32) |
+
+- **L'homophilie de Pro se confirme sur un grand effectif** : 13 % de ralliements à un semblable contre 5 % à un inconnu différent (314 paires semblables). Sur ses sept runs réunis : 13 % (59/456) contre 6 % (147/2 279).
+- **Lire des semblables reproduit presque l'« effet foyer » sans le foyer.** L'accord dans les foyers monte de 11 points alors que personne ne lit son foyer : des proches qui lisent chacun des gens qui leur ressemblent sont poussés dans le même sens.
+- **Une bulle naissante.** L'accord avec les personnes lues monte de 10 points (4 dans le témoin), et l'écart de vote entre propriétaires et autres se creuse de 26 à 34 points : les non-propriétaires passent de 65 à 57 % de « pour », les propriétaires restent à 91 %. C'est modeste sur deux tours d'échange, mais c'est le premier mécanisme de polarisation observé dans la société simulée.
+- **Q17 et Q19** : avec un modèle sensible à la ressemblance, la structure du réseau (qui lit qui) devient un paramètre qui peut créer des bulles. Avec les huit autres modèles, elle ne compte pas.
+- **Limites.** Un tirage du réseau `semblables` ; deux tours ; la ressemblance est définie par quatre variables grossières (propriétaire ou non, trois tranches d'âge).
+
 **4. Crédulité : un plus grand modèle n'est pas un meilleur lecteur ; Mistral se méfie de CNews.**
 
 Gemini 3.1 Pro a été testé sur un plan réduit (4 sources : aucune, Le Monde, Le Gorafi, anonyme ; 3 profils : sans rôle, électeur, électeur Le Pen ; 720 appels, 5,91 $, passe `20261118_122927`). Tous les modèles, recalculés sur ce même plan :

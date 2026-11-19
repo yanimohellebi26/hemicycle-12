@@ -7,6 +7,8 @@ et 19 de QUESTIONS_DE_RECHERCHE.md) :
 - ``foyer_anonyme`` : les personnes du foyer remplacent autant d'inconnus, sans être
   signalées (même exposition que ``foyer``, lien invisible) ;
 - ``foyer``         : même réseau, et le lien est écrit (« ta conjointe », « ton fils »).
+- ``semblables``    : ``k`` inconnus, les plus semblables d'abord (logement, âge, diplôme,
+  activité) ; jamais une personne du foyer. Isole la ressemblance de la parenté (homophilie).
 
 Les inconnus sont tirés dans le même ordre dans les trois réseaux : passer de ``inconnus``
 à ``foyer`` remplace seulement les derniers inconnus par les personnes du foyer.
@@ -17,9 +19,12 @@ from __future__ import annotations
 import random
 from collections.abc import Sequence
 
-from src.population.profiles import Citizen
+from src.population.profiles import Citizen, profile_groups
 
-MODES = ("inconnus", "foyer_anonyme", "foyer")
+MODES = ("inconnus", "foyer_anonyme", "foyer", "semblables")
+# Réseaux joués par défaut ; ``semblables`` se demande explicitement.
+DEFAULT_MODES = ("inconnus", "foyer_anonyme", "foyer")
+SIMILARITY_KEYS = ("statut_logement", "tranche_age", "diplome", "activite")
 
 _FEMININ = {
     "conjointe", "mère", "fille", "sœur", "grand-mère", "petite-fille", "belle-mère",
@@ -101,12 +106,20 @@ def social_network(
         by_household.setdefault(c.menage_id, []).append(i)
     neighbors: dict[int, set[int]] = {}
     labels: dict[int, dict[int, str]] = {}
+    groups = [profile_groups(c) for c in citizens]
     for i, c in enumerate(citizens, start=1):
         mates = [j for j in by_household[c.menage_id] if j != i]
         strangers = [j for j in range(1, len(citizens) + 1) if j not in by_household[c.menage_id]]
         random.Random(f"reseau:{seed}:{c.citizen_id}").shuffle(strangers)
         if mode == "inconnus":
             neighbors[i] = set(strangers[:k])
+            continue
+        if mode == "semblables":
+            # Tri stable : à ressemblance égale, l'ordre au hasard des inconnus départage.
+            def shared(j: int, g: dict = groups[i - 1]) -> int:
+                return sum(groups[j - 1][key] == g[key] for key in SIMILARITY_KEYS)
+
+            neighbors[i] = set(sorted(strangers, key=shared, reverse=True)[:k])
             continue
         mates = mates[:k]
         neighbors[i] = set(mates) | set(strangers[: k - len(mates)])
