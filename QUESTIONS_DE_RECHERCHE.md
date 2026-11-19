@@ -685,6 +685,22 @@ Les messages ne trahissent presque jamais le foyer : au tour 0, 2 positions de P
 - **Q17 et Q19** : avec un modèle sensible à la ressemblance, la structure du réseau (qui lit qui) devient un paramètre qui peut créer des bulles. Avec les huit autres modèles, elle ne compte pas.
 - **Limites.** Un tirage du réseau `semblables` ; deux tours ; la ressemblance est définie par quatre variables grossières (propriétaire ou non, trois tranches d'âge).
 
+**La bulle se reproduit, puis plafonne (deuxième tirage sur 5 tours, 19 novembre 2026).**
+
+Deux passes qui repartent du même tour 0 (deuxième tirage de Pro, `20261118_161508`) : un nouveau tirage du réseau `semblables` sur 5 tours (`runs/pilote_societe/20261119_133633`, 3,50 $) et le témoin `inconnus` du même tirage prolongé de 3 à 5 tours sans rejouer les premiers (`--prolonger`, `20261119_133636`, 2,08 $). 0 réponse manquante. Écart de « pour » entre propriétaires et autres, et accord avec les personnes lues, à chaque tour :
+
+| Réseau | T0 | T1 | T2 | T3 | T4 | « Pour » T0 → T4 |
+|---|---|---|---|---|---|---|
+| `inconnus` (témoin) | 26 pts ; 44 % | 31 ; 47 % | 27 ; 48 % | 27 ; 48 % | 29 ; 48 % | 84 → 83 % |
+| `semblables`, tirage 1 | 26 ; 44 % | 36 ; 53 % | 34 ; 54 % | — | — | 84 → 81 % (T2) |
+| `semblables`, tirage 2 | 26 ; 44 % | 34 ; 49 % | **38 ; 52 %** | 35 ; 51 % | 37 ; 51 % | 84 → **75 %** |
+
+- **La bulle se reproduit.** Sur les deux tirages, l'écart entre propriétaires et autres passe de 26 à 34-38 points ; il reste à 27-31 dans le témoin. Ce sont les non-propriétaires qui basculent (65 → 50 % de « pour ») ; les propriétaires bougent peu (91 → 87 %). Le « pour » total recule donc (84 → 75 %), alors qu'il ne bouge pas dans le témoin.
+- **Elle se forme en deux tours puis plafonne.** De T2 à T4, l'écart et l'accord avec les personnes lues ne bougent plus (35-38 points, 51-52 %). Pas d'emballement : chacun se rallie dans les premiers échanges à ceux qui lui ressemblent, puis les positions se figent (15 changements sur 100 en tout, contre 10 dans le témoin).
+- **L'homophilie se maintient à chaque tour** : 11 à 14 % de ralliements à un semblable contre 4 à 7 % à un inconnu différent.
+- **Q17** : la structure du réseau crée une polarisation mesurable mais bornée, et seulement avec un modèle sensible à la ressemblance (Gemini 3.1 Pro, le seul des neuf). Pour la simulation complète, qui lit qui doit être un paramètre documenté, comme le régime médiatique.
+- **Limites.** Une mesure (L3) ; un modèle ; « semblables » défini par quatre variables grossières ; le témoin prolongé reprend les trois premiers tours du deuxième tirage.
+
 **4. Crédulité : un plus grand modèle n'est pas un meilleur lecteur ; Mistral se méfie de CNews.**
 
 Gemini 3.1 Pro a été testé sur un plan réduit (4 sources : aucune, Le Monde, Le Gorafi, anonyme ; 3 profils : sans rôle, électeur, électeur Le Pen ; 720 appels, 5,91 $, passe `20261118_122927`). Tous les modèles, recalculés sur ce même plan :

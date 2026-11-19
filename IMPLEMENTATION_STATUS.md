@@ -415,3 +415,10 @@ DeepSeek ou OpenAI.
 - **Incident.** En nettoyant une synthèse hors ligne (écrite à côté de la passe hors ligne, dans le dossier temporaire), une commande a supprimé `synthese_20261118_221154_L3.{md,json}` (flash « low ») ; régénérée à l'identique depuis la passe et remise sous le même nom.
 - **Coûts.** 9,1 $ sur le crédit Google Cloud (estimation LiteLLM), soit environ 49 $ depuis le 17 novembre.
 - **Résultat.** Le raisonnement ne fait pas écouter les autres (flash « medium » immobile) ; l'homophilie de Pro se confirme et un réseau de semblables crée une bulle naissante. Lecture dans QUESTIONS_DE_RECHERCHE.md.
+
+## La bulle sur 5 tours — 19 novembre 2026
+
+- **Passes.** `runs/pilote_societe/20261119_133633` (Gemini 3.1 Pro, `semblables`, nouveau tirage, 5 tours, reprise du tour 0 de `20261118_161508`, 3,50 $) ; `20261119_133636` (témoin `inconnus` du même tirage prolongé à 5 tours, `--prolonger`, 2,08 $). 0 manquante. Lancées à 3 s d'écart (pas de collision de dossier).
+- **Tableau de bord.** Carte « Entre semblables, Gemini 3.1 Pro forme une bulle, qui se stabilise vite » (petits multiples par tour) ; `lineMini` accepte une échelle `yMax`. Le deuxième tirage `semblables` est dans `frontend/resultats_societe.json` ; le témoin prolongé n'y est pas (il doublerait le deuxième tirage sous un autre nom).
+- **Coûts.** 5,58 $ sur le crédit Google Cloud ; environ 55 $ estimés depuis le 17 novembre.
+- **Résultat.** La bulle entre semblables se reproduit (écart propriétaires – autres 26 → 34-38 points, témoin 27-31) et plafonne après deux tours.

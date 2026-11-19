@@ -25,6 +25,7 @@ DEFAULT_PASSES = (
     "20261118_220206",  # gemini-3.5-flash en effort « low »
     "20261119_130604",  # gemini-3.5-flash en effort « medium »
     "20261119_130843",  # Gemini 3.1 Pro, réseau « semblables »
+    "20261119_133633",  # Gemini 3.1 Pro, « semblables », deuxième tirage sur 5 tours
 )  # fmt: skip
 VOTE_CODE = {"pour": "P", "contre": "C", "abstention": "A"}
 

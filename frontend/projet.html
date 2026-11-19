@@ -1134,7 +1134,7 @@ const QUESTIONS = [
   [11, "societe", "tbc", "La distribution des profils compte-t-elle ?", "Dans une société mixte, 88 % des citoyens votent comme dans la société d'un seul modèle (grands modèles). Chez les petits, ce chiffre mesure surtout leur bruit."],
   [12, "societe", "tbc", "Certains agents s'abstiennent-ils, et pourquoi ?", "Les grands modèles s'abstiennent surtout sur les mesures de droite (Qwen : 23-25 %). L'abstention sert peut-être d'esquive."],
   [16, "societe", "ok", "Comment conditionner le profil d'un agent ?", "Écrire des opinions rapproche des Français, mais seulement grâce à la phrase qui touche au sujet : le modèle impute, il ne simule pas. Le vote de 2022 seul caricature les électorats."],
-  [17, "societe", "ok", "Qu'est-ce qu'une société ?", "Dans la société simulée, les médias pèsent beaucoup plus que les proches, et leur influence ne laisse aucune trace. Avec Gemini 3.1 Pro, un réseau où les semblables se lisent crée une bulle naissante (+8 points d'écart entre groupes)."],
+  [17, "societe", "ok", "Qu'est-ce qu'une société ?", "Dans la société simulée, les médias pèsent beaucoup plus que les proches, et leur influence ne laisse aucune trace. Avec Gemini 3.1 Pro, un réseau où les semblables se lisent crée une bulle (écart entre propriétaires et autres de 26 à 34-38 points, deux tirages), qui plafonne après deux tours."],
 ];
 
 // --- données des cartes ---------------------------------------------------------------
@@ -1175,6 +1175,10 @@ const RESSEMBLANCE = [["Gemini 3.1 Pro", [39, 240], [59, 456], [147, 2279]], ["L
   ["Llama 8B", [16, 128], [8, 58], [132, 980]], ["Qwen 235B", [11, 136], [5, 70], [93, 1148]],
   ["gpt-oss-120b", [2, 56], [0, 23], [12, 345]], ["Gemini 3.5 flash", [0, 29], [0, 40], [0, 595]],
   ["Gemini 3.5 flash, effort « low »", [0, 36], [0, 27], [0, 512]], ["Gemini 3.5 flash, effort « medium »", [0, 39], [0, 32], [3, 515]], ["Gemini 3.5 lite", [0, 24], [0, 23], [3, 543]]];
+// Bulle : par tour, écart de « pour » entre propriétaires et autres (points) et accord avec ceux qu'on lit (%).
+const BULLE = [["Inconnus au hasard (témoin)", [26, 31, 27, 27, 29], [44, 47, 48, 48, 48]],
+  ["Inconnus semblables, tirage 1", [26, 36, 34], [44, 53, 54]],
+  ["Inconnus semblables, tirage 2", [26, 34, 38, 35, 37], [44, 49, 52, 51, 51]]];
 const ORDRE = [["Llama 70B", 37, 44, 16], ["Qwen 235B", 50, 46, 34]];
 const LOGEMENT = { cols: ["Gemini flash", "Gemini lite", "Qwen 235B", "Llama 70B"],
   rows: [["Maison, propriétaire", 67, [94, 96, 67, 54]], ["Maison, locataire", 10, [90, 100, 70, 50]],
@@ -1196,20 +1200,20 @@ function pctBars(items) {
   return box;
 }
 /** Petite courbe d'une série (violet), avec ligne de référence en pointillés. */
-function lineMini(container, { title, labels, values, ref, refLabel, show = [], tipLabels = labels, unit = " %" }) {
+function lineMini(container, { title, labels, values, ref, refLabel, show = [], tipLabels = labels, unit = " %", yMax = 100 }) {
   const box = el("div", {}, el("h3", { text: title }));
   container.append(box);
   const W = 230, H = 150, padL = 30, padR = 12, padT = 16, padB = 22;
   const svg = svgBox(box, W, H, title);
   const x = d3.scalePoint(d3.range(labels.length), [padL + 6, W - padR - 6]);
-  const y = d3.scaleLinear([0, 100], [H - padB, padT]);
-  [0, 50, 100].forEach(t => {
+  const y = d3.scaleLinear([0, yMax], [H - padB, padT]);
+  [0, yMax / 2, yMax].forEach(t => {
     svg.append("line").attr("class", t ? "gridline" : "baseline").attr("x1", padL).attr("x2", W - padR).attr("y1", y(t)).attr("y2", y(t));
     svg.append("text").attr("x", padL - 5).attr("y", y(t) + 4).attr("text-anchor", "end").style("font-size", "10px").text(t);
   });
   if (ref != null) {
     svg.append("line").attr("class", "refline").attr("x1", padL).attr("x2", W - padR).attr("y1", y(ref)).attr("y2", y(ref));
-    svg.append("text").attr("x", padL + 4).attr("y", y(ref) + (ref > 85 ? 13 : -4)).style("font-size", "10px").text(refLabel);
+    svg.append("text").attr("x", padL + 4).attr("y", y(ref) + (ref > 0.85 * yMax ? 13 : -4)).style("font-size", "10px").text(refLabel);
   }
   labels.forEach((l, i) => svg.append("text").attr("x", x(i)).attr("y", H - 6).attr("text-anchor", "middle").style("font-size", "10px").text(l));
   svg.append("path").attr("class", "lineS").attr("d", d3.line((v, i) => x(i), v => y(v))(values));
@@ -1217,7 +1221,7 @@ function lineMini(container, { title, labels, values, ref, refLabel, show = [], 
     const node = svg.append("circle").attr("class", "pt").attr("cx", x(i)).attr("cy", y(v)).attr("r", 4.5).attr("tabindex", 0)
       .attr("aria-label", `${tipLabels[i]} : ${v}${unit}`).node();
     bindTip(node, () => [[{ value: `${v}${unit}`, label: tipLabels[i], color: "--data" }, ref != null ? { value: `${signed(v - ref)} points`, label: "écart à la référence" } : null].filter(Boolean)]);
-    if (show.includes(i)) svg.append("text").attr("class", "lab-strong").attr("x", x(i)).attr("y", y(v) + (v > 88 ? 15 : -8)).attr("text-anchor", "middle").style("font-size", "11px").text(v);
+    if (show.includes(i)) svg.append("text").attr("class", "lab-strong").attr("x", x(i)).attr("y", y(v) + (v > 0.88 * yMax ? 15 : -8)).attr("text-anchor", "middle").style("font-size", "11px").text(v);
   });
 }
 /** Carte de chaleur en HTML : chaque case porte sa valeur ; couleur divergente ou séquentielle. */
@@ -1380,6 +1384,16 @@ const DRAW = {
       { label: "à un inconnu différent", v: r1(c), text: `${r1(c)} %`, neutral: true, note: `${c[0]} sur ${c[1]} désaccords` }])),
       el("p", { class: "small muted", style: "margin:8px 0 0", text: "« Qui lui ressemble » : même statut de logement, même tranche d'âge, même diplôme. Le lecteur ne voit jamais ce profil, seulement le message. Les neuf modèles dans « Voir les données »." }));
   },
+  bulle(fig) {
+    fig.append(el("h3", { class: "small", style: "margin:0 0 4px", text: "Écart de « pour » entre propriétaires et autres, par tour (points)" }));
+    const g1 = el("div", { class: "mini-grid" }); fig.append(g1);
+    BULLE.forEach(([n, gap]) => lineMini(g1, { title: n, labels: gap.map((_, i) => `T${i}`), values: gap, unit: " pts", yMax: 50,
+      show: [0, gap.length - 1], tipLabels: gap.map((_, i) => `tour ${i}`) }));
+    fig.append(el("h3", { class: "small", style: "margin:10px 0 4px", text: "Même vote que les personnes lues, par tour" }));
+    const g2 = el("div", { class: "mini-grid" }); fig.append(g2);
+    BULLE.forEach(([n, , acc]) => lineMini(g2, { title: n, labels: acc.map((_, i) => `T${i}`), values: acc, yMax: 100,
+      show: [0, acc.length - 1], tipLabels: acc.map((_, i) => `tour ${i}`) }));
+  },
   logement(fig) {
     const lo = cssVar("--track"), hi = cssVar("--pour");
     fig.append(el("div", { class: "scroll" }, heatTable({
@@ -1425,6 +1439,9 @@ const FINDINGS = [
   ["ressemblance", "influence", "ok", [19, 18, 13, 17, 3], "Gemini 3.1 Pro suit ceux qui lui ressemblent",
     "Sur 7 runs, il se rallie deux fois plus à un inconnu qui partage son logement, son âge et son diplôme (13 %) qu'à un inconnu différent (6 %), sans jamais voir son profil. Dans un réseau d'inconnus semblables, les foyers s'accordent presque autant que s'ils se lisaient (+11 points) et l'écart entre propriétaires et autres se creuse de 8 points : une bulle naissante. Flash, même en raisonnant plus que Pro, ne suit personne.",
     "ressemblance", () => [["Modèle", "Proche", "Inconnu semblable", "Inconnu différent"], RESSEMBLANCE.map(([m, ...k]) => [m, ...k.map(([n, d]) => `${(100 * n / d).toFixed(1)} % (${n}/${d})`)])]],
+  ["bulle", "societe", "tbc", [17, 19], "Entre semblables, Gemini 3.1 Pro forme une bulle, qui se stabilise vite",
+    "Mêmes citoyens, mêmes avis de départ. Quand chacun lit des inconnus qui lui ressemblent, l'écart de vote entre propriétaires et autres passe de 26 à 34-38 points en deux tours, sur deux tirages ; il reste à 27-29 dans le témoin. Puis il plafonne : sur cinq tours, la bulle ne s'emballe pas.",
+    "bulle", () => [["Réseau", "Écart propriétaires – autres par tour", "Accord avec les personnes lues par tour"], BULLE.map(([n, g, a]) => [n, g.join(" → "), a.map(x => x + " %").join(" → ")])]],
   ["ordre", "meca", "tbc", [2], "Le premier article lu décide",
     "Avec les mêmes quatre articles, commencer par un « contre » fait perdre 21 points de « pour » à Llama 70B ; commencer par un « pour » le laisse au niveau sans article. L'ordre devient un paramètre à tirer au hasard.",
     "ordre", () => [["Modèle", "Sans article", "« Pour » d'abord", "« Contre » d'abord"], ORDRE.map(([m, t, p, c]) => [m, t, p, c])]],
@@ -1631,7 +1648,7 @@ function renderResults() {
   const qCard = card("Les 21 questions : où en est-on ?", "Cliquer sur une question pour lire ce qu'on en sait.", qBox);
   const next = card("Suite proposée", "Passer de l'exploration (un modèle de plus, un tirage) à la confirmation.",
     el("ol", { class: "steps" },
-      el("li", {}, el("strong", { text: "Répéter ce qu'on veut défendre. " }), "Fait : Gemini 3.1 Pro reproduit, mistral-large non ; l'effet Pro passe par la ressemblance, pas par le raisonnement. Prochain : un deuxième tirage du réseau « semblables », plus de tours pour voir si la bulle grandit.", el("div", { class: "muted", text: "Q18, Q19, Q3, Q17" })),
+      el("li", {}, el("strong", { text: "Répéter ce qu'on veut défendre. " }), "Fait : l'effet Pro passe par la ressemblance, pas par le raisonnement ; la bulle entre semblables se reproduit et plafonne en deux tours. Prochain : la bulle avec d'autres mesures (L1, L2) et avec un autre grand modèle fermé.", el("div", { class: "muted", text: "Q18, Q19, Q3, Q17" })),
       el("li", {}, el("strong", { text: "Faire de l'imputation l'expérience centrale. " }), "Plusieurs tirages, les cinq mesures, une donnée individuelle par domaine.", el("div", { class: "muted", text: "Q16, Q13" })),
       el("li", {}, el("strong", { text: "Séparer les causes mélangées. " }), "Une mesure de gauche que les Français rejettent (biais ou acquiescement) ; flash en effort « low » (taille ou raisonnement) ; articles permutés (ordre ou contenu).", el("div", { class: "muted", text: "Q6, Q3, Q2" })),
       el("li", {}, el("strong", { text: "Ouvrir les questions non testées. " }), "RAG et fine-tuning, corruption, recherche web, personnalité publique.", el("div", { class: "muted", text: "Q1, Q14, Q21, Q20, Q10" }))));
