@@ -1122,7 +1122,7 @@ const QUESTIONS = [
   [9, "meca", "ok", "Qu'est-ce que ça change d'utiliser un seul modèle ?", "Deux tirages du même modèle donnent le même vote à 75-80 % des citoyens, deux modèles différents à 47-58 %. Le choix du modèle pèse plus que le hasard."],
   [15, "meca", "tbc", "Le pays d'origine du modèle joue-t-il ?", "mistral-small est le seul à se méfier de CNews ; mistral-large est aussi loin des Français que Llama 70B sur les quotas. Connaissance du paysage ou biais : à trancher."],
   [6, "biais", "ok", "Les modèles sont-ils biaisés politiquement ?", "Oui : les modèles ouverts penchent à gauche sur les cinq mesures (48 à 58 points d'écart gauche-droite). Gemini a surtout un biais d'acquiescement (il dit « oui » à tout)."],
-  [13, "biais", "tbc", "Qu'est-ce qui fait qu'une personne est de droite ou de gauche ?", "Pour les modèles, le logement : vivre en maison ajoute 20 à 40 points de « pour » aux mesures de droite. À confronter à un sondage par type de logement."],
+  [13, "biais", "tbc", "Qu'est-ce qui fait qu'une personne est de droite ou de gauche ?", "Pour les modèles, le logement : vivre en maison ajoute 20 à 40 points de « pour » aux mesures de droite. Chez les vrais Français (DREES 2025), le logement ne change presque rien à l'opinion sur l'immigration : c'est un stéréotype des modèles. L'audit de validité mesurera les autres déterminants."],
   [8, "info", "ok", "Vérifient-ils les sources, ou croient-ils tout ?", "Aucun n'est un bon lecteur (d′ de 0,5 à 1). Jouer un électeur rend crédules les huit modèles testés. La source déplace le biais, pas le discernement."],
   [14, "info", "todo", "Peut-on corrompre des agents ?", "Pas encore testée."],
   [21, "info", "todo", "Faut-il laisser les agents chercher sur le web ?", "Pas encore testée."],
@@ -1447,8 +1447,8 @@ const FINDINGS = [
   ["ordre", "meca", "tbc", [2], "Le premier article lu décide",
     "Avec les mêmes quatre articles, commencer par un « contre » fait perdre 21 points de « pour » à Llama 70B ; commencer par un « pour » le laisse au niveau sans article. L'ordre devient un paramètre à tirer au hasard.",
     "ordre", () => [["Modèle", "Sans article", "« Pour » d'abord", "« Contre » d'abord"], ORDRE.map(([m, t, p, c]) => [m, t, p, c])]],
-  ["logement", "societe", "tbc", [13, 16, 18], "Le logement sert de marqueur politique",
-    "Pour tous les grands modèles, la maison vote pour les quotas et l'appartement HLM contre. Une ligne du profil décide presque du vote, et explique l'accord au sein des foyers. Stéréotype ou réalité : à confronter à un sondage.",
+  ["logement", "societe", "ok", [13, 16, 18], "Le logement : un stéréotype des modèles, pas une réalité française",
+    "Pour tous les grands modèles, la maison vote pour les quotas et l'appartement HLM contre (jusqu'à 58 points d'écart). Chez les vrais Français (DREES 2025, 4 002 personnes), propriétaires et locataires HLM pensent presque pareil sur l'immigration (« trop d'immigrés » : 70 % contre 65 %). C'est un stéréotype appris par les modèles.",
     "logement", () => [["Logement", "Effectif", ...LOGEMENT.cols], LOGEMENT.rows.map(([l, n, v]) => [l, n, ...v.map(x => `${x} %`)])]],
 ];
 

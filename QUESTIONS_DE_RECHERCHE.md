@@ -750,6 +750,21 @@ Les 100 citoyens de L3 lisent 4 articles, 2 « pour » et 2 « contre » (les m�
 
 **Limites communes.** Un tirage par condition ; Gemini Pro et mistral-large ne sont pas mesurés sur les cinq mesures ; dans la passe société, mistral-small a 20 réponses manquantes sur environ 600 (limite de débit de Mistral) et mistral-large 27 sur environ 880 (délais dépassés) ; « latest » et « preview » désignent des versions que le fournisseur peut changer.
 
+### Première référence humaine individuelle : le logement est un stéréotype des modèles (19 novembre 2026)
+
+Le Baromètre d'opinion de la DREES (vague 2025, 4 002 personnes en face à face, microdonnées en licence ouverte, `data/externes/drees_barometre/2025/`) donne pour chaque répondant son statut de logement et son accord avec « Il y a trop d'immigrés » (posée à la moitié de l'échantillon) ou « Il y a trop de travailleurs immigrés » (l'autre moitié). Part d'accord, pondérée, parmi ceux qui répondent :
+
+| Statut de logement | « Trop d'immigrés » | « Trop de travailleurs immigrés » |
+|---|---|---|
+| Propriétaire | 70 % (n = 917, ± 3) | 61 % (n = 952, ± 3) |
+| Locataire HLM | 65 % (n = 336, ± 5) | 63 % (n = 343, ± 5) |
+| Locataire du parc privé | 57 % (n = 549, ± 4) | 56 % (n = 482, ± 4) |
+| Logé gratuitement | 47 % (n = 127, ± 9) | 53 % (n = 131, ± 9) |
+
+- **Chez les Français, propriétaires et locataires HLM pensent presque pareil sur l'immigration** (5 points d'écart, aucun sur les travailleurs immigrés). Chez les modèles, le même découpage faisait 58 points d'écart sur les quotas (Gemini flash : maison propriétaire 94 % de « pour », HLM 36 %) et jusqu'à 54 points (Llama 70B : 54 % contre 0 %).
+- **Q13 et Q16 (H5a, H5b de RESEARCH_DESIGN.md)** : le logement est un marqueur politique *appris* par les modèles, très exagéré par rapport aux vrais Français. C'est le premier stéréotype mesuré contre une référence individuelle.
+- **Limite.** La question n'est pas la même (vote sur un projet de loi de quotas chez les agents, accord avec une opinion chez les humains). L'audit de validité posera aux agents les questions exactes du baromètre.
+
 ## Expérience 1. Mécanique du modèle
 
 ### Q1 — Le RAG et le fine-tuning pèsent-ils plus que le prompt système et le prompt utilisateur ?

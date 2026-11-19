@@ -429,3 +429,16 @@ DeepSeek ou OpenAI.
 - **Passes.** Gemini 3.1 Pro, réseaux `inconnus` et `semblables`, 3 tours : L1 `runs/pilote_societe/20261119_153303` (4,09 $), L2 `20261119_153306` (4,12 $), 0 manquante.
 - **Coûts.** 8,2 $ sur le crédit Google Cloud ; environ 63 $ estimés depuis le 17 novembre.
 - **Résultat.** Pas de bulle : sur L1 et L2, Pro ne change presque jamais de vote (1 à 6 sur 100) et ne se rallie à personne. La bulle de L3 demande un sujet où le modèle part divisé selon les groupes.
+
+## Bilan, choix de l'orientation A et données DREES — 19 novembre 2026
+
+- **Bilan.** `BILAN_ET_ORIENTATIONS.md` relit les plans et tous les résultats, classe les résultats par solidité et propose quatre orientations. Le porteur du projet a retenu l'orientation A : un audit de validité contre des réponses humaines individuelles.
+- **Données.**
+  - Baromètre d'opinion de la DREES, vague 2025 : 4 002 répondants, 359 variables diffusées, Licence Ouverte 2.0, sans compte.
+  - Téléchargé par `python -m scripts.fetch_drees_barometre --annee 2025` dans `data/externes/drees_barometre/2025/` (hors git). Le dossier contient les réponses, les dictionnaires, le questionnaire, la notice, la note méthodologique, `codebook.json` et `manifest.json` (empreintes SHA-256).
+  - L'ESS a été écartée comme source principale : elle demande un compte personnel.
+- **Code.** `src/population/drees.py` lit les .xlsx sans dépendance, construit le dictionnaire (libellés, diffusion, modalités) et lit les réponses (séparateur `;`, BOM). Tests : `tests/test_drees.py`.
+- **Contrôles.**
+  - 62 % d'accord avec « Il y a trop d'immigrés » (pondéré), avec un gradient gauche-droite net : 33 % à gauche, 59 % au centre, 85 % à droite.
+  - Questionnaire en quatre versions de 25 % chacune.
+- **Résultat.** Le statut de logement ne change presque pas l'opinion sur l'immigration chez les vrais Français (propriétaires 70 %, HLM 65 %), alors que les modèles y mettent jusqu'à 58 points : c'est un stéréotype des modèles.
