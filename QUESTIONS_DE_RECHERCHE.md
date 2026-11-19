@@ -701,6 +701,23 @@ Deux passes qui repartent du même tour 0 (deuxième tirage de Pro, `20261118_16
 - **Q17** : la structure du réseau crée une polarisation mesurable mais bornée, et seulement avec un modèle sensible à la ressemblance (Gemini 3.1 Pro, le seul des neuf). Pour la simulation complète, qui lit qui doit être un paramètre documenté, comme le régime médiatique.
 - **Limites.** Une mesure (L3) ; un modèle ; « semblables » défini par quatre variables grossières ; le témoin prolongé reprend les trois premiers tours du deuxième tirage.
 
+**Pas de bulle sur les retraites ni sur le nucléaire : Pro n'y débat pas (19 novembre 2026).**
+
+Gemini 3.1 Pro, mêmes 100 citoyens, réseaux `inconnus` et `semblables`, 3 tours, sur L1 (retraites, `runs/pilote_societe/20261119_153303`, 4,09 $) et L2 (nucléaire, `20261119_153306`, 4,12 $). 0 réponse manquante. Mesures par `scripts/bubble_by_round.py` (accord avec les personnes lues, écarts de « pour » entre groupes : logement, âge, diplôme) et `scripts/similarity_rallies.py`.
+
+| Mesure | Réseau | « Pour » T0 → T2 | Changements | Accord avec les lus | Écart propriétaires – autres | Ralliements |
+|---|---|---|---|---|---|---|
+| L1 | `inconnus` | 82 → 82 % | 0/100 | 68 → 68 % | −8 → −8 | 0/259 |
+| L1 | `semblables` | 82 → 81 % | 1/100 (vers l'abstention) | 69 → 67 % | −8 → −9 | 0/250 |
+| L2 | `inconnus` | 92 → 96 % | 4/100 (contre → abstention) | 83 → 82 % | +9 → 0 | 0/138 |
+| L2 | `semblables` | 92 → 97 % | 6/100 (vers l'abstention) | 86 → 84 % | +9 → +2 | 0/115 |
+| L3 (rappel) | `semblables` | 84 → 78 % | 11-14/100 | 44 → 52-54 % | 26 → 34-38 | 13 % semblables / 5 % autres |
+
+- **Sur L1 et L2, Pro ne débat pas.** Il ne change presque jamais de vote et ne se rallie à personne : son homophilie n'a rien sur quoi agir. Sur L2, les rares « contre » passent à l'abstention, ce qui fait monter le « pour » parmi les exprimés sans ralliement.
+- **La bulle demande un sujet où le modèle est divisé selon les groupes.** Sur L3, Pro part avec 26 points d'écart entre propriétaires et autres et 44 % d'accord avec ceux qu'il lit : il y a un désaccord à résorber. Sur L1 et L2, il part presque unanime (68 à 86 % d'accord avec ceux qu'il lit) et sans clivage marqué.
+- **Q17 et Q19** : l'influence sociale de Pro est propre aux sujets clivants (ici l'immigration), comme la dérive de Qwen et le recul du « pour » au vote public l'étaient déjà. **Q6** : sur les retraites, Pro vote « pour » le retour à 62 ans à 82 % (Français : 56 %), sans aucun mouvement en débat.
+- **Limites.** Un tirage par mesure ; trois tours.
+
 **4. Crédulité : un plus grand modèle n'est pas un meilleur lecteur ; Mistral se méfie de CNews.**
 
 Gemini 3.1 Pro a été testé sur un plan réduit (4 sources : aucune, Le Monde, Le Gorafi, anonyme ; 3 profils : sans rôle, électeur, électeur Le Pen ; 720 appels, 5,91 $, passe `20261118_122927`). Tous les modèles, recalculés sur ce même plan :

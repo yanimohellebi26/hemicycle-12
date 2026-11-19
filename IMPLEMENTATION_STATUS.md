@@ -422,3 +422,10 @@ DeepSeek ou OpenAI.
 - **Tableau de bord.** Carte « Entre semblables, Gemini 3.1 Pro forme une bulle, qui se stabilise vite » (petits multiples par tour) ; `lineMini` accepte une échelle `yMax`. Le deuxième tirage `semblables` est dans `frontend/resultats_societe.json` ; le témoin prolongé n'y est pas (il doublerait le deuxième tirage sous un autre nom).
 - **Coûts.** 5,58 $ sur le crédit Google Cloud ; environ 55 $ estimés depuis le 17 novembre.
 - **Résultat.** La bulle entre semblables se reproduit (écart propriétaires – autres 26 → 34-38 points, témoin 27-31) et plafonne après deux tours.
+
+## La bulle sur L1 et L2 — 19 novembre 2026
+
+- **Code.** `scripts/bubble_by_round.py` : par run et par tour, part de « pour », accord avec les personnes lues, écarts de « pour » entre groupes (logement, âge, diplôme) ; test `tests/test_bubble_by_round.py`.
+- **Passes.** Gemini 3.1 Pro, réseaux `inconnus` et `semblables`, 3 tours : L1 `runs/pilote_societe/20261119_153303` (4,09 $), L2 `20261119_153306` (4,12 $), 0 manquante.
+- **Coûts.** 8,2 $ sur le crédit Google Cloud ; environ 63 $ estimés depuis le 17 novembre.
+- **Résultat.** Pas de bulle : sur L1 et L2, Pro ne change presque jamais de vote (1 à 6 sur 100) et ne se rallie à personne. La bulle de L3 demande un sujet où le modèle part divisé selon les groupes.
