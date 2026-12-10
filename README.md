@@ -6,6 +6,36 @@ Simulation multi-agents de délibération législative et présidentielle franç
 
 Les dynamiques d'opinion et de coalition sont analysées via un cadre mathématique combinant indice de convergence de DeGroot, entropie de Shannon, polarisation bimodale de Sarle et graphe d'influence (PageRank / communautés de Louvain).
 
+La même base de code fait aussi débattre des **citoyens simulés** (profils tirés du recensement INSEE, foyers, réseaux, articles de presse) pour mesurer ce que les LLM simulent vraiment de l'électorat français : c'est le sujet du mémoire en cours.
+
+![Tableau de bord du projet, onglet Résultats](docs/images/tableau-de-bord-resultats.png)
+
+*Tableau de bord `/projet`, onglet Résultats (capture du 10 décembre 2026, sur les passes locales des pilotes).*
+
+## Résultats chiffrés
+
+Recalculés le 10 décembre 2026 à partir des données sources, sans nouvel appel de modèle.
+Les passes LLM sont conservées localement dans `runs/` (hors dépôt). Un seul tirage par
+modèle, température 0,7 : ce sont des résultats de pilote, à confirmer.
+
+1. **Les modèles devinent l'électeur, ils ne le simulent pas.** Projet de loi immigration
+   (L3), 100 citoyens, Llama 3.3 70B : **35 %** de « pour » avec le profil seul, **71 %**
+   quand on ajoute le vote de 2022 et des opinions tirées selon les sondages de son
+   électorat (Français : 77 %). Sans les deux opinions sur l'immigration, il retombe à
+   **42 %** : le gain vient d'une réponse voisine de la question, pas de la structure des
+   opinions. Synthèse produite par `scripts/compare_citizen_pilots`.
+2. **Le logement est un stéréotype des modèles.** Gemini 3.5 flash, même projet de loi,
+   premier tour : **94 %** de « pour » chez les propriétaires d'une maison (n = 67),
+   **36 %** chez les locataires HLM (n = 11), soit 58 points d'écart. Chez les Français
+   (Baromètre d'opinion de la DREES 2025, 4 002 personnes, pondéré), l'accord avec « Il y
+   a trop d'immigrés » est de **70 %** chez les propriétaires (n = 917) et de **65 %** chez
+   les locataires HLM (n = 336), soit 5 points. Les questions diffèrent (vote sur un projet
+   de loi contre accord avec une opinion) ; l'audit en cours posera aux agents les
+   questions exactes du baromètre.
+
+Détails, limites et autres résultats : [BILAN_ET_ORIENTATIONS.md](BILAN_ET_ORIENTATIONS.md)
+et [QUESTIONS_DE_RECHERCHE.md](QUESTIONS_DE_RECHERCHE.md).
+
 ---
 
 ## Pilote de population sans API
@@ -95,10 +125,15 @@ docker compose up -d
 uv run ruff check .
 uv run pytest
 
-# 5. Lancer un débat test (agents gratuits Groq par défaut) ou le Dashboard Live
-uv run python scripts/smoke_debate.py
+# 5. Lancer un débat test (3 commissaires, 2 tours) ou le Dashboard Live
+uv run python scripts/smoke_debate.py --modele openrouter/qwen/qwen3-235b-a22b-2507 --hebergeur deepinfra
 uv run python scripts/serve.py   # -> http://127.0.0.1:8000
 ```
+
+Sans `--modele`, `smoke_debate.py` utilise les modèles Groq de `config/agents.yaml` ; au
+10 décembre 2026, Groq les refuse (`model_not_found`). `--modele` fait jouer les
+commissaires choisis par un seul modèle, sans repli (persona et RAG inchangés) : le débat
+ci-dessus fait 6 appels.
 
 Sans `uv`, l'environnement du projet suffit : remplacer `uv run` par `.venv/bin/`,
 par exemple `.venv/bin/python scripts/serve.py` ou `.venv/bin/uvicorn src.api.app:app`.
@@ -167,6 +202,34 @@ et se place dans `data/insee/rp2022/`.
 ---
 
 ## Architecture
+
+```mermaid
+flowchart LR
+    subgraph CFG["config/ (YAML)"]
+        AG["agents.yaml<br/>12 commissaires"]
+        TP["topics.yaml<br/>5 projets de loi"]
+        PN["panels.yaml<br/>modèles des pilotes"]
+    end
+    CORPUS["data/corpus<br/>corpus RAG gelé"] --> RAG["src/rag<br/>index + rerank facultatif"]
+    AG --> ORCH
+    TP --> ORCH
+    RAG --> ORCH["src/orchestrator<br/>tours, votes, interpellations"]
+    ORCH --> PB["src/agents<br/>prompts parlementaires"]
+    PB --> RT["src/router (LiteLLM)<br/>OpenAI, Anthropic, Gemini / Vertex,<br/>Mistral, DeepSeek, Groq, OpenRouter"]
+    RT --> ORCH
+    ORCH --> AN["src/analytics<br/>DeGroot, Shannon, Sarle,<br/>PageRank, Louvain"]
+    ORCH --> DB[("PostgreSQL<br/>src/persistence")]
+    AN --> API["src/api (FastAPI)<br/>REST + WebSocket"]
+    DB --> API
+    API --> LIVE["frontend/index.html<br/>séance en direct (D3)"]
+    API --> DASH["frontend/projet.html<br/>tableau de bord"]
+    SRC["INSEE RP2022, DREES 2025,<br/>81 médias"] --> POP["src/population<br/>citoyens, foyers, réseaux"]
+    POP --> PIL["scripts/run_*_pilot<br/>citoyens, société,<br/>crédulité, exposition"]
+    PN --> PIL
+    PIL --> ORCH
+    PIL --> RUNS["runs/<br/>manifestes, réponses, synthèses"]
+    RUNS --> DASH
+```
 
 | Sous-système | Package | État |
 |---|---|---|
