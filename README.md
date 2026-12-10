@@ -101,6 +101,17 @@ uv run python scripts/serve.py   # -> http://127.0.0.1:8000
 Sans `uv`, l'environnement du projet suffit : remplacer `uv run` par `.venv/bin/`,
 par exemple `.venv/bin/python scripts/serve.py` ou `.venv/bin/uvicorn src.api.app:app`.
 
+### Tests
+
+```bash
+uv run pytest                      # 204 tests, une dizaine de secondes, sans clé API
+docker compose up -d postgres      # facultatif : active les 8 tests de persistance
+```
+
+Sans PostgreSQL joignable, les 8 tests de `tests/test_persistence.py` sont ignorés
+(`skipped`) et les 196 autres doivent passer. Le corpus RAG de test (`data/corpus/`,
+6 fiches) est versionné ; les autres données (`data/insee`, médias) ne le sont pas.
+
 ### Tableau de bord du projet
 
 Après le lancement du serveur, ouvrir http://127.0.0.1:8000/projet. Il lit les fichiers

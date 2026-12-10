@@ -12,9 +12,10 @@ venv/
 !.env.example
 
 # Data / models / artifacts
-data/
-!data/corpus/          # frozen RAG corpus (Config C) is committed
-!data/corpus/**
+# Frozen RAG corpus (Config C) is committed. `data/*`, not `data/`: git cannot
+# re-include a path whose parent directory is excluded.
+data/*
+!data/corpus/
 models/weights/
 *.duckdb
 *.sqlite
