@@ -243,3 +243,10 @@ flowchart LR
 | API FastAPI (REST + WebSocket + Export CSV/JSON) | `src/api` | ✓ Opérationnel |
 | Dashboard D3.js Hémicycle Live | `frontend/` | ✓ Opérationnel |
 | Moteur de scraping médias/institutions | `src/scraping` | Phase suivante |
+
+---
+
+## Licence
+
+Code sous licence [MIT](LICENSE). Les données externes gardent leur propre licence
+(INSEE, Baromètre d'opinion de la DREES : Licence Ouverte 2.0) et ne sont pas versionnées.
