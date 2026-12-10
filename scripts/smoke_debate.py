@@ -19,26 +19,12 @@ import argparse
 import asyncio
 
 from src.analytics import compute_metrics
-from src.config_loader import build_debate_config, load_agents
-from src.models.debate import Configuration, SystemConfig
+from src.config_loader import build_debate_config, load_agents, with_model
+from src.models.debate import Configuration
 from src.orchestrator import DebateOrchestrator
 from src.router import LiteLLMRouter
 
 DEFAULT_FREE_AGENTS = [5, 7, 9]
-
-
-def with_model(agent: SystemConfig, model: str, hosts: tuple[str, ...]) -> SystemConfig:
-    """Same commissioner (persona, system prompt), served by ``model`` with no fallback."""
-    return agent.model_copy(update={
-        "model": model,
-        "provider": model.split("/", 1)[0],
-        "fallback_model": None,
-        "json_mode": True,
-        "prompt_suffix": "",
-        "max_tokens": None,
-        "provider_routing": hosts,
-        "reasoning_effort": None,
-    })
 
 
 async def main(agent_ids: list[int], model: str | None = None, hosts: tuple[str, ...] = ()) -> None:

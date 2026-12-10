@@ -8,6 +8,22 @@ Les dynamiques d'opinion et de coalition sont analysées via un cadre mathémati
 
 La même base de code fait aussi débattre des **citoyens simulés** (profils tirés du recensement INSEE, foyers, réseaux, articles de presse) pour mesurer ce que les LLM simulent vraiment de l'électorat français : c'est le sujet du mémoire en cours.
 
+## Démo : une séance de la commission
+
+![Séance en direct : 12 commissaires débattent et votent sur le projet de loi L1 en 3 tours](docs/images/seance-en-direct.gif)
+
+*Séance réelle enregistrée le 10 décembre 2026 (Chrome headless, une image par seconde) :
+projet de loi L1 (retraites), 3 tours, les 12 commissaires joués par un seul modèle,
+`openrouter/qwen/qwen3-235b-a22b-2507` servi par DeepInfra (personas et RAG inchangés).
+36 réponses valides sur 36, scrutin final 5 pour, 7 contre. La séance a duré 1 min 13 s ;
+l'animation (49 s) raccourcit les attentes des modèles et affiche le temps réel écoulé, puis
+fait défiler le compte-rendu. Pour la rejouer (appels payants) :*
+
+```bash
+uv run python scripts/serve.py --modele openrouter/qwen/qwen3-235b-a22b-2507 --hebergeur deepinfra
+# -> http://127.0.0.1:8000 : L1, 3 tours et 12 commissaires par défaut, « Ouvrir la séance »
+```
+
 ![Tableau de bord du projet, onglet Résultats](docs/images/tableau-de-bord-resultats.png)
 
 *Tableau de bord `/projet`, onglet Résultats (capture du 10 décembre 2026, sur les passes locales des pilotes).*
@@ -133,7 +149,8 @@ uv run python scripts/serve.py   # -> http://127.0.0.1:8000
 Sans `--modele`, `smoke_debate.py` utilise les modèles Groq de `config/agents.yaml` ; au
 10 décembre 2026, Groq les refuse (`model_not_found`). `--modele` fait jouer les
 commissaires choisis par un seul modèle, sans repli (persona et RAG inchangés) : le débat
-ci-dessus fait 6 appels.
+ci-dessus fait 6 appels. `scripts/serve.py` accepte les mêmes options `--modele` et
+`--hebergeur` pour faire jouer les 12 commissaires de la séance en direct par un seul modèle.
 
 Sans `uv`, l'environnement du projet suffit : remplacer `uv run` par `.venv/bin/`,
 par exemple `.venv/bin/python scripts/serve.py` ou `.venv/bin/uvicorn src.api.app:app`.
@@ -141,12 +158,12 @@ par exemple `.venv/bin/python scripts/serve.py` ou `.venv/bin/uvicorn src.api.ap
 ### Tests
 
 ```bash
-uv run pytest                      # 204 tests, une dizaine de secondes, sans clé API
+uv run pytest                      # 205 tests, une dizaine de secondes, sans clé API
 docker compose up -d postgres      # facultatif : active les 8 tests de persistance
 ```
 
 Sans PostgreSQL joignable, les 8 tests de `tests/test_persistence.py` sont ignorés
-(`skipped`) et les 196 autres doivent passer. Le corpus RAG de test (`data/corpus/`,
+(`skipped`) et les 197 autres doivent passer. Le corpus RAG de test (`data/corpus/`,
 6 fiches) est versionné ; les autres données (`data/insee`, médias) ne le sont pas.
 
 ### Tableau de bord du projet
