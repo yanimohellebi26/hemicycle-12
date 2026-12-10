@@ -5,25 +5,47 @@ without spending. Pass agent ids to customise.
 
     uv run python scripts/smoke_debate.py                # agents 5,7,9 / 2 rounds
     uv run python scripts/smoke_debate.py 5 7 9 6        # + Gemini (free)
+
+`--modele` makes every selected agent speak through one model (persona and RAG
+unchanged, no fallback), e.g. a cheap OpenRouter model when Groq is unavailable:
+
+    uv run python scripts/smoke_debate.py --modele openrouter/meta-llama/llama-3.1-8b-instruct \
+        --hebergeur deepinfra
 """
 
 from __future__ import annotations
 
+import argparse
 import asyncio
-import sys
 
 from src.analytics import compute_metrics
 from src.config_loader import build_debate_config, load_agents
-from src.models.debate import Configuration
+from src.models.debate import Configuration, SystemConfig
 from src.orchestrator import DebateOrchestrator
 from src.router import LiteLLMRouter
 
 DEFAULT_FREE_AGENTS = [5, 7, 9]
 
 
-async def main(agent_ids: list[int]) -> None:
+def with_model(agent: SystemConfig, model: str, hosts: tuple[str, ...]) -> SystemConfig:
+    """Same commissioner (persona, system prompt), served by ``model`` with no fallback."""
+    return agent.model_copy(update={
+        "model": model,
+        "provider": model.split("/", 1)[0],
+        "fallback_model": None,
+        "json_mode": True,
+        "prompt_suffix": "",
+        "max_tokens": None,
+        "provider_routing": hosts,
+        "reasoning_effort": None,
+    })
+
+
+async def main(agent_ids: list[int], model: str | None = None, hosts: tuple[str, ...] = ()) -> None:
     all_agents = {a.agent_id: a for a in load_agents()}
     agents = [all_agents[i] for i in agent_ids]
+    if model:
+        agents = [with_model(a, model, hosts) for a in agents]
 
     # Small debate: 2 rounds, consensus = all selected agents agree.
     config = build_debate_config(
@@ -35,7 +57,8 @@ async def main(agent_ids: list[int]) -> None:
     )
 
     print(f"Debat L1 — {config.question}")
-    print(f"Agents: {[f'{a.agent_id}:{a.archetype}' for a in agents]}\n")
+    print(f"Agents: {[f'{a.agent_id}:{a.archetype}' for a in agents]}")
+    print(f"Modeles: {sorted({a.model for a in agents})}\n")
 
     router = LiteLLMRouter()
     state = await DebateOrchestrator(router, agents, config).run()
@@ -65,5 +88,12 @@ async def main(agent_ids: list[int]) -> None:
 
 
 if __name__ == "__main__":
-    ids = [int(x) for x in sys.argv[1:]] or DEFAULT_FREE_AGENTS
-    asyncio.run(main(ids))
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("agents", nargs="*", type=int, help="identifiants des commissaires")
+    parser.add_argument("--modele", help="identifiant LiteLLM joue par tous les agents choisis")
+    parser.add_argument(
+        "--hebergeur", action="append", default=[],
+        help="OpenRouter : hebergeur impose, sans repli (repetable)",
+    )
+    args = parser.parse_args()
+    asyncio.run(main(args.agents or DEFAULT_FREE_AGENTS, args.modele, tuple(args.hebergeur)))
