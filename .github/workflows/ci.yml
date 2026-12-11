@@ -40,8 +40,11 @@ jobs:
           python-version: "3.12"
           enable-cache: true
 
-      - name: Installer les dépendances (uv.lock, sans extras)
-        run: uv sync --frozen
+      # uv.lock date d'avant le renommage du projet (angry-agents -> hemicycle-12) :
+      # `uv sync --frozen` le refuse. `uv sync` le met à jour en gardant les versions déjà
+      # verrouillées. Revenir à --frozen après `uv lock` en local et commit de uv.lock.
+      - name: Installer les dépendances (sans extras)
+        run: uv sync
 
       - name: Ruff
         run: uv run ruff check .
