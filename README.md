@@ -170,12 +170,12 @@ par exemple `.venv/bin/python scripts/serve.py` ou `.venv/bin/uvicorn src.api.ap
 ### Tests
 
 ```bash
-uv run pytest                      # 205 tests, une dizaine de secondes, sans clé API
+uv run pytest                      # 210 tests, moins d'une minute, sans clé API
 docker compose up -d postgres      # facultatif : active les 8 tests de persistance
 ```
 
 Sans PostgreSQL joignable, les 8 tests de `tests/test_persistence.py` sont ignorés
-(`skipped`) et les 197 autres doivent passer. Le corpus RAG de test (`data/corpus/`,
+(`skipped`) et les 202 autres doivent passer. Le corpus RAG de test (`data/corpus/`,
 6 fiches) est versionné ; les autres données (`data/insee`, médias) ne le sont pas.
 
 ### Tableau de bord du projet
