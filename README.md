@@ -1,8 +1,68 @@
 # Hémicycle 12 — La Commission Présidentielle
 
+[![CI](https://github.com/yanimohellebi26/hemicycle-12/actions/workflows/ci.yml/badge.svg)](https://github.com/yanimohellebi26/hemicycle-12/actions/workflows/ci.yml)
+
 Simulation multi-agents de délibération législative et présidentielle française : **12 commissaires IA** (propulsés par 7 providers LLM hétérogènes), chacun ancré par un corpus de rapports institutionnels et économiques français via RAG, débattent et votent (`pour` / `contre` / `abstention`) en tours structurés sur les projets de loi phares de la présidentielle.
 
 Les dynamiques d'opinion et de coalition sont analysées via un cadre mathématique combinant indice de convergence de DeGroot, entropie de Shannon, polarisation bimodale de Sarle et graphe d'influence (PageRank / communautés de Louvain).
+
+La même base de code fait aussi débattre des **citoyens simulés** (profils tirés du recensement INSEE, foyers, réseaux, articles de presse) pour mesurer ce que les LLM simulent vraiment de l'électorat français : c'est le sujet du mémoire en cours.
+
+## Démo : une séance de la commission
+
+![Séance en direct : 12 commissaires débattent et votent sur le projet de loi L1 en 3 tours](docs/images/seance-en-direct.gif)
+
+*Séance réelle enregistrée le 10 décembre 2026 (Chrome headless, une image par seconde) :
+projet de loi L1 (retraites), 3 tours, les 12 commissaires joués par un seul modèle,
+`openrouter/qwen/qwen3-235b-a22b-2507` servi par DeepInfra (personas et RAG inchangés).
+36 réponses valides sur 36, scrutin final 5 pour, 7 contre. La séance a duré 1 min 13 s ;
+l'animation (49 s) raccourcit les attentes des modèles et affiche le temps réel écoulé, puis
+fait défiler le compte-rendu. Pour la rejouer (appels payants) :*
+
+```bash
+uv run python scripts/serve.py --modele openrouter/qwen/qwen3-235b-a22b-2507 --hebergeur deepinfra
+# -> http://127.0.0.1:8000 : L1, 3 tours et 12 commissaires par défaut, « Ouvrir la séance »
+```
+
+**Relecture sans clé.** La page de séance sait aussi rejouer une séance réelle enregistrée,
+sans API ni appel de modèle : avec `?relecture`, quand aucune API ne répond, ou sur le site
+statique construit pour la démo en ligne (seule la séance y est publiée, pas le tableau de
+bord du projet).
+
+```bash
+uv run python -m scripts.record_demo --modele openrouter/qwen/qwen3-235b-a22b-2507 \
+    --hebergeur deepinfra              # une séance (36 appels payants) -> frontend/seance-demo.json
+uv run python scripts/serve.py         # -> http://127.0.0.1:8000/?relecture
+python3 -m scripts.build_demo_site     # -> dist/hemicycle-12/ (index.html + séance)
+```
+
+![Tableau de bord du projet, onglet Résultats](docs/images/tableau-de-bord-resultats.png)
+
+*Tableau de bord `/projet`, onglet Résultats (capture du 10 décembre 2026, sur les passes locales des pilotes).*
+
+## Résultats chiffrés
+
+Recalculés le 10 décembre 2026 à partir des données sources, sans nouvel appel de modèle.
+Les passes LLM sont conservées localement dans `runs/` (hors dépôt). Un seul tirage par
+modèle, température 0,7 : ce sont des résultats de pilote, à confirmer.
+
+1. **Les modèles devinent l'électeur, ils ne le simulent pas.** Projet de loi immigration
+   (L3), 100 citoyens, Llama 3.3 70B : **35 %** de « pour » avec le profil seul, **71 %**
+   quand on ajoute le vote de 2022 et des opinions tirées selon les sondages de son
+   électorat (Français : 77 %). Sans les deux opinions sur l'immigration, il retombe à
+   **42 %** : le gain vient d'une réponse voisine de la question, pas de la structure des
+   opinions. Synthèse produite par `scripts/compare_citizen_pilots`.
+2. **Le logement est un stéréotype des modèles.** Gemini 3.5 flash, même projet de loi,
+   premier tour : **94 %** de « pour » chez les propriétaires d'une maison (n = 67),
+   **36 %** chez les locataires HLM (n = 11), soit 58 points d'écart. Chez les Français
+   (Baromètre d'opinion de la DREES 2025, 4 002 personnes, pondéré), l'accord avec « Il y
+   a trop d'immigrés » est de **70 %** chez les propriétaires (n = 917) et de **65 %** chez
+   les locataires HLM (n = 336), soit 5 points. Les questions diffèrent (vote sur un projet
+   de loi contre accord avec une opinion) ; l'audit en cours posera aux agents les
+   questions exactes du baromètre.
+
+Détails, limites et autres résultats : [BILAN_ET_ORIENTATIONS.md](BILAN_ET_ORIENTATIONS.md)
+et [QUESTIONS_DE_RECHERCHE.md](QUESTIONS_DE_RECHERCHE.md).
 
 ---
 
@@ -93,13 +153,30 @@ docker compose up -d
 uv run ruff check .
 uv run pytest
 
-# 5. Lancer un débat test (agents gratuits Groq par défaut) ou le Dashboard Live
-uv run python scripts/smoke_debate.py
+# 5. Lancer un débat test (3 commissaires, 2 tours) ou le Dashboard Live
+uv run python scripts/smoke_debate.py --modele openrouter/qwen/qwen3-235b-a22b-2507 --hebergeur deepinfra
 uv run python scripts/serve.py   # -> http://127.0.0.1:8000
 ```
 
+Sans `--modele`, `smoke_debate.py` utilise les modèles Groq de `config/agents.yaml` ; au
+10 décembre 2026, Groq les refuse (`model_not_found`). `--modele` fait jouer les
+commissaires choisis par un seul modèle, sans repli (persona et RAG inchangés) : le débat
+ci-dessus fait 6 appels. `scripts/serve.py` accepte les mêmes options `--modele` et
+`--hebergeur` pour faire jouer les 12 commissaires de la séance en direct par un seul modèle.
+
 Sans `uv`, l'environnement du projet suffit : remplacer `uv run` par `.venv/bin/`,
 par exemple `.venv/bin/python scripts/serve.py` ou `.venv/bin/uvicorn src.api.app:app`.
+
+### Tests
+
+```bash
+uv run pytest                      # 210 tests, moins d'une minute, sans clé API
+docker compose up -d postgres      # facultatif : active les 8 tests de persistance
+```
+
+Sans PostgreSQL joignable, les 8 tests de `tests/test_persistence.py` sont ignorés
+(`skipped`) et les 202 autres doivent passer. Le corpus RAG de test (`data/corpus/`,
+6 fiches) est versionné ; les autres données (`data/insee`, médias) ne le sont pas.
 
 ### Tableau de bord du projet
 
@@ -155,6 +232,34 @@ et se place dans `data/insee/rp2022/`.
 
 ## Architecture
 
+```mermaid
+flowchart LR
+    subgraph CFG["config/ (YAML)"]
+        AG["agents.yaml<br/>12 commissaires"]
+        TP["topics.yaml<br/>5 projets de loi"]
+        PN["panels.yaml<br/>modèles des pilotes"]
+    end
+    CORPUS["data/corpus<br/>corpus RAG gelé"] --> RAG["src/rag<br/>index + rerank facultatif"]
+    AG --> ORCH
+    TP --> ORCH
+    RAG --> ORCH["src/orchestrator<br/>tours, votes, interpellations"]
+    ORCH --> PB["src/agents<br/>prompts parlementaires"]
+    PB --> RT["src/router (LiteLLM)<br/>OpenAI, Anthropic, Gemini / Vertex,<br/>Mistral, DeepSeek, Groq, OpenRouter"]
+    RT --> ORCH
+    ORCH --> AN["src/analytics<br/>DeGroot, Shannon, Sarle,<br/>PageRank, Louvain"]
+    ORCH --> DB[("PostgreSQL<br/>src/persistence")]
+    AN --> API["src/api (FastAPI)<br/>REST + WebSocket"]
+    DB --> API
+    API --> LIVE["frontend/index.html<br/>séance en direct (D3)"]
+    API --> DASH["frontend/projet.html<br/>tableau de bord"]
+    SRC["INSEE RP2022, DREES 2025,<br/>81 médias"] --> POP["src/population<br/>citoyens, foyers, réseaux"]
+    POP --> PIL["scripts/run_*_pilot<br/>citoyens, société,<br/>crédulité, exposition"]
+    PN --> PIL
+    PIL --> ORCH
+    PIL --> RUNS["runs/<br/>manifestes, réponses, synthèses"]
+    RUNS --> DASH
+```
+
 | Sous-système | Package | État |
 |---|---|---|
 | Schémas & Vote (`pour`/`contre`/`abstention`) | `src/models` | ✓ Opérationnel |
@@ -167,3 +272,10 @@ et se place dans `data/insee/rp2022/`.
 | API FastAPI (REST + WebSocket + Export CSV/JSON) | `src/api` | ✓ Opérationnel |
 | Dashboard D3.js Hémicycle Live | `frontend/` | ✓ Opérationnel |
 | Moteur de scraping médias/institutions | `src/scraping` | Phase suivante |
+
+---
+
+## Licence
+
+Code sous licence [MIT](LICENSE). Les données externes gardent leur propre licence
+(INSEE, Baromètre d'opinion de la DREES : Licence Ouverte 2.0) et ne sont pas versionnées.

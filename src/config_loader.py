@@ -33,6 +33,23 @@ def load_agents(path: Path | None = None) -> tuple[SystemConfig, ...]:
     return agents
 
 
+def with_model(agent: SystemConfig, model: str, hosts: tuple[str, ...] = ()) -> SystemConfig:
+    """Same commissioner (persona, system prompt), served by ``model`` with no fallback.
+
+    ``hosts`` pins OpenRouter providers (e.g. ``("deepinfra",)``), without fallback.
+    """
+    return agent.model_copy(update={
+        "model": model,
+        "provider": model.split("/", 1)[0],
+        "fallback_model": None,
+        "json_mode": True,
+        "prompt_suffix": "",
+        "max_tokens": None,
+        "provider_routing": hosts,
+        "reasoning_effort": None,
+    })
+
+
 def load_topics(path: Path | None = None) -> dict[str, str]:
     """Return {topic_id: question}."""
     data = _read_yaml(path or CONFIG_DIR / "topics.yaml")

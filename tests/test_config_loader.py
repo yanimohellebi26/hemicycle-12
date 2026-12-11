@@ -1,7 +1,18 @@
 """Tests for YAML config loading and validation."""
 
-from src.config_loader import build_debate_config, load_agents, load_topics
+from src.config_loader import build_debate_config, load_agents, load_topics, with_model
 from src.models.agent_response import NUM_AGENTS
+
+
+def test_with_model_keeps_persona_and_drops_fallback():
+    agent = load_agents()[0]
+    copy = with_model(agent, "openrouter/qwen/qwen3-235b-a22b-2507", ("deepinfra",))
+    assert (copy.agent_id, copy.archetype) == (agent.agent_id, agent.archetype)
+    assert copy.model == "openrouter/qwen/qwen3-235b-a22b-2507"
+    assert copy.provider == "openrouter"
+    assert copy.fallback_model is None
+    assert copy.provider_routing == ("deepinfra",)
+    assert agent.model != copy.model  # the loaded config is not mutated
 
 
 def test_loads_all_twelve_agents():

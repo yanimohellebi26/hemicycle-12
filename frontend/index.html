@@ -45,7 +45,7 @@
   <header>
     <h1>Hémicycle 12</h1>
     <span class="sub">Commission Présidentielle & Législative Française — délibération multi-agents live</span>
-    <a href="/projet" style="margin-left:auto;color:var(--accent);font-size:13px">Tableau de bord du projet →</a>
+    <a id="project-link" href="/projet" style="margin-left:auto;color:var(--accent);font-size:13px">Tableau de bord du projet →</a>
   </header>
 
   <div class="controls">
@@ -89,14 +89,35 @@
     let series = [];            // per-round metric points
     let ws = null;
 
+    // Relecture : sans API (site statique) ou avec ?relecture, la page rejoue une séance
+    // réelle enregistrée par scripts/record_demo.py, sans appeler aucun modèle.
+    const REPLAY_FILE = "seance-demo.json";
+    const REPLAY_MAX_WAIT_S = 3;   // attente maximale entre deux tours rejoués
+    let replay = null;             // séance enregistrée, en mode relecture
+
     async function init() {
-      const topics = await (await fetch("/topics")).json();
+      const forceReplay = document.documentElement.dataset.mode === "relecture"
+        || new URLSearchParams(location.search).has("relecture");
+      let topics = null, agents = null;
+      if (!forceReplay) {
+        try {
+          const r = await fetch("/topics");
+          if (r.ok) {
+            topics = await r.json();
+            agents = await (await fetch("/agents")).json();
+          }
+        } catch (_) { topics = null; }  // pas d'API joignable : relecture
+      }
+      if (!topics || !agents) return initReplay();
+      fillControls(topics, agents);
+    }
+
+    function fillControls(topics, agents) {
       const tsel = document.getElementById("topic");
       for (const [id, q] of Object.entries(topics)) {
         const o = document.createElement("option");
         o.value = id; o.textContent = `${id} — ${q}`; tsel.appendChild(o);
       }
-      const agents = await (await fetch("/agents")).json();
       const asel = document.getElementById("agents");
       agents.forEach(a => {
         AGENTS[a.agent_id] = a;
@@ -106,7 +127,76 @@
       });
     }
 
+    async function initReplay() {
+      const start = document.getElementById("start");
+      try {
+        const r = await fetch(REPLAY_FILE);
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        replay = await r.json();
+      } catch (e) {
+        start.disabled = true;
+        setStatus("Aucune API ne répond et aucune séance enregistrée n'est disponible " +
+          `(${REPLAY_FILE}).`);
+        return;
+      }
+      fillControls({ [replay.sujet]: replay.question }, replay.agents);
+      document.getElementById("rounds").value = replay.tours_max;
+      for (const id of ["topic", "rounds", "agents"]) document.getElementById(id).disabled = true;
+      document.getElementById("project-link").hidden = true;
+      start.textContent = "▶ Rejouer la séance";
+      setStatus(replayIntro());
+    }
+
+    function replayIntro() {
+      const day = new Date(replay.enregistre_le).toLocaleDateString("fr-FR",
+        { day: "numeric", month: "long", year: "numeric" });
+      const rounds = replay.messages.filter(m => m.type === "round").length;
+      const who = replay.modele
+        ? ` joués par <b>${esc(replay.modele)}</b>` +
+          (replay.hebergeurs?.length ? ` (${esc(replay.hebergeurs.join(", "))})` : "")
+        : "";
+      return `<b>Relecture</b> d'une séance réelle enregistrée le ${day} : ` +
+        `${esc(replay.sujet)}, ${rounds} tour${rounds > 1 ? "s" : ""}, ` +
+        `${replay.agents.length} commissaires${who}. Durée réelle ${fmtSeconds(replay.duree_s)} ; ` +
+        `ici, aucun modèle n'est appelé et les attentes sont raccourcies.`;
+    }
+
+    function fmtSeconds(s) {
+      const total = Math.round(s), m = Math.floor(total / 60), r = total % 60;
+      return m ? `${m} min ${String(r).padStart(2, "0")} s` : `${r} s`;
+    }
+
+    // Texte produit par les modèles : affiché tel quel, jamais interprété comme du HTML.
+    const esc = s => String(s ?? "").replace(/[&<>"']/g,
+      c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+    const sleep = ms => new Promise(ok => setTimeout(ok, ms));
+
+    async function startReplay() {
+      const start = document.getElementById("start");
+      start.disabled = true;
+      series = [];
+      for (const id of ["table", "chart"]) d3.select(`#${id}`).selectAll("*").remove();
+      document.getElementById("scalars").innerHTML = "";
+      document.getElementById("transcript").innerHTML = "";
+      let prev = 0;
+      for (const msg of replay.messages) {
+        if (msg.type === "round") {
+          setStatus(`Les commissaires délibèrent… (tour ${msg.round_num})`);
+        }
+        await sleep(Math.min(msg.t - prev, REPLAY_MAX_WAIT_S) * 1000);
+        prev = msg.t;
+        handle(msg);
+        if (msg.type === "round") {
+          setStatus(document.getElementById("status").innerHTML +
+            ` · temps réel : <b>${fmtSeconds(msg.t)}</b>`);
+        }
+      }
+      start.disabled = false;
+    }
+
     document.getElementById("start").onclick = async () => {
+      if (replay) return startReplay();
       const topic_id = document.getElementById("topic").value;
       const max_rounds = +document.getElementById("rounds").value;
       const agent_ids = [...document.getElementById("agents").selectedOptions].map(o => +o.value);
@@ -232,9 +322,9 @@
       box.appendChild(head);
       responses.slice().sort((a,b)=>a.agent_id-b.agent_id).forEach(r => {
         const el = document.createElement("div"); el.className = "turn";
-        el.innerHTML = `<div class="who">#${r.agent_id} ${AGENTS[r.agent_id]?.archetype||""}` +
-          `<span class="vote-tag" style="background:${VOTE_COLOR[r.vote]};color:#0f1115">${r.vote} ${r.conviction_score}/10</span></div>` +
-          `<div class="pos">${r.position}</div>`;
+        el.innerHTML = `<div class="who">#${esc(r.agent_id)} ${esc(AGENTS[r.agent_id]?.archetype)}` +
+          `<span class="vote-tag" style="background:${VOTE_COLOR[r.vote]};color:#0f1115">${esc(r.vote)} ${esc(r.conviction_score)}/10</span></div>` +
+          `<div class="pos">${esc(r.position)}</div>`;
         box.appendChild(el);
       });
       box.scrollTop = box.scrollHeight;
