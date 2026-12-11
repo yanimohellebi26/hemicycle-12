@@ -31,6 +31,7 @@ logger = structlog.get_logger(__name__)
 
 _FRONTEND = Path(__file__).resolve().parents[2] / "frontend" / "index.html"
 _PROJECT_PAGE = _FRONTEND.with_name("projet.html")
+_RECORDED_SESSION = _FRONTEND.with_name("seance-demo.json")
 
 
 async def _resolve_state(service: DebateService, debate_id: str) -> DebateState:
@@ -97,6 +98,13 @@ def create_app(service: DebateService) -> FastAPI:
         if not _PROJECT_PAGE.exists():
             raise HTTPException(status_code=404, detail="dashboard not built")
         return FileResponse(_PROJECT_PAGE)
+
+    @app.get("/seance-demo.json", include_in_schema=False)
+    async def recorded_session():
+        """Séance enregistrée (scripts/record_demo.py), rejouée par `/?relecture`."""
+        if not _RECORDED_SESSION.exists():
+            raise HTTPException(status_code=404, detail="no recorded session")
+        return FileResponse(_RECORDED_SESSION, media_type="application/json")
 
     app.include_router(build_project_router())
 

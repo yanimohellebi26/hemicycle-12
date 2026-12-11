@@ -24,6 +24,18 @@ uv run python scripts/serve.py --modele openrouter/qwen/qwen3-235b-a22b-2507 --h
 # -> http://127.0.0.1:8000 : L1, 3 tours et 12 commissaires par défaut, « Ouvrir la séance »
 ```
 
+**Relecture sans clé.** La page de séance sait aussi rejouer une séance réelle enregistrée,
+sans API ni appel de modèle : avec `?relecture`, quand aucune API ne répond, ou sur le site
+statique construit pour la démo en ligne (seule la séance y est publiée, pas le tableau de
+bord du projet).
+
+```bash
+uv run python -m scripts.record_demo --modele openrouter/qwen/qwen3-235b-a22b-2507 \
+    --hebergeur deepinfra              # une séance (36 appels payants) -> frontend/seance-demo.json
+uv run python scripts/serve.py         # -> http://127.0.0.1:8000/?relecture
+python3 -m scripts.build_demo_site     # -> dist/hemicycle-12/ (index.html + séance)
+```
+
 ![Tableau de bord du projet, onglet Résultats](docs/images/tableau-de-bord-resultats.png)
 
 *Tableau de bord `/projet`, onglet Résultats (capture du 10 décembre 2026, sur les passes locales des pilotes).*

@@ -25,6 +25,8 @@ postgres_data/
 # Experiment outputs
 runs/
 results/
+# Static demo site (scripts/build_demo_site.py)
+dist/
 *.log
 
 # Tooling caches
