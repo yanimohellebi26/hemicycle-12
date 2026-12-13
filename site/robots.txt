@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://hemicycle-12.vercel.app/sitemap.xml
