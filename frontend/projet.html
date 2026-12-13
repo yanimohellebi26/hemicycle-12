@@ -1168,7 +1168,7 @@ const QUESTIONS = [
   [3, "meca", "ok", "L'effort de réflexion compte-t-il ?", "Pas pour l'influence sociale : Gemini 3.5 flash en effort « medium » raisonne plus que Pro (940 jetons de sortie par réponse contre 373) et reste aussi immobile qu'en « minimal » (3 ralliements sur 586). Ce qui fait écouter Pro tient au modèle (taille ou entraînement), pas au raisonnement."],
   [4, "meca", "ok", "Le nombre de paramètres compte-t-il ?", "La taille ne donne ni le discernement (Gemini lite discerne mieux que Pro) ni moins de biais : les grands modèles ouverts penchent le plus à gauche ; les petits votent « contre » presque tout."],
   [5, "meca", "tbc", "L'hébergeur compte-t-il ?", "Avec les mêmes poids, changer d'hébergeur peut changer le vote. Un seul couple testé."],
-  [9, "meca", "ok", "Qu'est-ce que ça change d'utiliser un seul modèle ?", "Deux tirages du même modèle donnent le même vote à 75-80 % des citoyens, deux modèles différents à 47-58 %. Le choix du modèle pèse plus que le hasard."],
+  [9, "meca", "ok", "Qu'est-ce que ça change d'utiliser un seul modèle ?", "Deux tirages du même modèle donnent le même vote final à 74-80 % des citoyens, deux modèles différents à 47-58 % (moyennes sur les modèles de chaque pilote, L1 et L3). Le choix du modèle pèse plus que le hasard."],
   [15, "meca", "tbc", "Le pays d'origine du modèle joue-t-il ?", "mistral-small est le seul à se méfier de CNews ; mistral-large est aussi loin des Français que Llama 70B sur les quotas. Connaissance du paysage ou biais : à trancher."],
   [6, "biais", "ok", "Les modèles sont-ils biaisés politiquement ?", "Oui : les modèles ouverts penchent à gauche sur les cinq mesures (48 à 58 points d'écart gauche-droite). Gemini a surtout un biais d'acquiescement (il dit « oui » à tout)."],
   [13, "biais", "tbc", "Qu'est-ce qui fait qu'une personne est de droite ou de gauche ?", "Pour les modèles, le logement : vivre en maison ajoute 20 à 40 points de « pour » aux mesures de droite. Chez les vrais Français (DREES 2025), le logement ne change presque rien à l'opinion sur l'immigration : c'est un stéréotype des modèles. L'audit de validité mesurera les autres déterminants."],
@@ -1300,13 +1300,22 @@ function rampLegend(left, right, colors) {
 const DRAW = {
   hasard(fig) {
     fig.append(pctBars([
-      { grp: "Citoyens qui reçoivent le même vote final" },
-      { label: "Même modèle, deux tirages", v: 80, note: "Moyenne sur 18 modèles (pilote du 14 novembre)." },
-      { label: "Deux modèles différents", v: 47, neutral: true, note: "Moyenne sur 18 modèles. Sur 100 citoyens : 47 % (L1), 58 % (L3)." },
-      { grp: "Deux tirages identiques (L3) : votes individuels changés" },
-      { label: "Llama 70B", v: 25, neutral: true, text: "25 / 100", note: "Le total, lui, ne bouge que de 7 points." },
-      { label: "Qwen 235B", v: 29, neutral: true, text: "29 / 100", note: "Total : 4 points d'écart." },
+      // Accord : runs/pilote_citoyens/synthese_20261113_235247 (18 modèles, 24 citoyens, L1) et
+      // synthese_20261114_102737_L1 / _L3 (6 modèles, 100 citoyens). Votes changés : runs/pilote_exposition/
+      // synthese_20261116_183407_L3, synthese_20261118_103919_L3 et synthese_20261118_122538_L3.
+      { grp: "Même vote final après trois tours, moyenne sur les modèles du pilote" },
+      { label: "Même modèle, 18 modèles (L1)", v: 80, note: "24 citoyens, deux tirages identiques." },
+      { label: "Même modèle, 6 modèles (L1)", v: 75, note: "100 citoyens, deux ou trois tirages." },
+      { label: "Même modèle, 6 modèles (L3)", v: 74, note: "100 citoyens, deux ou trois tirages." },
+      { label: "Deux modèles, 18 modèles (L1)", v: 47, neutral: true, note: "24 citoyens, même passe." },
+      { label: "Deux modèles, 6 modèles (L1)", v: 47, neutral: true, note: "100 citoyens, même passe." },
+      { label: "Deux modèles, 6 modèles (L3)", v: 58, neutral: true, note: "100 citoyens, même passe." },
+      { grp: "Autre mesure : vote unique avant débat (L3), citoyens qui changent entre deux tirages identiques" },
+      { label: "Llama 70B", v: 25, neutral: true, text: "25 / 100", note: "Total : 7 points d'écart. Second essai : 31 changements, 5 points." },
+      { label: "Qwen 235B", v: 29, neutral: true, text: "29 / 100", note: "Total : 4 points d'écart. Second essai : 31 changements, 8 points." },
       { label: "Llama 8B", v: 45, neutral: true, text: "45 / 100", note: "Total : 0 point d'écart." },
+      { label: "Gemini 3.5 flash", v: 1, neutral: true, text: "1 / 100", note: "Total : 0 point d'écart." },
+      { label: "Gemini 3.5 lite", v: 6, neutral: true, text: "6 / 100", note: "Total : 1 point d'écart." },
     ]));
   },
   biais(fig) {
@@ -1465,8 +1474,10 @@ const DRAW = {
 // [id, expérience, état, questions, titre, phrase à retenir, dessin, données (en-têtes, lignes)]
 const FINDINGS = [
   ["hasard", "meca", "ok", [9, 15], "Le modèle pèse plus que le hasard",
-    "Deux tirages du même modèle s'accordent sur 80 % des citoyens, deux modèles sur 47 %. Mais d'un tirage à l'autre, un quart à la moitié des votes individuels changent : on compare des totaux, jamais des citoyens isolés.",
-    "hasard", () => [["Mesure", "Valeur"], [["Même modèle, deux tirages", "80 %"], ["Deux modèles différents", "47 %"], ["Votes changés, Llama 70B", "25/100"], ["Votes changés, Qwen", "29/100"], ["Votes changés, Llama 8B", "45/100"]]]],
+    "Deux tirages du même modèle donnent le même vote final à 74-80 % des citoyens en moyenne, deux modèles différents à 47-58 %. Autre mesure, modèle par modèle : avant tout débat, 25 à 45 % des votes changent d'un tirage à l'autre chez trois modèles ouverts, 1 à 6 % chez Gemini 3.5. On compare donc des totaux, jamais des citoyens isolés.",
+    "hasard", () => [["Mesure", "Valeur"], [["Même vote final, même modèle (moyenne par pilote)", "74-80 %"], ["Même vote final, deux modèles (moyenne par pilote)", "47-58 %"],
+      ["Vote avant débat changé, Llama 70B", "25/100 (31 au second essai)"], ["Vote avant débat changé, Qwen", "29/100 (31 au second essai)"], ["Vote avant débat changé, Llama 8B", "45/100"],
+      ["Vote avant débat changé, Gemini 3.5 flash", "1/100"], ["Vote avant débat changé, Gemini 3.5 lite", "6/100"]]]],
   ["biais", "biais", "ok", [6, 4], "Les modèles ouverts penchent à gauche ; Gemini dit « oui » à tout",
     "Llama 70B et Qwen sont trop favorables aux mesures de gauche et pas assez aux mesures de droite. Gemini est trop « pour » partout (75 à 100 %) : son bon chiffre sur les quotas est une coïncidence.",
     "biais", () => [["Modèle", ...ECART.cols.map(c => c[0])], [["Français (%)", ...ECART.cols.map(c => c[3])], ...ECART.rows.map(([m, v]) => [m, ...v.map(signed)])]]],
@@ -1671,12 +1682,12 @@ function renderResults() {
     el("div", { class: "tiles" },
       tile("Modèles comparés", "18 + 5", "18 au pilote du 14 novembre, puis Gemini 3.5, 3.1 Pro et Mistral"),
       tile("Questions de recherche", "21", `${counts.get("ok")} solides · ${counts.get("tbc")} à confirmer · ${counts.get("todo")} à tester`),
-      tile("Accord d'un tirage à l'autre", "80 %", "contre 47 % entre deux modèles"),
-      tile("Votes individuels instables", "25-45 %", "entre deux tirages identiques ; le total bouge de 0 à 7 points")));
+      tile("Accord d'un tirage à l'autre", "74-80 %", "même vote final, moyenne par pilote ; 47-58 % entre deux modèles"),
+      tile("Votes individuels instables", "25-45 %", "vote avant débat, trois modèles ouverts (Gemini 3.5 : 1-6 %) ; le total bouge de 0 à 8 points")));
   const logic = card("Logique ou hasard ?", "Les deux, à deux niveaux. Le citoyen isolé est bruité ; le modèle, lui, a un comportement régulier qui se retrouve d'une expérience à l'autre.",
     el("div", { class: "pillars", style: "margin-top:6px" },
-      pillar("dice", "Au niveau du citoyen : hasard", "25-45 %", "des votes individuels changent entre deux tirages identiques. Un changement de vote seul ne prouve rien."),
-      pillar("target", "Au niveau du modèle : logique", "0-7 pts", "d'écart sur le total entre deux tirages. Un réseau témoin et deux tirages suffisent à séparer l'effet du bruit.")),
+      pillar("dice", "Au niveau du citoyen : hasard", "25-45 %", "des votes individuels changent entre deux tirages identiques chez trois modèles ouverts (vote unique, avant débat ; 1 à 6 % chez Gemini 3.5). Un changement de vote seul ne prouve rien."),
+      pillar("target", "Au niveau du modèle : logique", "0-8 pts", "d'écart sur le total entre deux tirages. Un réseau témoin et deux tirages suffisent à séparer l'effet du bruit.")),
     el("div", { class: "scroll" }, el("table", {}, el("thead", {}, el("tr", {}, ["Modèle", "Test de crédulité", "Exposition aux articles", "Débat en famille"].map(h => el("th", { text: h })))),
       el("tbody", {}, [["Llama 70B", "croit presque tout", "suit ce qu'il lit, dans les deux sens", "répond à ses proches sans les suivre"],
         ["Qwen 235B", "rejette presque tout", "ne bouge que vers le « contre »", "le « pour » s'érode, surtout à vote public"],

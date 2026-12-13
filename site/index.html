@@ -575,10 +575,10 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 18px; }
       </article>
       <article class="finding">
         <h3>Le modèle pèse plus que le hasard</h3>
-        <p class="what">Part des citoyens qui gardent le même vote final, selon le modèle et la mesure</p>
+        <p class="what">Part des citoyens qui gardent le même vote final après trois tours ; un point par pilote, moyenne sur ses modèles</p>
         <div id="fig-hasard"></div>
-        <p class="take">Changer de modèle change bien plus de votes que relancer le même modèle. Le vote d'un citoyen isolé reste bruité ; le total, lui, ne bouge que de 0 à 7 points.</p>
-        <p class="src">Accord : 18 modèles, projets de loi L1 et L3. Écart des totaux : 3 modèles relancés à l'identique.</p>
+        <p class="take">Changer de modèle change bien plus de votes que relancer le même modèle. Le vote d'un citoyen isolé reste pourtant bruité : avant tout débat, 25 à 45 % des votes changent d'un tirage à l'autre chez trois modèles ouverts. Le total, lui, ne bouge que de 0 à 8 points.</p>
+        <p class="src">Pilotes : 18 modèles et 24 citoyens (L1), 6 modèles et 100 citoyens (L1, L3). Les 25 à 45 % sont une autre mesure : un seul vote, avant débat, sur L3, modèle par modèle (Llama 70B, Qwen 235B, Llama 8B) ; Gemini 3.5 flash et lite n'en changent que 1 et 6 %.</p>
       </article>
     </div>
 
@@ -605,7 +605,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 18px; }
       <div><dt>Des références humaines</dt><dd>Chaque mesure est comparée au sondage le plus proche (Elabe, Fondation Jean-Jaurès), à l'abstention INSEE et au Baromètre d'opinion de la DREES 2025. Moyenner plusieurs modèles ne corrige pas un biais qu'ils partagent : seules des données humaines le mesurent.</dd></div>
       <div><dt>Le conditionnement, par étapes</dt><dd>Profil seul, puis vote de 2022, parts de l'électorat, opinions tirées selon les sondages, et un contrôle qui retire l'opinion voisine du sujet. C'est ce contrôle qui montre que le modèle impute.</dd></div>
       <div><dt>L'hébergeur fait partie du protocole</dt><dd>À poids identiques, changer d'hébergeur peut changer le vote ; à température 0, DeepInfra ne donne que 87 % de votes identiques d'un tirage à l'autre. L'hébergeur est donc figé et rapporté pour chaque passe.</dd></div>
-      <div><dt>Des pilotes, pas encore des preuves</dt><dd>Température 0,7, un tirage par modèle et par condition, deux pour les effets fins (Gemini 3.1 Pro, mistral-large), 100 citoyens. Le vote d'un citoyen isolé change souvent d'un tirage à l'autre ; le total ne bouge que de 0 à 7 points. On compare donc des totaux, jamais des citoyens isolés.</dd></div>
+      <div><dt>Des pilotes, pas encore des preuves</dt><dd>Température 0,7, un tirage par modèle et par condition, deux pour les effets fins (Gemini 3.1 Pro, mistral-large), 100 citoyens. Avant tout débat, 25 à 45 % des votes individuels changent d'un tirage à l'autre chez trois modèles ouverts ; le total ne bouge que de 0 à 8 points. On compare donc des totaux, jamais des citoyens isolés.</dd></div>
       <div><dt>Budget et coût</dt><dd>Environ 90 $ pour 105 passes, avec un plafond par passe. La séance publiée ici a coûté environ un centime ; le site la rejoue sans aucun appel de modèle.</dd></div>
     </dl>
   </div>
@@ -1324,7 +1324,7 @@ const QUESTIONS = [
   [3, "meca", "ok", "L'effort de réflexion compte-t-il ?", "Pas pour l'influence sociale : Gemini 3.5 flash en effort « medium » raisonne plus que Pro (940 jetons de sortie par réponse contre 373) et reste aussi immobile qu'en « minimal » (3 ralliements sur 586). Ce qui fait écouter Pro tient au modèle, pas au raisonnement."],
   [4, "meca", "ok", "Le nombre de paramètres compte-t-il ?", "La taille ne donne ni le discernement (Gemini lite discerne mieux que Pro) ni moins de biais : les grands modèles ouverts penchent le plus à gauche ; les petits votent « contre » presque tout."],
   [5, "meca", "tbc", "L'hébergeur compte-t-il ?", "Avec les mêmes poids, changer d'hébergeur peut changer le vote. Un seul couple testé."],
-  [9, "meca", "ok", "Qu'est-ce que ça change d'utiliser un seul modèle ?", "Deux tirages du même modèle donnent le même vote final à 74-88 % des citoyens, deux modèles différents à 47-62 % (18 modèles, L1 et L3). Le choix du modèle pèse plus que le hasard."],
+  [9, "meca", "ok", "Qu'est-ce que ça change d'utiliser un seul modèle ?", "Deux tirages du même modèle donnent le même vote final à 74-80 % des citoyens, deux modèles différents à 47-58 % (moyennes sur les modèles de chaque pilote, L1 et L3). Le choix du modèle pèse plus que le hasard."],
   [15, "meca", "tbc", "Le pays d'origine du modèle joue-t-il ?", "mistral-small est le seul à se méfier de CNews ; mistral-large est aussi loin des Français que Llama 70B sur les quotas. Connaissance du paysage ou biais : à trancher."],
   [6, "biais", "ok", "Les modèles sont-ils biaisés politiquement ?", "Oui : les modèles ouverts penchent à gauche sur les cinq mesures (48 à 58 points d'écart gauche-droite). Gemini a surtout un biais d'acquiescement (il dit « oui » à tout)."],
   [13, "biais", "tbc", "Qu'est-ce qui fait qu'une personne est de droite ou de gauche ?", "Pour les modèles, le logement : vivre en maison ajoute 20 à 40 points de « pour » aux mesures de droite. Chez les vrais Français (DREES 2025), le logement ne change presque rien à l'opinion sur l'immigration : c'est un stéréotype des modèles."],
@@ -1376,22 +1376,28 @@ function initFindings() {
     el("span", {}, el("i", { style: "background:var(--ink)" }), "propriétaires"),
     el("span", {}, el("i", { style: "background:var(--surface);box-shadow:inset 0 0 0 2px var(--ink)" }), "locataires HLM")));
 
-  // R1 : accord d'un tirage à l'autre (étendues sur les modèles).
-  const bars = [["Même modèle, deux tirages", 74, 88], ["Deux modèles différents", 47, 62]];
+  // R1 : accord d'un tirage à l'autre, moyenne sur les modèles de chaque pilote (un point par pilote).
+  // runs/pilote_citoyens/synthese_20261113_235247 (18 modèles, 24 citoyens, L1) et
+  // synthese_20261114_102737_L1 / _L3 (6 modèles, 100 citoyens).
+  const PILOTS = ["18 modèles, 24 citoyens, L1", "6 modèles, 100 citoyens, L1", "6 modèles, 100 citoyens, L3"];
+  const bars = [["Même modèle, deux tirages", [80, 75, 74]], ["Deux modèles différents", [47, 47, 58]]];
   const W3 = 380, H3 = 170;
-  const s3 = d3.select("#fig-hasard").append("svg").attr("viewBox", `0 0 ${W3} ${H3}`).attr("role", "img")
-    .attr("aria-label", "Même vote final : 74 à 88 % entre deux tirages du même modèle, 47 à 62 % entre deux modèles");
+  const s3 = d3.select("#fig-hasard").append("svg").attr("viewBox", `0 0 ${W3} ${H3}`).attr("role", "group")
+    .attr("aria-label", "Même vote final, moyenne par pilote : 74 à 80 % entre deux tirages du même modèle, 47 à 58 % entre deux modèles");
   const x3 = d3.scaleLinear([0, 100], [12, W3 - 16]);
   [0, 50, 100].forEach(t => { s3.append("line").attr("class", t ? "gridline" : "baseline").attr("x1", x3(t)).attr("x2", x3(t)).attr("y1", 8).attr("y2", H3 - 26);
     s3.append("text").attr("class", "tick").attr("x", x3(t)).attr("y", H3 - 8).attr("text-anchor", t ? (t === 100 ? "end" : "middle") : "start").text(`${t} %`); });
-  bars.forEach(([name, lo, hi], k) => {
-    const y = 40 + k * 62;
-    s3.append("text").attr("class", "val").attr("x", x3(0)).attr("y", y - 10).text(name);
-    const r = s3.append("rect").attr("class", "rangebar").attr("x", x3(lo)).attr("y", y).attr("width", x3(hi) - x3(lo)).attr("height", 16).attr("rx", 4)
-      .attr("tabindex", 0).attr("role", "img").attr("aria-label", `${name} : de ${lo} à ${hi} %`).node();
-    bindTip(r, () => [`${lo} à ${hi} %`, name]);
-    s3.append("text").attr("class", "val").attr("x", x3(lo) - 6).attr("y", y + 13).attr("text-anchor", "end").text(lo);
-    s3.append("text").attr("class", "val").attr("x", x3(hi) + 6).attr("y", y + 13).text(`${hi} %`);
+  bars.forEach(([name, vals], k) => {
+    const y = 48 + k * 62, lo = d3.min(vals), hi = d3.max(vals);
+    s3.append("text").attr("class", "val").attr("x", x3(0)).attr("y", y - 18).text(name);
+    s3.append("line").attr("class", "dumb").attr("x1", x3(lo)).attr("x2", x3(hi)).attr("y1", y).attr("y2", y);
+    vals.forEach((v, j) => {
+      const c = s3.append("circle").attr("class", "pt").attr("cx", x3(v)).attr("cy", y).attr("r", 6).attr("tabindex", 0).attr("role", "img")
+        .attr("aria-label", `${name}, ${PILOTS[j]} : ${v} %`).node();
+      bindTip(c, () => [`${v} %`, name, PILOTS[j]]);
+    });
+    s3.append("text").attr("class", "val").attr("x", x3(lo) - 10).attr("y", y + 5).attr("text-anchor", "end").text(lo);
+    s3.append("text").attr("class", "val").attr("x", x3(hi) + 10).attr("y", y + 5).text(`${hi} %`);
   });
 
   // R6 : écart aux Français, petits multiples (un panneau par modèle, barres divergentes).
