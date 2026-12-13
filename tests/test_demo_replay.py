@@ -63,7 +63,7 @@ def _sources(tmp_path: Path) -> tuple[Path, Path]:
     (site / "fonts").mkdir(parents=True)
     src.mkdir()
     for page in ("index.html", "projet.html"):
-        (src / page).write_text(f"<!DOCTYPE html>\n{HTML_TAG}\n<body>{page}</body></html>\n")
+        (src / page).write_text(f"<!DOCTYPE html>\n{HTML_TAG}\n<head></head><body>{page}</body></html>\n")
     (src / SESSION).write_text('{"messages": []}')
     (src / RESULTS).write_text('{"runs": {}}')
     (site / "index.html").write_text("<!DOCTYPE html>\n<html lang=\"fr\"><body>vitrine</body></html>\n")
@@ -82,6 +82,10 @@ def test_build_assembles_showcase_replay_and_static_dashboard(tmp_path):
     assert "vitrine" in (out / "index.html").read_text()
     assert REPLAY_TAG in (out / "seance.html").read_text()
     assert STATIC_TAG in (out / "projet.html").read_text()
+    for page in ("seance.html", "projet.html"):  # aperçu de partage ajouté à la construction
+        html = (out / page).read_text()
+        assert f'<meta property="og:url" content="https://hemicycle-12.vercel.app/{page}">' in html
+        assert html.count('name="description"') == 1
     assert (out / SESSION).read_text() == '{"messages": []}'
     assert (out / RESULTS).read_text() == '{"runs": {}}'
 
@@ -96,6 +100,7 @@ def test_build_refuses_without_recorded_session(tmp_path):
 def test_live_page_can_be_switched_to_replay():
     html = (FRONTEND / "index.html").read_text()
     assert html.count(HTML_TAG) == 1  # sinon build_demo_site refuse de construire
+    assert html.count("</head>") == 1
     assert 'dataset.mode === "relecture"' in html
     assert f'"{SESSION}"' in html
 
@@ -103,13 +108,15 @@ def test_live_page_can_be_switched_to_replay():
 def test_dashboard_can_be_switched_to_static():
     html = (FRONTEND / "projet.html").read_text()
     assert html.count(HTML_TAG) == 1
+    assert html.count("</head>") == 1
     assert 'dataset.mode === "statique"' in html
     assert f'"{RESULTS}"' in html
 
 
 def test_published_site_sources_exist():
     root = FRONTEND.parent
-    assert (root / "site" / "index.html").exists()
+    for name in ("index.html", "404.html", "robots.txt", "sitemap.xml", "og.png", "favicon.svg"):
+        assert (root / "site" / name).exists(), name
     assert (FRONTEND / SESSION).exists() and (FRONTEND / RESULTS).exists()
     session = json.loads((FRONTEND / SESSION).read_text())
     assert [m["type"] for m in session["messages"]][-1] == "complete"

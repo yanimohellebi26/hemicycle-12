@@ -15,9 +15,11 @@
 @font-face { font-family: "Spectral"; src: url("fonts/spectral-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
 :root {
   color-scheme: light;
-  --page:#f4f5f7; --surface:#ffffff; --ink:#1a2230; --ink-2:#4b5361; --muted:#6b7280;
+  --page:#f4f5f7; --surface:#ffffff; --ink:#1a2230; --ink-2:#4b5361; --muted:#5f6672;
   --grid:#e3e6ea; --axis:#c4c9d1; --border:rgba(26,34,48,.12); --wash:rgba(26,34,48,.045);
-  --pour:#2a78d6; --contre:#eb6834; --abst:#898781; --data:#6250d6; --track:#e3e6ea;
+  --pour:#2470cc; --contre:#eb6834; --abst:#898781; --data:#6250d6; --track:#e3e6ea;
+  /* encre posée sur une couleur de vote : contraste d'au moins 4,5:1 */
+  --on-pour:#ffffff; --on-contre:#1a2230; --on-abst:#0e1116;
 }
 @media (prefers-color-scheme: dark) {
   :root:where(:not([data-theme="light"])) {
@@ -25,6 +27,7 @@
     --page:#0e1116; --surface:#171b22; --ink:#eceff3; --ink-2:#b8bec8; --muted:#8a919d;
     --grid:#2a303a; --axis:#3a414d; --border:rgba(255,255,255,.10); --wash:rgba(255,255,255,.05);
     --pour:#3987e5; --contre:#d95926; --abst:#898781; --data:#9085e9; --track:#2a303a;
+    --on-pour:#0e1116; --on-contre:#0e1116; --on-abst:#0e1116;
   }
 }
 :root[data-theme="dark"] {
@@ -32,6 +35,7 @@
   --page:#0e1116; --surface:#171b22; --ink:#eceff3; --ink-2:#b8bec8; --muted:#8a919d;
   --grid:#2a303a; --axis:#3a414d; --border:rgba(255,255,255,.10); --wash:rgba(255,255,255,.05);
   --pour:#3987e5; --contre:#d95926; --abst:#898781; --data:#9085e9; --track:#2a303a;
+  --on-pour:#0e1116; --on-contre:#0e1116; --on-abst:#0e1116;
 }
 * { box-sizing: border-box; }
 html, body { background: var(--page); }
@@ -99,8 +103,9 @@ svg .pt:focus-visible, svg .pt:hover { stroke: var(--ink); outline: none; }
 .hbars .val { font-variant-numeric: tabular-nums; color: var(--ink); }
 /* Barres empilées des votes */
 svg text { fill: var(--ink-2); font-size: 12px; }
-svg .in-label { fill: #ffffff; font-weight: 600; font-size: 11px; pointer-events: none; }
-svg .in-label.on-gray { fill: #0b0b0b; }
+svg .in-label { fill: var(--on-pour); font-weight: 600; font-size: 11px; pointer-events: none; }
+svg .in-label.on-contre { fill: var(--on-contre); }
+svg .in-label.on-gray { fill: var(--on-abst); }
 svg .mark:hover, svg .mark:focus { opacity: .82; outline: none; }
 svg .gridline { stroke: var(--grid); stroke-width: 1; }
 svg .baseline { stroke: var(--axis); stroke-width: 1; }
@@ -116,9 +121,9 @@ svg .baseline { stroke: var(--axis); stroke-width: 1; }
 .heat td .cell:focus-visible, .heat td .cell:hover { outline: 2px solid var(--ink); outline-offset: 1px; }
 .heat td .cell.missing { background: transparent; box-shadow: inset 0 0 0 1px var(--axis); color: var(--muted); font-weight: 400; }
 .heat tr.selected th.row { color: var(--ink); font-weight: 600; }
-.cell.v-pour { background: var(--pour); color: #fff; }
-.cell.v-contre { background: var(--contre); color: #fff; }
-.cell.v-abstention { background: var(--abst); color: #0b0b0b; }
+.cell.v-pour { background: var(--pour); color: var(--on-pour); }
+.cell.v-contre { background: var(--contre); color: var(--on-contre); }
+.cell.v-abstention { background: var(--abst); color: var(--on-abst); }
 .hide-letters .cell .letter { visibility: hidden; }
 /* Barre segmentée fine (groupes) */
 .seg-bar { display: flex; gap: 2px; height: 8px; width: 110px; }
@@ -264,13 +269,15 @@ svg .lab-strong { fill: var(--ink); font-weight: 600; }
     </select>
   </label>
 </header>
-<nav role="tablist" aria-label="Sections">
+<nav aria-label="Sections">
+  <div role="tablist" style="display:contents">
   <button role="tab" data-tab="resultats">Résultats</button>
   <button role="tab" data-tab="vue">Vue d'ensemble</button>
   <button role="tab" data-tab="pilotes">Pilotes citoyens</button>
   <button role="tab" data-tab="population">Population</button>
   <button role="tab" data-tab="programmes">Programmes</button>
   <button role="tab" data-tab="medias">Médias</button>
+  </div>
   <a href="/" id="seance-link">Séance de la commission en direct</a>
 </nav>
 <main>
@@ -310,6 +317,18 @@ svg .lab-strong { fill: var(--ink); font-weight: 600; }
 <div class="tip" id="tip" role="tooltip" hidden></div>
 
 <script>
+// Une marque de graphique étiquetée (aria-label) sans rôle n'est pas exposée aux lecteurs
+// d'écran : chaque élément ajouté reçoit role="img", ou role="group" s'il contient lui-même
+// des éléments étiquetés. Les contrôles natifs gardent leur rôle.
+const NATIVE = new Set(["A", "BUTTON", "SELECT", "INPUT", "TEXTAREA", "NAV", "SECTION", "MAIN", "FORM", "DETAILS", "SUMMARY"]);
+function labelMarks(root) {
+  if (root.nodeType !== 1) return;
+  const nodes = [...root.querySelectorAll("[aria-label]:not([role])")];
+  if (root.matches("[aria-label]:not([role])")) nodes.push(root);
+  for (const n of nodes) if (!NATIVE.has(n.tagName.toUpperCase()))
+    n.setAttribute("role", n.querySelector("[aria-label]") ? "group" : "img");
+}
+new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(labelMarks))).observe(document.body, { childList: true, subtree: true });
 "use strict";
 // ---------------------------------------------------------------------------------------
 // Utilitaires. Toutes les données (titres d'articles, positions écrites par les modèles,
@@ -441,7 +460,7 @@ function stackedVotes(container, rows) {
         .attr("aria-label", `${r.label} : ${s.n} ${s.lab.toLowerCase()}`).style("fill", `var(${s.v})`).node();
       bindTip(node, () => [[{ value: `${s.n} ${s.lab.toLowerCase()}`, label: `${pct(s.n / r.total)} — ${r.label}`, color: s.v }]]);
       const label = String(s.n);
-      if (w > textWidth(label) + 10) g.append("text").attr("class", "in-label" + (s.k === "abstention" ? " on-gray" : ""))
+      if (w > textWidth(label) + 10) g.append("text").attr("class", "in-label" + ({ abstention: " on-gray", contre: " on-contre" }[s.k] || ""))
         .attr("x", x0 + 5).attr("y", barH / 2 + 4).text(label);
       x0 += w + (last ? 0 : 2);
     });
@@ -1129,7 +1148,18 @@ function svgBox(container, W, H, label) {
   return d3.select(container).append("svg").attr("viewBox", `0 0 ${W} ${H}`).attr("width", "100%")
     .attr("preserveAspectRatio", "xMinYMin meet").attr("role", "img").attr("aria-label", label);
 }
-function textOn(t) { return t > 0.55 ? "#ffffff" : "var(--ink)"; }
+/** Fond et encre d'une case colorée : blanc ou encre sombre, celle qui contraste le plus ; si
+ *  aucune n'atteint 4,5:1 (milieu de rampe), le fond est éclairci juste assez pour l'encre sombre. */
+function readable(bg) {
+  const lum = c => { const { r, g, b } = d3.rgb(c);
+    return [r, g, b].map(v => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; })
+      .reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0); };
+  const DARK = "#0e1116", onWhite = c => 1.05 / (lum(c) + 0.05), onDark = c => (lum(c) + 0.05) / (lum(DARK) + 0.05);
+  if (onWhite(bg) >= 4.5) return [bg, "#ffffff"];
+  let c = d3.rgb(bg);
+  for (let k = 0; k < 20 && onDark(c) < 4.5; k++) c = c.brighter(0.05);
+  return [c.formatRgb(), DARK];
+}
 
 // --- les 21 questions : [numéro, expérience, état, question, ce qu'on sait] ----------------
 const QUESTIONS = [
@@ -1286,8 +1316,8 @@ const DRAW = {
       head: ECART.cols.map(([k, l]) => `${k} · ${l}`), groups: [["Mesures de gauche", 3], ["Mesures de droite", 2]],
       ref: { label: "Français (« pour »)", values: ECART.cols.map(c => c[3]), fmt: v => `${v} %` },
       rows: ECART.rows,
-      cell: (v, j, m) => { const t = Math.min(1, Math.abs(v) / 45);
-        return { bg: color(v), fg: textOn(t), txt: signed(v),
+      cell: (v, j, m) => { const [bg, fg] = readable(color(v));
+        return { bg, fg, txt: signed(v),
           tip: [{ value: `${signed(v)} points`, label: `${m} — ${ECART.cols[j][1]}`, color: v >= 0 ? "--pour" : "--contre" },
                 { value: `${ECART.cols[j][3]} %`, label: "Français favorables" }] }; },
     })), rampLegend("plus « contre » que les Français", "plus « pour »", [contre, mid, pour]));
@@ -1417,8 +1447,8 @@ const DRAW = {
     const lo = cssVar("--track"), hi = cssVar("--pour");
     fig.append(el("div", { class: "scroll" }, heatTable({
       head: LOGEMENT.cols, rows: LOGEMENT.rows.map(([l, n, v]) => [l, v, `${n} citoyens`]),
-      cell: (v, j, l) => ({ bg: d3.interpolateRgb(lo, hi)(v / 100), fg: textOn(v / 100), txt: `${v} %`,
-        tip: [{ value: `${v} % pour`, label: `${LOGEMENT.cols[j]} — ${l}`, color: "--pour" }] }),
+      cell: (v, j, l) => { const [bg, fg] = readable(d3.interpolateRgb(lo, hi)(v / 100));
+        return { bg, fg, txt: `${v} %`, tip: [{ value: `${v} % pour`, label: `${LOGEMENT.cols[j]} — ${l}`, color: "--pour" }] }; },
     })), rampLegend("0 % « pour »", "100 %", [lo, hi]));
   },
   caricature(fig) {
@@ -1595,7 +1625,7 @@ function renderQuestionMap(box) {
       g.append("circle").attr("r", 20).style("fill", fill).style("stroke", q[2] === "todo" ? "var(--axis)" : "var(--surface)")
         .style("stroke-dasharray", q[2] === "todo" ? "3 3" : null);
       g.append("text").attr("text-anchor", "middle").attr("y", 4).style("font-weight", 650).style("font-size", "12px")
-        .style("fill", q[2] === "ok" ? "#ffffff" : q[2] === "tbc" ? "#0b0b0b" : "var(--ink-2)").text(`Q${q[0]}`);
+        .style("fill", q[2] === "todo" ? "var(--ink-2)" : "#0e1116").text(`Q${q[0]}`);
       const n = g.node();
       n.addEventListener("click", () => showQ(q[0]));
       n.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showQ(q[0]); } });

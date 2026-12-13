@@ -4,7 +4,8 @@
 
 **Démo en ligne : [hemicycle-12.vercel.app](https://hemicycle-12.vercel.app)**, sans clé ni
 installation : une séance réelle rejouée, le graphe de qui réagit à qui, les mesures tour par
-tour et les résultats des pilotes du mémoire.
+tour, le moteur agentique (routeur LiteLLM, repli, contrat JSON, RAG), la société de 100
+citoyens simulés et les résultats des pilotes du mémoire.
 
 Simulation multi-agents de délibération législative et présidentielle française : **12 commissaires IA** (propulsés par 7 providers LLM hétérogènes), chacun ancré par un corpus de rapports institutionnels et économiques français via RAG, débattent et votent (`pour` / `contre` / `abstention`) en tours structurés sur les projets de loi phares de la présidentielle.
 
@@ -33,8 +34,10 @@ réelle enregistrée, sans API ni appel de modèle : avec `?relecture`, quand au
 répond, ou sur le site statique. La séance publiée a été enregistrée le 13 décembre 2026
 (L1, 3 tours, même modèle et même hébergeur que ci-dessus, 36 réponses valides sur 36,
 3 min 37 s, 7 pour et 5 contre à chaque tour). Le site réunit une page de présentation
-(`site/`), cette séance (`seance.html`) et l'onglet Résultats du tableau de bord
-(`projet.html`, en mode statique : les autres onglets lisent `runs/`, qui n'est pas publié).
+(`site/` : séance, graphe des réactions, moteur agentique, société simulée, résultats,
+méthode et architecture), cette séance (`seance.html`) et l'onglet Résultats du tableau de
+bord (`projet.html`, en mode statique : les autres onglets lisent `runs/`, qui n'est pas
+publié).
 Vercel le reconstruit à chaque push sur `main` (`vercel.json`), sans installer de dépendance.
 
 ```bash

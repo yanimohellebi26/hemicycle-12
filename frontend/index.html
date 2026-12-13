@@ -15,9 +15,11 @@
     @font-face { font-family: "Spectral"; src: url("fonts/spectral-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
     :root {
       color-scheme: light;
-      --page:#f4f5f7; --surface:#ffffff; --ink:#1a2230; --ink-2:#4b5361; --muted:#6b7280;
+      --page:#f4f5f7; --surface:#ffffff; --ink:#1a2230; --ink-2:#4b5361; --muted:#5f6672;
       --grid:#e3e6ea; --axis:#c4c9d1; --border:rgba(26,34,48,.12); --wash:rgba(26,34,48,.045);
-      --pour:#2a78d6; --contre:#eb6834; --abst:#898781; --data:#6250d6; --edge:#9aa1ad;
+      --pour:#2470cc; --contre:#eb6834; --abst:#898781; --data:#6250d6; --edge:#9aa1ad;
+      /* encre posée sur une couleur de vote : contraste d'au moins 4,5:1 */
+      --on-pour:#ffffff; --on-contre:#1a2230; --on-abst:#0e1116;
     }
     @media (prefers-color-scheme: dark) {
       :root {
@@ -25,6 +27,7 @@
         --page:#0e1116; --surface:#171b22; --ink:#eceff3; --ink-2:#b8bec8; --muted:#8a919d;
         --grid:#2a303a; --axis:#3a414d; --border:rgba(255,255,255,.10); --wash:rgba(255,255,255,.05);
         --pour:#3987e5; --contre:#d95926; --abst:#898781; --data:#9085e9; --edge:#5d6573;
+        --on-pour:#0e1116; --on-contre:#0e1116; --on-abst:#0e1116;
       }
     }
     * { box-sizing: border-box; }
@@ -75,8 +78,12 @@
     .turn details { font-size:13px; color:var(--ink-2); margin-top:4px; }
     .turn summary { cursor:pointer; color:var(--muted); }
     .turn ul { margin:4px 0 0; padding-left:18px; }
-    .vote-tag { font-size:12px; font-weight:600; padding:1px 7px; border-radius:9px; margin-left:6px; color:#fff; white-space:nowrap; }
-    .vote-tag.abstention { color:#0b0b0b; }
+    .vote-tag { font-size:12px; font-weight:600; padding:1px 7px; border-radius:9px; margin-left:6px; color:var(--on-abst); white-space:nowrap; }
+    .vote-tag.pour { color:var(--on-pour); }
+    .vote-tag.contre { color:var(--on-contre); }
+    .seat-key { list-style:none; margin:8px 0 0; padding:0; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:2px 12px; font-size:13px; color:var(--ink-2); }
+    .seat-key[hidden] { display:none; }
+    .seat-key b { color:var(--ink); display:inline-block; min-width:1.7em; font-variant-numeric:tabular-nums; }
     svg text { fill:var(--ink); font-family:inherit; }
     svg .seat-label { fill:var(--ink-2); font-size:11px; }
     #table { display:block; max-width:680px; margin:0 auto; }
@@ -108,6 +115,7 @@
     <div class="panel">
       <h2>La commission, tour par tour</h2>
       <svg id="table" width="100%" viewBox="0 0 560 440" role="img" aria-label="Les commissaires autour de la table : couleur du vote, flèches des réactions"></svg>
+      <ol class="seat-key" id="seat-key" hidden></ol>
       <div class="legend">
         <span><span class="dot" style="background:var(--pour)"></span>pour</span>
         <span><span class="dot" style="background:var(--contre)"></span>contre</span>
@@ -135,6 +143,7 @@
     let ws = null;
     const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
     const voteColor = v => css({ pour: "--pour", contre: "--contre" }[v] || "--abst");
+    const onColor = v => css({ pour: "--on-pour", contre: "--on-contre" }[v] || "--on-abst");
 
     // Relecture : sans API (site statique) ou avec ?relecture, la page rejoue une séance
     // réelle enregistrée par scripts/record_demo.py, sans appeler aucun modèle.
@@ -325,9 +334,18 @@
 
     function setStatus(html) { document.getElementById("status").innerHTML = html; }
 
+    // Sur un écran étroit, les sièges ne portent que leur numéro ; la liste des sièges
+    // passe sous la figure, pour que le texte garde une taille lisible.
+    let lastTable = null;
+    addEventListener("resize", () => {
+      if (lastTable && (document.getElementById("table").clientWidth < 480) !== lastTable.compact) renderTable(...lastTable.args);
+    });
     function renderTable(responses, influential) {
-      const svg = d3.select("#table"); svg.selectAll("*").remove();
-      const W = 560, H = 440, cx = W/2, cy = H/2, R = 165;
+      const svgEl = document.getElementById("table"), compact = svgEl.clientWidth < 480;
+      lastTable = { args: [responses, influential], compact };
+      const svg = d3.select(svgEl); svg.selectAll("*").remove();
+      const W = compact ? 360 : 560, H = compact ? 360 : 440, cx = W/2, cy = H/2, R = compact ? 145 : 165;
+      svgEl.setAttribute("viewBox", `0 0 ${W} ${H}`);
       const byId = {}; responses.forEach(r => byId[r.agent_id] = r);
       const ids = responses.map(r => r.agent_id).sort((a, b) => a - b);
       const pos = {};
@@ -357,15 +375,22 @@
           .attr("fill", voteColor(r.vote))
           .attr("stroke", id === influential ? css("--ink") : css("--surface"))
           .attr("stroke-width", id === influential ? 3 : 2);
-        g.append("text").attr("x",p.x).attr("y",p.y+4).attr("text-anchor","middle")
-          .attr("font-size","12px").attr("font-weight","700")
-          .style("fill", r.vote === "abstention" ? "#0b0b0b" : "#ffffff").text(id);
+        g.append("text").attr("x",p.x).attr("y",p.y+(compact ? 5 : 4)).attr("text-anchor","middle")
+          .attr("font-size", compact ? "14px" : "12px").attr("font-weight","700")
+          .style("fill", onColor(r.vote)).text(id);
+        if (compact) return;
         const arc = shortName(id);
         const lx = cx + (R + 34) * Math.cos(p.ang), ly = cy + (R + 34) * Math.sin(p.ang) + 4;
         const anchor = Math.abs(Math.cos(p.ang)) < 0.3 ? "middle" : Math.cos(p.ang) > 0 ? "start" : "end";
         g.append("text").attr("class","seat-label").attr("x",lx).attr("y",ly).attr("text-anchor",anchor)
           .text(arc.length>24 ? arc.slice(0,23)+"…" : arc);
       });
+      const key = document.getElementById("seat-key");
+      key.hidden = !compact;
+      if (compact) key.replaceChildren(...ids.map(id => {
+        const li = document.createElement("li"), b = document.createElement("b");
+        b.textContent = id; li.append(b, shortName(id)); return li;
+      }));
     }
 
     // Une ligne par mesure, avec la courbe des tours joués (violet : pas un vote).

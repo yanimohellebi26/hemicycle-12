@@ -4,7 +4,8 @@
 
 Le site réunit :
 
-- la présentation du projet (``site/index.html``, polices et images de ``site/``) ;
+- la présentation du projet (``site/index.html``, polices, images, page 404, ``robots.txt``
+  et ``sitemap.xml`` de ``site/``) ;
 - la séance rejouée (``frontend/index.html`` forcée en relecture, publiée sous
   ``seance.html``) et la séance enregistrée par ``scripts/record_demo.py`` ;
 - le tableau de bord en mode statique (``frontend/projet.html`` -> ``projet.html``) :
@@ -19,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import shutil
+from html import escape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -30,12 +32,48 @@ RESULTS = "resultats_societe.json"
 HTML_TAG = '<html lang="fr">'
 REPLAY_TAG = '<html lang="fr" data-mode="relecture">'
 STATIC_TAG = '<html lang="fr" data-mode="statique">'
+SITE_URL = "https://hemicycle-12.vercel.app"
+# Aperçu de partage des deux pages produites ici (la présentation a le sien dans site/).
+SHARE = {
+    "seance.html": (
+        "Hémicycle 12 : séance rejouée",
+        "Douze agents LLM débattent du projet de loi L1 et le votent, tour après tour. "
+        "Séance réelle du 13 décembre 2026, rejouée sans clé ni appel de modèle.",
+    ),
+    "projet.html": (
+        "Hémicycle 12 : résultats de recherche",
+        "Que simulent les LLM de l'électorat français ? Résultats des pilotes : biais "
+        "politiques, imputation, crédulité, influence des proches.",
+    ),
+}
 
 
 def _retag(html: str, name: str, tag: str) -> str:
     if html.count(HTML_TAG) != 1:
         raise SystemExit(f"{name} : balise {HTML_TAG!r} introuvable ou répétée")
     return html.replace(HTML_TAG, tag)
+
+
+def _share(html: str, name: str) -> str:
+    """Ajoute avant ``</head>`` l'URL canonique et les balises d'aperçu de partage."""
+    if html.count("</head>") != 1:
+        raise SystemExit(f"{name} : balise </head> introuvable ou répétée")
+    title, desc = (escape(x, quote=True) for x in SHARE[name])
+    url = f"{SITE_URL}/{name}"
+    tags = [f'<link rel="canonical" href="{url}">']
+    if 'name="description"' not in html:
+        tags.append(f'<meta name="description" content="{desc}">')
+    tags += [
+        '<meta property="og:type" content="website">',
+        '<meta property="og:locale" content="fr_FR">',
+        '<meta property="og:site_name" content="Hémicycle 12">',
+        f'<meta property="og:url" content="{url}">',
+        f'<meta property="og:title" content="{title}">',
+        f'<meta property="og:description" content="{desc}">',
+        f'<meta property="og:image" content="{SITE_URL}/og.png">',
+        '<meta name="twitter:card" content="summary_large_image">',
+    ]
+    return html.replace("</head>", "".join(t + "\n" for t in tags) + "</head>")
 
 
 def build(out: Path = OUT, src: Path = FRONTEND, site: Path = SITE) -> list[Path]:
@@ -56,7 +94,7 @@ def build(out: Path = OUT, src: Path = FRONTEND, site: Path = SITE) -> list[Path
         "projet.html": _retag((src / "projet.html").read_text(), "projet.html", STATIC_TAG),
     }
     for name, html in pages.items():
-        (out / name).write_text(html)
+        (out / name).write_text(_share(html, name))
         written.append(out / name)
     for name in (SESSION, RESULTS):
         shutil.copyfile(src / name, out / name)
