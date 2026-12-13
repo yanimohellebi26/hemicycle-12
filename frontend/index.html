@@ -3,101 +3,154 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Hémicycle 12 — Commission Présidentielle</title>
-  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <title>Hémicycle 12 — séance de la commission</title>
+  <meta name="description" content="Douze commissaires joués par des modèles de langage débattent et votent un projet de loi, tour après tour." />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
   <style>
-    :root { --bg:#0f1115; --panel:#1a1d24; --line:#2a2e38; --txt:#e6e9ef; --muted:#8b93a7;
-            --pour:#2ecc71; --contre:#e74c3c; --abs:#95a5a6; --accent:#f1c40f; }
+    /* Jetons communs au site (présentation, séance, tableau de bord). Votes : pour (bleu)
+       et contre (orange) aux deux pôles, abstention en gris neutre ; validés pour les
+       daltoniens en clair et en sombre. Les mesures sans lien avec un vote sont en violet. */
+    @font-face { font-family: "Source Sans 3"; src: url("fonts/source-sans-3.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+    @font-face { font-family: "Spectral"; src: url("fonts/spectral-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+    :root {
+      color-scheme: light;
+      --page:#f4f5f7; --surface:#ffffff; --ink:#1a2230; --ink-2:#4b5361; --muted:#6b7280;
+      --grid:#e3e6ea; --axis:#c4c9d1; --border:rgba(26,34,48,.12); --wash:rgba(26,34,48,.045);
+      --pour:#2a78d6; --contre:#eb6834; --abst:#898781; --data:#6250d6; --edge:#9aa1ad;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        color-scheme: dark;
+        --page:#0e1116; --surface:#171b22; --ink:#eceff3; --ink-2:#b8bec8; --muted:#8a919d;
+        --grid:#2a303a; --axis:#3a414d; --border:rgba(255,255,255,.10); --wash:rgba(255,255,255,.05);
+        --pour:#3987e5; --contre:#d95926; --abst:#898781; --data:#9085e9; --edge:#5d6573;
+      }
+    }
     * { box-sizing: border-box; }
-    body { margin:0; background:var(--bg); color:var(--txt);
-           font-family:"Segoe UI",system-ui,sans-serif; }
-    header { padding:14px 20px; border-bottom:1px solid var(--line);
-             display:flex; align-items:baseline; gap:14px; }
-    header h1 { font-size:18px; margin:0; }
-    header .sub { color:var(--muted); font-size:13px; }
+    body { margin:0; background:var(--page); color:var(--ink);
+           font:15px/1.45 "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif; }
+    a { color:inherit; }
+    a:focus-visible, button:focus-visible, select:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+    header { padding:12px 20px; border-bottom:1px solid var(--border); background:var(--surface);
+             display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 16px; }
+    header h1 { font:600 20px/1.2 "Spectral", Georgia, serif; margin:0; }
+    header h1 a { text-decoration:none; }
+    header .sub { color:var(--ink-2); font-size:14px; }
+    header nav { margin-left:auto; display:flex; gap:16px; font-size:14px; }
     .controls { display:flex; gap:12px; align-items:flex-end; flex-wrap:wrap;
-                padding:14px 20px; border-bottom:1px solid var(--line); }
-    .controls label { display:block; font-size:11px; color:var(--muted); margin-bottom:4px; }
-    select, input, button { background:var(--panel); color:var(--txt);
-            border:1px solid var(--line); border-radius:6px; padding:7px 10px; font-size:13px; }
-    button { background:var(--accent); color:#1a1d24; font-weight:600; cursor:pointer; border:none; }
+                padding:14px 20px; border-bottom:1px solid var(--border); }
+    .controls label { display:block; font-size:12px; color:var(--ink-2); margin-bottom:4px; }
+    .controls > div { min-width:0; }
+    .controls .grow { flex:1 1 320px; }
+    select, input, button { font:inherit; font-size:14px; background:var(--surface); color:var(--ink);
+            border:1px solid var(--border); border-radius:6px; padding:7px 10px; max-width:100%; }
+    #topic { width:100%; }
+    button { background:var(--ink); color:var(--surface); font-weight:600; cursor:pointer; border-color:transparent; }
     button:disabled { opacity:.5; cursor:default; }
-    #status { padding:10px 20px; font-size:13px; color:var(--muted);
-              border-bottom:1px solid var(--line); }
-    #status b { color:var(--txt); }
-    main { display:grid; grid-template-columns:minmax(420px,1fr) 380px; gap:16px; padding:16px 20px; }
-    .panel { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px; }
-    .panel h2 { font-size:13px; text-transform:uppercase; letter-spacing:.5px;
-                color:var(--muted); margin:0 0 10px; }
-    .legend { font-size:12px; color:var(--muted); display:flex; gap:14px; margin-top:8px; flex-wrap:wrap; }
-    .dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:5px; }
-    .metric-row { display:flex; justify-content:space-between; font-size:13px; padding:3px 0; }
-    .metric-row span:last-child { font-variant-numeric:tabular-nums; }
-    #transcript { max-height:340px; overflow-y:auto; }
-    .turn { border-left:2px solid var(--line); padding:4px 0 4px 10px; margin-bottom:6px; }
-    .turn .who { font-weight:600; font-size:13px; }
-    .turn .pos { font-size:12px; color:var(--muted); }
-    .vote-tag { font-size:10px; padding:1px 6px; border-radius:8px; margin-left:6px; }
-    text { fill:var(--txt); }
+    #status { padding:10px 20px; font-size:14px; color:var(--ink-2); border-bottom:1px solid var(--border);
+              display:flex; flex-wrap:wrap; gap:2px 18px; }
+    [hidden] { display:none !important; }
+    #status b { color:var(--ink); font-weight:600; }
+    main { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,400px); gap:16px; padding:16px 20px;
+           max-width:1400px; margin:0 auto; }
+    @media (max-width: 960px) { main { grid-template-columns:minmax(0,1fr); } }
+    .panel { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:14px; min-width:0; }
+    .panel h2 { font-size:15px; font-weight:600; margin:0 0 10px; }
+    .legend { font-size:13px; color:var(--ink-2); display:flex; gap:6px 14px; margin-top:8px; flex-wrap:wrap; }
+    .dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; vertical-align:-1px; }
+    .ring { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; vertical-align:-1px;
+            box-shadow:inset 0 0 0 2px var(--ink); }
+    .metric-row { display:grid; grid-template-columns:1fr 92px 64px; gap:8px; align-items:center;
+                  font-size:14px; padding:4px 0; border-bottom:1px solid var(--grid); }
+    .metric-row:last-child { border-bottom:0; }
+    .metric-row .v { text-align:right; font-variant-numeric:tabular-nums; }
+    .metric-row .def { grid-column:1 / -1; font-size:12px; color:var(--muted); margin-top:-2px; }
+    .metric-row.wide { grid-template-columns:1fr auto; }
+    #transcript { max-height:520px; overflow-y:auto; }
+    .round-head { color:var(--ink-2); font-size:12px; font-weight:600; margin:10px 0 6px; }
+    .turn { border-left:2px solid var(--grid); padding:4px 0 6px 10px; margin-bottom:8px; }
+    .turn .who { font-weight:600; font-size:14px; }
+    .turn .pos { font-size:14px; color:var(--ink-2); margin-top:2px; }
+    .turn details { font-size:13px; color:var(--ink-2); margin-top:4px; }
+    .turn summary { cursor:pointer; color:var(--muted); }
+    .turn ul { margin:4px 0 0; padding-left:18px; }
+    .vote-tag { font-size:12px; font-weight:600; padding:1px 7px; border-radius:9px; margin-left:6px; color:#fff; white-space:nowrap; }
+    .vote-tag.abstention { color:#0b0b0b; }
+    svg text { fill:var(--ink); font-family:inherit; }
+    svg .seat-label { fill:var(--ink-2); font-size:11px; }
+    #table { display:block; max-width:680px; margin:0 auto; }
+    #replay-question { margin:0; font:italic 400 17px/1.45 "Spectral", Georgia, serif; max-width:62em; }
+    svg .edge { stroke:var(--edge); stroke-width:1.2; fill:none; }
+    @media (prefers-reduced-motion: reduce) { * { transition:none !important; animation:none !important; } }
   </style>
 </head>
 <body>
   <header>
-    <h1>Hémicycle 12</h1>
-    <span class="sub">Commission Présidentielle & Législative Française — délibération multi-agents live</span>
-    <a id="project-link" href="/projet" style="margin-left:auto;color:var(--accent);font-size:13px">Tableau de bord du projet →</a>
+    <h1><a href="/" id="home-link">Hémicycle 12</a></h1>
+    <span class="sub">Séance de la commission : délibération multi-agents</span>
+    <nav>
+      <a id="about-link" href="index.html" hidden>Présentation</a>
+      <a id="project-link" href="/projet">Tableau de bord du projet</a>
+    </nav>
   </header>
 
   <div class="controls">
-    <div><label>Projet de loi présidentiel</label><select id="topic"></select></div>
-    <div><label>Tours max</label><input id="rounds" type="number" value="3" min="1" max="20" style="width:70px"></div>
-    <div><label>Commissaires</label><select id="agents" multiple size="1" style="min-width:220px;height:36px"></select></div>
-    <button id="start">▶ Ouvrir la séance</button>
+    <div class="grow"><label for="topic">Projet de loi</label><select id="topic"></select><p id="replay-question" hidden></p></div>
+    <div class="live-only"><label for="rounds">Tours au plus</label><input id="rounds" type="number" value="3" min="1" max="20" style="width:76px"></div>
+    <div class="live-only"><label for="agents">Commissaires</label><select id="agents" multiple size="1" style="min-width:220px;height:38px"></select></div>
+    <button id="start">Ouvrir la séance</button>
   </div>
 
-  <div id="status">Prêt. Choisis un projet de loi et ouvre la séance de la Commission.</div>
+  <div id="status" aria-live="polite">Prêt. Choisissez un projet de loi, puis ouvrez la séance.</div>
 
   <main>
     <div class="panel">
-      <h2>Commission Spéciale (12 Commissaires)</h2>
-      <svg id="table" width="100%" height="440" viewBox="0 0 560 440"></svg>
+      <h2>La commission, tour par tour</h2>
+      <svg id="table" width="100%" viewBox="0 0 560 440" role="img" aria-label="Les commissaires autour de la table : couleur du vote, flèches des réactions"></svg>
       <div class="legend">
         <span><span class="dot" style="background:var(--pour)"></span>pour</span>
         <span><span class="dot" style="background:var(--contre)"></span>contre</span>
-        <span><span class="dot" style="background:var(--abs)"></span>abstention</span>
-        <span><span class="dot" style="background:var(--accent)"></span>plus influent</span>
-        <span>taille = conviction · flèches = interpellations</span>
+        <span><span class="dot" style="background:var(--abst)"></span>abstention</span>
+        <span><span class="ring"></span>le plus cité (PageRank)</span>
+        <span>taille : conviction ; flèche : « réagit à »</span>
       </div>
     </div>
 
     <div>
       <div class="panel" style="margin-bottom:16px">
-        <h2>Métriques parlementaires (live)</h2>
-        <svg id="chart" width="100%" height="150" viewBox="0 0 350 150"></svg>
-        <div id="scalars"></div>
+        <h2>Mesures du tour</h2>
+        <div id="scalars"><div class="metric-row wide"><span class="def">Les mesures s'affichent à la fin du premier tour.</span></div></div>
       </div>
       <div class="panel">
-        <h2>Compte-rendu des débats</h2>
+        <h2>Compte rendu des débats</h2>
         <div id="transcript"></div>
       </div>
     </div>
   </main>
 
   <script>
-    const VOTE_COLOR = { pour: "#2ecc71", contre: "#e74c3c", abstention: "#95a5a6" };
     let AGENTS = {};            // agent_id -> {archetype, model}
-    let series = [];            // per-round metric points
+    let series = [];            // mesures, un point par tour
     let ws = null;
+    const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    const voteColor = v => css({ pour: "--pour", contre: "--contre" }[v] || "--abst");
 
     // Relecture : sans API (site statique) ou avec ?relecture, la page rejoue une séance
     // réelle enregistrée par scripts/record_demo.py, sans appeler aucun modèle.
     const REPLAY_FILE = "seance-demo.json";
     const REPLAY_MAX_WAIT_S = 3;   // attente maximale entre deux tours rejoués
+    const STATIC_SITE = document.documentElement.dataset.mode === "relecture";
     let replay = null;             // séance enregistrée, en mode relecture
 
     async function init() {
       const forceReplay = document.documentElement.dataset.mode === "relecture"
         || new URLSearchParams(location.search).has("relecture");
+      if (STATIC_SITE) {
+        document.getElementById("home-link").href = "index.html";
+        document.getElementById("about-link").hidden = false;
+        document.getElementById("project-link").href = "projet.html";
+      }
       let topics = null, agents = null;
       if (!forceReplay) {
         try {
@@ -116,13 +169,13 @@
       const tsel = document.getElementById("topic");
       for (const [id, q] of Object.entries(topics)) {
         const o = document.createElement("option");
-        o.value = id; o.textContent = `${id} — ${q}`; tsel.appendChild(o);
+        o.value = id; o.textContent = `${id} : ${question(q)}`; tsel.appendChild(o);
       }
       const asel = document.getElementById("agents");
       agents.forEach(a => {
         AGENTS[a.agent_id] = a;
         const o = document.createElement("option");
-        o.value = a.agent_id; o.textContent = `${a.agent_id}. ${a.archetype}`;
+        o.value = a.agent_id; o.textContent = `${a.agent_id}. ${fullName(a.agent_id)}`;
         o.selected = true; asel.appendChild(o);
       });
     }
@@ -142,9 +195,18 @@
       fillControls({ [replay.sujet]: replay.question }, replay.agents);
       document.getElementById("rounds").value = replay.tours_max;
       for (const id of ["topic", "rounds", "agents"]) document.getElementById(id).disabled = true;
-      document.getElementById("project-link").hidden = true;
-      start.textContent = "▶ Rejouer la séance";
+      if (STATIC_SITE) {
+        document.getElementById("topic").hidden = true;
+        document.querySelector('label[for="topic"]').textContent = `Projet de loi ${replay.sujet}`;
+        const q = document.getElementById("replay-question");
+        q.textContent = question(replay.question);
+        q.hidden = false;
+        document.querySelectorAll(".live-only").forEach(n => { n.hidden = true; });
+      }
+      if (!STATIC_SITE) document.getElementById("project-link").hidden = true;
+      start.textContent = "Rejouer la séance";
       setStatus(replayIntro());
+      if (STATIC_SITE) startReplay();   // sur le site, la séance se rejoue dès l'ouverture
     }
 
     function replayIntro() {
@@ -155,10 +217,10 @@
         ? ` joués par <b>${esc(replay.modele)}</b>` +
           (replay.hebergeurs?.length ? ` (${esc(replay.hebergeurs.join(", "))})` : "")
         : "";
-      return `<b>Relecture</b> d'une séance réelle enregistrée le ${day} : ` +
+      return `<span><b>Relecture</b> d'une séance réelle enregistrée le ${day} : ` +
         `${esc(replay.sujet)}, ${rounds} tour${rounds > 1 ? "s" : ""}, ` +
         `${replay.agents.length} commissaires${who}. Durée réelle ${fmtSeconds(replay.duree_s)} ; ` +
-        `ici, aucun modèle n'est appelé et les attentes sont raccourcies.`;
+        `ici, aucun modèle n'est appelé et les attentes sont raccourcies.</span>`;
     }
 
     function fmtSeconds(s) {
@@ -167,6 +229,30 @@
     }
 
     // Texte produit par les modèles : affiché tel quel, jamais interprété comme du HTML.
+    // Les archétypes de config/agents.yaml sont en ASCII parce qu'ils entrent dans les prompts.
+    // L'affichage reprend les noms accentués ; un archétype inconnu s'affiche tel quel.
+    const DISPLAY = {
+      "La Gauche de Rupture (LFI / NFP)": ["Gauche de rupture", "La gauche de rupture (LFI, NFP)"],
+      "Le Social-Democrate Europeen (PS / Place Publique)": ["Social-démocrate", "Le social-démocrate européen (PS, Place publique)"],
+      "L'Ecologiste Politique (Les Ecologistes)": ["Écologiste", "L'écologiste politique (Les Écologistes)"],
+      "Le Bloc Central Presidentiel (Renaissance / MoDem / Horizons)": ["Bloc central", "Le bloc central présidentiel (Renaissance, MoDem, Horizons)"],
+      "La Droite Republicaine (LR / Liberal-Conservateur)": ["Droite républicaine", "La droite républicaine (LR, libéral-conservateur)"],
+      "La Droite Nationale (Rassemblement National)": ["Droite nationale", "La droite nationale (Rassemblement national)"],
+      "Le Souverainiste Gaulliste & Industriel": ["Souverainiste", "Le souverainiste gaulliste et industriel"],
+      "Le Constitutionnaliste (Conseil d'Etat / Conseil Constitutionnel)": ["Constitutionnaliste", "Le constitutionnaliste (Conseil d'État, Conseil constitutionnel)"],
+      "Le Magistrat Financier (Cour des Comptes / OFCE)": ["Magistrat financier", "Le magistrat financier (Cour des comptes, OFCE)"],
+      "Le Syndicaliste (Intersyndicale Salaries & Services Publics)": ["Syndicaliste", "Le syndicaliste (intersyndicale, salariés et services publics)"],
+      "Le Representant Patronal (MEDEF / CPME - Entreprises)": ["Patronat", "Le représentant patronal (MEDEF, CPME)"],
+      "Le Citoyen de la France Peripherique": ["Citoyen périphérique", "Le citoyen de la France périphérique"],
+    };
+    const QUESTIONS = {
+      "Faut-il adopter la loi abrogeant la retraite a 64 ans pour retablir l'age legal a 60 ans (37,5 annuites), financee par une hausse de 2 points des cotisations patronales et la soumission des dividendes aux cotisations sociales ?":
+        "Faut-il adopter la loi abrogeant la retraite à 64 ans pour rétablir l'âge légal à 60 ans (37,5 annuités), financée par une hausse de 2 points des cotisations patronales et la soumission des dividendes aux cotisations sociales ?",
+    };
+    const shortName = id => { const a = AGENTS[id]?.archetype || ""; return DISPLAY[a]?.[0] || a.replace(/^(Le |La |L')/, "").replace(/ \(.*$/, ""); };
+    const fullName = id => { const a = AGENTS[id]?.archetype || ""; return DISPLAY[a]?.[1] || a; };
+    const question = q => QUESTIONS[q] || q;
+
     const esc = s => String(s ?? "").replace(/[&<>"']/g,
       c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
@@ -176,7 +262,7 @@
       const start = document.getElementById("start");
       start.disabled = true;
       series = [];
-      for (const id of ["table", "chart"]) d3.select(`#${id}`).selectAll("*").remove();
+      d3.select("#table").selectAll("*").remove();
       document.getElementById("scalars").innerHTML = "";
       document.getElementById("transcript").innerHTML = "";
       let prev = 0;
@@ -189,7 +275,7 @@
         handle(msg);
         if (msg.type === "round") {
           setStatus(document.getElementById("status").innerHTML +
-            ` · temps réel : <b>${fmtSeconds(msg.t)}</b>`);
+            `<span>temps réel : <b>${fmtSeconds(msg.t)}</b></span>`);
         }
       }
       start.disabled = false;
@@ -206,7 +292,7 @@
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ topic_id, max_rounds, agent_ids })
       });
-      if (!resp.ok) { setStatus("Erreur: " + (await resp.text())); return; }
+      if (!resp.ok) { setStatus("Erreur : " + esc(await resp.text())); return; }
       const { debate_id } = await resp.json();
       connect(debate_id);
     };
@@ -224,16 +310,16 @@
       if (msg.type === "round") {
         const m = msg.metrics.rounds.at(-1);
         series.push(m);
-        setStatus(`Séance <b>${msg.debate_id}</b> · tour <b>${msg.round_num}</b> · ` +
-          `consensus: <b>${msg.converged}</b> · rapporteur influent: <b>#${msg.metrics.most_influential_agent}</b>`);
-        renderTable(msg.round.responses, msg.metrics.most_influential_agent);
+        const infl = msg.metrics.most_influential_agent;
+        setStatus(`<span>Séance <b>${esc(msg.debate_id)}</b></span><span>tour <b>${msg.round_num}</b></span>` +
+          `<span>consensus : <b>${msg.converged ? "oui" : "non"}</b></span><span>le plus cité : <b>n° ${esc(infl)} ${esc(shortName(infl))}</b></span>`);
+        renderTable(msg.round.responses, infl);
         renderScalars(m, msg.metrics);
-        renderChart();
         renderTranscript(msg.round_num, msg.round.responses);
       } else if (msg.type === "complete") {
-        setStatus(document.getElementById("status").innerHTML + " · <b>scrutin clos ✓</b>");
+        setStatus(document.getElementById("status").innerHTML + "<span><b>scrutin clos</b></span>");
       } else if (msg.type === "error") {
-        setStatus("Erreur: " + msg.error);
+        setStatus("Erreur : " + esc(msg.error));
       }
     }
 
@@ -243,88 +329,96 @@
       const svg = d3.select("#table"); svg.selectAll("*").remove();
       const W = 560, H = 440, cx = W/2, cy = H/2, R = 165;
       const byId = {}; responses.forEach(r => byId[r.agent_id] = r);
-      const ids = responses.map(r => r.agent_id);
+      const ids = responses.map(r => r.agent_id).sort((a, b) => a - b);
       const pos = {};
       ids.forEach((id, i) => {
         const ang = (i / ids.length) * 2 * Math.PI - Math.PI/2;
-        pos[id] = { x: cx + R*Math.cos(ang), y: cy + R*Math.sin(ang) };
+        pos[id] = { x: cx + R*Math.cos(ang), y: cy + R*Math.sin(ang), ang };
       });
-      // citation arrows
+      const radius = r => 9 + (r.conviction_score || 5);
+      // flèches : « réagit à »
       const defs = svg.append("defs");
       defs.append("marker").attr("id","arrow").attr("viewBox","0 -5 10 10")
-        .attr("refX",18).attr("refY",0).attr("markerWidth",6).attr("markerHeight",6)
-        .attr("orient","auto").append("path").attr("d","M0,-4L8,0L0,4").attr("fill","#4a5168");
+        .attr("refX",8).attr("refY",0).attr("markerWidth",6).attr("markerHeight",6)
+        .attr("orient","auto").append("path").attr("d","M0,-4L8,0L0,4").attr("fill", css("--edge"));
       responses.forEach(r => (r.target_agents||[]).forEach(t => {
         if (!pos[t] || t === r.agent_id) return;
-        svg.append("line").attr("x1",pos[r.agent_id].x).attr("y1",pos[r.agent_id].y)
-          .attr("x2",pos[t].x).attr("y2",pos[t].y).attr("stroke","#3a4154")
-          .attr("stroke-width",1.2).attr("marker-end","url(#arrow)");
+        const a = pos[r.agent_id], b = pos[t], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+        const ra = radius(r) + 2, rb = radius(byId[t] || {}) + 4;
+        svg.append("line").attr("class", "edge")
+          .attr("x1", a.x + dx/d*ra).attr("y1", a.y + dy/d*ra)
+          .attr("x2", b.x - dx/d*rb).attr("y2", b.y - dy/d*rb)
+          .attr("marker-end","url(#arrow)");
       }));
-      // nodes
       ids.forEach(id => {
         const r = byId[id], p = pos[id];
         const g = svg.append("g");
-        g.append("circle").attr("cx",p.x).attr("cy",p.y)
-          .attr("r", 9 + (r.conviction_score||5))
-          .attr("fill", VOTE_COLOR[r.vote] || "#95a5a6")
-          .attr("stroke", id === influential ? "var(--accent)" : "#0f1115")
+        g.append("circle").attr("cx",p.x).attr("cy",p.y).attr("r", radius(r))
+          .attr("fill", voteColor(r.vote))
+          .attr("stroke", id === influential ? css("--ink") : css("--surface"))
           .attr("stroke-width", id === influential ? 3 : 2);
         g.append("text").attr("x",p.x).attr("y",p.y+4).attr("text-anchor","middle")
-          .attr("font-size","11px").attr("font-weight","700").attr("fill","#0f1115").text(id);
-        const arc = (AGENTS[id]?.archetype || "").replace(/^(Le |La |L')/,"");
-        g.append("text").attr("x",p.x).attr("y",p.y - 14 - (r.conviction_score||5))
-          .attr("text-anchor","middle").attr("font-size","10px").attr("fill","var(--muted)")
-          .text(arc.length>18 ? arc.slice(0,17)+"…" : arc);
+          .attr("font-size","12px").attr("font-weight","700")
+          .style("fill", r.vote === "abstention" ? "#0b0b0b" : "#ffffff").text(id);
+        const arc = shortName(id);
+        const lx = cx + (R + 34) * Math.cos(p.ang), ly = cy + (R + 34) * Math.sin(p.ang) + 4;
+        const anchor = Math.abs(Math.cos(p.ang)) < 0.3 ? "middle" : Math.cos(p.ang) > 0 ? "start" : "end";
+        g.append("text").attr("class","seat-label").attr("x",lx).attr("y",ly).attr("text-anchor",anchor)
+          .text(arc.length>24 ? arc.slice(0,23)+"…" : arc);
       });
-      svg.append("text").attr("x",cx).attr("y",cy-4).attr("text-anchor","middle")
-        .attr("font-size","12px").attr("fill","var(--muted)").text("HÉMICYCLE");
+    }
+
+    // Une ligne par mesure, avec la courbe des tours joués (violet : pas un vote).
+    function sparkline(values) {
+      const W = 92, H = 22, pad = 3;
+      const ok = values.map((v, i) => [i, v]).filter(([, v]) => v != null && !Number.isNaN(v));
+      if (!ok.length) return "";
+      const lo = Math.min(...ok.map(p => p[1])), hi = Math.max(...ok.map(p => p[1]));
+      const x = i => pad + (values.length > 1 ? i * (W - 2*pad) / (values.length - 1) : (W - 2*pad) / 2);
+      const y = v => hi === lo ? H / 2 : H - pad - (v - lo) * (H - 2*pad) / (hi - lo);
+      const path = ok.map(([i, v], k) => `${k ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join("");
+      const [li, lv] = ok.at(-1);
+      return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">` +
+        `<path d="${path}" fill="none" stroke="var(--data)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>` +
+        `<circle cx="${x(li)}" cy="${y(lv)}" r="3.5" fill="var(--data)" stroke="var(--surface)" stroke-width="1.5"/></svg>`;
     }
 
     function renderScalars(m, metrics) {
+      const fmt = (v, d = 2) => v == null ? "non calculable" : v.toFixed(d).replace(".", ",");
       const rows = [
-        ["Indice de convergence", m.convergence_index == null ? "Non calculable" : m.convergence_index.toFixed(2)],
-        ["Polarisation (bimodalité)", m.polarization.toFixed(2)],
-        ["Entropie de Shannon", m.shannon_entropy.toFixed(2)],
-        ["Conviction moyenne", m.mean_conviction.toFixed(1)],
-        ["Scrutin", `Pour ${m.votes.pour || 0} / Contre ${m.votes.contre || 0} / Abst. ${m.votes.abstention || 0}`],
-        ["Réponses manquantes (erreurs techniques)", m.missing_responses || 0],
-        ["Coalitions (Louvain)", (metrics.communities||[]).map(c=>"{"+c.join(",")+"}").join(" ")],
+        ["Indice de convergence", "convergence_index", fmt(m.convergence_index),
+         "1 − variance des convictions / variance au tour 0 ; négatif : elles s'écartent."],
+        ["Polarisation (Sarle)", "polarization", fmt(m.polarization),
+         "Coefficient de bimodalité des convictions ; au-delà de 0,555, deux paquets."],
+        ["Entropie de Shannon", "shannon_entropy", fmt(m.shannon_entropy),
+         "Dispersion des convictions (1 à 10), en bits ; 0 si toutes égales."],
+        ["Conviction moyenne", "mean_conviction", fmt(m.mean_conviction, 1), "Sur 10."],
       ];
-      document.getElementById("scalars").innerHTML = rows
-        .map(([k,v]) => `<div class="metric-row"><span>${k}</span><span>${v}</span></div>`).join("");
-    }
-
-    function renderChart() {
-      const svg = d3.select("#chart"); svg.selectAll("*").remove();
-      const W=350,H=150,pad=24;
-      if (series.length < 1) return;
-      const x = d3.scaleLinear().domain([0, Math.max(1, series.length-1)]).range([pad, W-8]);
-      const y = d3.scaleLinear().domain([0,1]).range([H-pad, 8]);
-      const lines = {
-        "IC": { c:"#3498db", f:d=>d.convergence_index },
-        "Polar.": { c:"#e67e22", f:d=>d.polarization },
-        "Entropie/3.6": { c:"#9b59b6", f:d=>d.shannon_entropy/3.6 },
-      };
-      svg.append("line").attr("x1",pad).attr("y1",H-pad).attr("x2",W-8).attr("y2",H-pad).attr("stroke","#2a2e38");
-      Object.entries(lines).forEach(([name,cfg],i) => {
-        const line = d3.line().defined(d=>cfg.f(d) != null).x((_,j)=>x(j)).y(d=>y(Math.max(0,Math.min(1,cfg.f(d)))));
-        svg.append("path").datum(series).attr("fill","none").attr("stroke",cfg.c)
-          .attr("stroke-width",2).attr("d",line);
-        svg.append("text").attr("x",pad+i*100).attr("y",12).attr("font-size","10px")
-          .attr("fill",cfg.c).text(name);
-      });
+      const html = rows.map(([k, key, v, def]) =>
+        `<div class="metric-row"><span>${k}</span>${sparkline(series.map(s => s[key]))}<span class="v">${v}</span>` +
+        `<span class="def">${def}</span></div>`).join("");
+      const groups = (metrics.communities || []).map(c => "{" + c.join(", ") + "}").join(" ");
+      document.getElementById("scalars").innerHTML = html +
+        `<div class="metric-row wide"><span>Scrutin</span><span class="v">${m.votes.pour || 0} pour, ` +
+        `${m.votes.contre || 0} contre, ${m.votes.abstention || 0} abst.</span></div>` +
+        `<div class="metric-row wide"><span>Réponses manquantes</span><span class="v">${m.missing_responses || 0}</span></div>` +
+        `<div class="metric-row wide"><span>Groupes de Louvain</span><span class="v">${esc(groups)}</span></div>`;
     }
 
     function renderTranscript(round_num, responses) {
       const box = document.getElementById("transcript");
       const head = document.createElement("div");
-      head.innerHTML = `<div style="color:var(--muted);font-size:11px;margin:8px 0 4px">— TOUR ${round_num} —</div>`;
+      head.className = "round-head";
+      head.textContent = `Tour ${round_num}`;
       box.appendChild(head);
       responses.slice().sort((a,b)=>a.agent_id-b.agent_id).forEach(r => {
         const el = document.createElement("div"); el.className = "turn";
-        el.innerHTML = `<div class="who">#${esc(r.agent_id)} ${esc(AGENTS[r.agent_id]?.archetype)}` +
-          `<span class="vote-tag" style="background:${VOTE_COLOR[r.vote]};color:#0f1115">${esc(r.vote)} ${esc(r.conviction_score)}/10</span></div>` +
-          `<div class="pos">${esc(r.position)}</div>`;
+        const args = (r.arguments || []).length
+          ? `<details><summary>Arguments (${r.arguments.length})</summary><ul>` +
+            r.arguments.map(a => `<li>${esc(a)}</li>`).join("") + `</ul></details>` : "";
+        el.innerHTML = `<div class="who">n° ${esc(r.agent_id)} ${esc(fullName(r.agent_id))}` +
+          `<span class="vote-tag ${esc(r.vote)}" style="background:${voteColor(r.vote)}">${esc(r.vote)} ${esc(r.conviction_score)}/10</span></div>` +
+          `<div class="pos">${esc(r.position)}</div>` + args;
         box.appendChild(el);
       });
       box.scrollTop = box.scrollHeight;

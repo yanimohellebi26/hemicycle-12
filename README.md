@@ -2,6 +2,10 @@
 
 [![CI](https://github.com/yanimohellebi26/hemicycle-12/actions/workflows/ci.yml/badge.svg)](https://github.com/yanimohellebi26/hemicycle-12/actions/workflows/ci.yml)
 
+**Démo en ligne : [hemicycle-12.vercel.app](https://hemicycle-12.vercel.app)**, sans clé ni
+installation : une séance réelle rejouée, le graphe de qui réagit à qui, les mesures tour par
+tour et les résultats des pilotes du mémoire.
+
 Simulation multi-agents de délibération législative et présidentielle française : **12 commissaires IA** (propulsés par 7 providers LLM hétérogènes), chacun ancré par un corpus de rapports institutionnels et économiques français via RAG, débattent et votent (`pour` / `contre` / `abstention`) en tours structurés sur les projets de loi phares de la présidentielle.
 
 Les dynamiques d'opinion et de coalition sont analysées via un cadre mathématique combinant indice de convergence de DeGroot, entropie de Shannon, polarisation bimodale de Sarle et graphe d'influence (PageRank / communautés de Louvain).
@@ -24,16 +28,21 @@ uv run python scripts/serve.py --modele openrouter/qwen/qwen3-235b-a22b-2507 --h
 # -> http://127.0.0.1:8000 : L1, 3 tours et 12 commissaires par défaut, « Ouvrir la séance »
 ```
 
-**Relecture sans clé.** La page de séance sait aussi rejouer une séance réelle enregistrée,
-sans API ni appel de modèle : avec `?relecture`, quand aucune API ne répond, ou sur le site
-statique construit pour la démo en ligne (seule la séance y est publiée, pas le tableau de
-bord du projet).
+**Relecture sans clé et site de démo.** La page de séance sait aussi rejouer une séance
+réelle enregistrée, sans API ni appel de modèle : avec `?relecture`, quand aucune API ne
+répond, ou sur le site statique. La séance publiée a été enregistrée le 13 décembre 2026
+(L1, 3 tours, même modèle et même hébergeur que ci-dessus, 36 réponses valides sur 36,
+3 min 37 s, 7 pour et 5 contre à chaque tour). Le site réunit une page de présentation
+(`site/`), cette séance (`seance.html`) et l'onglet Résultats du tableau de bord
+(`projet.html`, en mode statique : les autres onglets lisent `runs/`, qui n'est pas publié).
+Vercel le reconstruit à chaque push sur `main` (`vercel.json`), sans installer de dépendance.
 
 ```bash
 uv run python -m scripts.record_demo --modele openrouter/qwen/qwen3-235b-a22b-2507 \
     --hebergeur deepinfra              # une séance (36 appels payants) -> frontend/seance-demo.json
 uv run python scripts/serve.py         # -> http://127.0.0.1:8000/?relecture
-python3 -m scripts.build_demo_site     # -> dist/hemicycle-12/ (index.html + séance)
+python3 -m scripts.build_demo_site     # -> dist/hemicycle-12/ (présentation, séance, résultats)
+python3 -m http.server -d dist/hemicycle-12 8001   # aperçu local du site
 ```
 
 ![Tableau de bord du projet, onglet Résultats](docs/images/tableau-de-bord-resultats.png)
@@ -170,12 +179,12 @@ par exemple `.venv/bin/python scripts/serve.py` ou `.venv/bin/uvicorn src.api.ap
 ### Tests
 
 ```bash
-uv run pytest                      # 210 tests, moins d'une minute, sans clé API
+uv run pytest                      # 212 tests, moins d'une minute, sans clé API
 docker compose up -d postgres      # facultatif : active les 8 tests de persistance
 ```
 
 Sans PostgreSQL joignable, les 8 tests de `tests/test_persistence.py` sont ignorés
-(`skipped`) et les 202 autres doivent passer. Le corpus RAG de test (`data/corpus/`,
+(`skipped`) et les 204 autres doivent passer. Le corpus RAG de test (`data/corpus/`,
 6 fiches) est versionné ; les autres données (`data/insee`, médias) ne le sont pas.
 
 ### Tableau de bord du projet

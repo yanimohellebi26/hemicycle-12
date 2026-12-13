@@ -1,0 +1,1170 @@
+{
+ "modele": "openrouter/qwen/qwen3-235b-a22b-2507",
+ "hebergeurs": [
+  "deepinfra"
+ ],
+ "enregistre_le": "2026-12-13T14:17:06+00:00",
+ "configuration": "B",
+ "sujet": "L1",
+ "question": "Faut-il adopter la loi abrogeant la retraite a 64 ans pour retablir l'age legal a 60 ans (37,5 annuites), financee par une hausse de 2 points des cotisations patronales et la soumission des dividendes aux cotisations sociales ?",
+ "tours_max": 3,
+ "duree_s": 217.3,
+ "agents": [
+  {
+   "agent_id": 1,
+   "archetype": "La Gauche de Rupture (LFI / NFP)",
+   "model": "openrouter/qwen/qwen3-235b-a22b-2507"
+  },
+  {
+   "agent_id": 2,
+   "archetype": "Le Social-Democrate Europeen (PS / Place Publique)",
+   "model": "openrouter/qwen/qwen3-235b-a22b-2507"
+  },
+  {
+   "agent_id": 3,
+   "archetype": "L'Ecologiste Politique (Les Ecologistes)",
+   "model": "openrouter/qwen/qwen3-235b-a22b-2507"
+  },
+  {
+   "agent_id": 4,
+   "archetype": "Le Bloc Central Presidentiel (Renaissance / MoDem / Horizons)",
+   "model": "openrouter/qwen/qwen3-235b-a22b-2507"
+  },
+  {
+   "agent_id": 5,
+   "archetype": "La Droite Republicaine (LR / Liberal-Conservateur)",
+   "model": "openrouter/qwen/qwen3-235b-a22b-2507"
+  },
+  {
+   "agent_id": 6,
+   "archetype": "La Droite Nationale (Rassemblement National)",
+   "model": "openrouter/qwen/qwen3-235b-a22b-2507"
+  },
+  {
+   "agent_id": 7,
+   "archetype": "Le Souverainiste Gaulliste & Industriel",
+   "model": "openrouter/qwen/qwen3-235b-a22b-2507"
+  },
+  {
+   "agent_id": 8,
+   "archetype": "Le Constitutionnaliste (Conseil d'Etat / Conseil Constitutionnel)",
+   "model": "openrouter/qwen/qwen3-235b-a22b-2507"
+  },
+  {
+   "agent_id": 9,
+   "archetype": "Le Magistrat Financier (Cour des Comptes / OFCE)",
+   "model": "openrouter/qwen/qwen3-235b-a22b-2507"
+  },
+  {
+   "agent_id": 10,
+   "archetype": "Le Syndicaliste (Intersyndicale Salaries & Services Publics)",
+   "model": "openrouter/qwen/qwen3-235b-a22b-2507"
+  },
+  {
+   "agent_id": 11,
+   "archetype": "Le Representant Patronal (MEDEF / CPME - Entreprises)",
+   "model": "openrouter/qwen/qwen3-235b-a22b-2507"
+  },
+  {
+   "agent_id": 12,
+   "archetype": "Le Citoyen de la France Peripherique",
+   "model": "openrouter/qwen/qwen3-235b-a22b-2507"
+  }
+ ],
+ "messages": [
+  {
+   "t": 86.4,
+   "type": "round",
+   "debate_id": "4539e7f133f8",
+   "round_num": 0,
+   "round": {
+    "round_num": 0,
+    "responses": [
+     {
+      "agent_id": 1,
+      "round": 0,
+      "position": "Nous exigeons le retour immédiat à la retraite à 60 ans à taux plein, comme mesure de justice sociale et écologique, portée par une contribution des entreprises et des revenus du capital.",
+      "conviction_score": 10,
+      "target_agents": [],
+      "arguments": [
+       "Le recul de l'âge de la retraite est une injustice contre les classes populaires qui travaillent dans la pénibilité et doivent pouvoir profiter dignement de leur vie après le travail.",
+       "Financer cette mesure par une hausse des cotisations patronales et la soumission des dividendes aux cotisations sociales est juste : les entreprises et les plus aisés doivent contribuer à la transition sociale et écologique."
+      ],
+      "rag_citations": [],
+      "vote": "pour",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 2,
+      "round": 0,
+      "position": "Je soutiens fermement ce projet de loi visant à rétablir l'âge légal de départ à la retraite à 60 ans avec 37,5 annuités, financé par une hausse des cotisations patronales et la soumission des dividendes aux cotisations sociales. Cette mesure répare une injustice sociale et renoue avec une retraite juste et solidaire.",
+      "conviction_score": 9,
+      "target_agents": [],
+      "arguments": [
+       "Le retour à 60 ans permet de reconnaître la pénibilité des carrières et de garantir une retraite digne à toutes et tous, en particulier les travailleurs du secteur public et privé les plus précaires.",
+       "La justice fiscale exige que les dividendes soient assujettis aux cotisations sociales, comme le travail, et que la contribution des entreprises augmente pour financer un système par répartition fort."
+      ],
+      "rag_citations": [],
+      "vote": "pour",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 3,
+      "round": 0,
+      "position": "Je soutiens le retour à l'âge légal de 60 ans, car il permet de répartir équitablement le travail et de reconnaître la pénibilité, tout en finançant cette mesure par une justice sociale accrue sur les dividendes et les entreprises.",
+      "conviction_score": 8,
+      "target_agents": [],
+      "arguments": [
+       "Le retour à 60 ans soutient la sobriété sociale et la justice intergénérationnelle, en accord avec les limites écologiques et la décroissance du productivisme.",
+       "La finance via la hausse des cotisations patronales et l'assujettissement des dividendes aux cotisations sociales renforce l'éco-conditionnalité et la redistribution, des piliers de la justice climatique."
+      ],
+      "rag_citations": [],
+      "vote": "pour",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 4,
+      "round": 0,
+      "position": "Je m'oppose à cette proposition de loi car elle remet en cause l'équilibre des comptes de protection sociale et pénalise l'attractivité des entreprises par une hausse des cotisations patronales. Le retour à 60 ans n'est pas soutenable sans mesures d'accompagnement structurelles.",
+      "conviction_score": 9,
+      "target_agents": [],
+      "arguments": [
+       "Abroger la réforme des retraites fragilise le financement du système par répartition et accentue le risque de déficit.",
+       "Une hausse de 2 points des cotisations patronales freine l'embauche et contredit notre politique de compétitivité coût salarial."
+      ],
+      "rag_citations": [],
+      "vote": "contre",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 5,
+      "round": 0,
+      "position": "Je m'oppose fermement à cette proposition de loi. Elle porte une vision clientéliste et irresponsable des retraites, qui ignore la nécessité de maîtriser la dépense publique et de préserver le modèle par répartition sur le long terme.",
+      "conviction_score": 9,
+      "target_agents": [],
+      "arguments": [
+       "Reculer l'âge légal de la retraite à 60 ans, sans assise financière crédible, creuserait durablement les déficits et pénalisera les générations futures par une hausse de la dette ou des impôts.",
+       "Taxer les dividendes et augmenter les cotisations patronales pénalise l'investissement productif, décourage l'emploi et affaiblit la compétitivité des entreprises françaises."
+      ],
+      "rag_citations": [],
+      "vote": "contre",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 6,
+      "round": 0,
+      "position": "Nous refusons catégoriquement la retraite à 64 ans, qui pénalise les travailleurs de la France périphérique. Rétablir la retraite à 60 ans pour ceux qui ont cotisé 37,5 années est une justice sociale attendue depuis des décennies.",
+      "conviction_score": 9,
+      "target_agents": [],
+      "arguments": [
+       "La priorité doit être au pouvoir d'achat immédiat des classes populaires, pas aux réformes contraires aux intérêts des travailleurs.",
+       "Les dividendes des grandes entreprises doivent contribuer davantage au financement des retraites, au même titre que les salaires."
+      ],
+      "rag_citations": [],
+      "vote": "pour",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 7,
+      "round": 0,
+      "position": "Je soutiens fermement le rétablissement de l'âge légal de départ à la retraite à 60 ans, conditionné à 37,5 années de cotisations, comme un pilier de justice sociale et de reconnaissance du travail. Ce retour s'inscrit dans la tradition gaulliste de protection du peuple par une redistribution forte, financée par une contribution accrue des entreprises et des revenus du capital.",
+      "conviction_score": 9,
+      "target_agents": [],
+      "arguments": [
+       "Le retour à 60 ans à 37,5 annuités répare une injustice sociale et réaffirme le contrat républicain entre l'État et les travailleurs, en particulier les plus pénibles.",
+       "Financer cette mesure par une hausse des cotisations patronales et la soumission des dividendes aux cotisations sociales incarne la solidarité nationale et la responsabilité des bénéficiaires de la croissance."
+      ],
+      "rag_citations": [],
+      "vote": "pour",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 8,
+      "round": 0,
+      "position": "Ce projet de loi heurte plusieurs principes du bloc de constitutionnalité, notamment l'équilibre des finances publiques et le principe d'égalité devant les charges sociales. La remise en cause soudaine de l'âge légal de la retraite, sans évaluation d'impact sérieuse, porte une atteinte manifeste à la stabilité du système de protection sociale.",
+      "conviction_score": 9,
+      "target_agents": [],
+      "arguments": [
+       "Le rétablissement de l'âge légal de départ à 60 ans, sans garantie d'équilibre financier pérenne, contrevient à l'article 34 de la Constitution qui réserve la détermination des régimes de retraite au législateur dans le cadre de lois de finances, et heurte le principe d'équilibre des comptes sociaux inscrit dans le Préambule de 1946.",
+       "La soumission des dividendes aux cotisations sociales, bien que présentée comme un mécanisme de solidarité, porte atteinte au principe d'égalité devant les charges publiques (article 13 DDHC) car elle crée une catégorie de revenus soumis à un prélèvement dérogatoire sans base juridique claire, et soulève des questions de conformité avec le droit européen des sociétés et des investissements."
+      ],
+      "rag_citations": [],
+      "vote": "contre",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 9,
+      "round": 0,
+      "position": "Ce projet de loi, bien qu'il réponde à une attente sociale, présente un déséquilibre structurel majeur : le retour à 60 ans avec 37,5 ans de cotisations implique une baisse massive des recettes et une hausse des dépenses sans financement crédible. La hausse des cotisations patronales et la taxation des dividendes sont insuffisantes pour compenser l'impact financier à long terme.",
+      "conviction_score": 9,
+      "target_agents": [],
+      "arguments": [
+       "Le retour à 60 ans coûterait environ 18 à 22 milliards d'euros par an selon les projections de la Cour des comptes, creusant le déficit public au-delà de 5 % du PIB.",
+       "La trajectoire d'endettement, déjà à 113 % du PIB, serait fortement déstabilisée, augmentant la charge de la dette et compromettant la stabilité macroéconomique."
+      ],
+      "rag_citations": [],
+      "vote": "contre",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 10,
+      "round": 0,
+      "position": "Je soutiens fermement le rétablissement de l'âge légal de départ à la retraite à 60 ans avec 37,5 annuités, car il redonne aux travailleurs une sortie d'âge juste après des carrières souvent pénibles, tout en renforçant le modèle par répartition.",
+      "conviction_score": 9,
+      "target_agents": [],
+      "arguments": [
+       "Le retour à 60 ans permet de reconnaître la pénibilité réelle des métiers, notamment dans l'industrie et les services publics, et améliore l'espérance de vie en bonne santé en permettant un départ anticipé.",
+       "La hausse des cotisations patronales et la soumission des dividendes aux cotisations sociales assurent un financement solidaire et juste, renforçant la pérennité du système par répartition."
+      ],
+      "rag_citations": [],
+      "vote": "pour",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 11,
+      "round": 0,
+      "position": "Je m'oppose fermement à ce projet de loi qui pénalise la compétitivité des entreprises en augmentant les cotisations patronales et en étendant le champ des cotisations sociales aux dividendes, ce qui dissuadera l'investissement productif.",
+      "conviction_score": 9,
+      "target_agents": [],
+      "arguments": [
+       "Une hausse de 2 points des cotisations patronales alourdit le coût du travail et fragilise la compétitivité des entreprises, notamment des PME et ETI déjà sous pression.",
+       "Soumettre les dividendes aux cotisations sociales pénalise la rémunération des capitaux propres et risque de décourager l'investissement en France, essentiel à la création de valeur et d'emplois."
+      ],
+      "rag_citations": [],
+      "vote": "contre",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 12,
+      "round": 0,
+      "position": "Je suis pour la réforme car elle remet à 60 ans l'âge légal de départ en retraite, ce qui me permettrait de quitter plus tôt un boulot usant, physique, mal payé, et souvent sans reconnaissance. C’est une mesure de justice pour ceux qui bossent sur le terrain.",
+      "conviction_score": 9,
+      "target_agents": [],
+      "arguments": [
+       "Avec 37,5 annuités, les ouvriers, conducteurs, soignants du territoire auront enfin une retraite à la hauteur de leur peine.",
+       "Financer par les cotisations patronales et les dividendes, c’est logique : ils ont profité de notre travail, ils doivent participer."
+      ],
+      "rag_citations": [],
+      "vote": "pour",
+      "position_changed": false,
+      "change_reason": null
+     }
+    ],
+    "failures": [],
+    "breaking_news": null
+   },
+   "metrics": {
+    "debate_id": "4539e7f133f8",
+    "n_rounds": 1,
+    "converged": false,
+    "rounds": [
+     {
+      "round_num": 0,
+      "convergence_index": 0.0,
+      "shannon_entropy": 0.8166890883150209,
+      "polarization": 0.16666666666666674,
+      "votes": {
+       "pour": 7,
+       "contre": 5,
+       "abstention": 0
+      },
+      "mean_conviction": 9.0,
+      "missing_responses": 0,
+      "observed_responses": 12,
+      "convergence_sample_size": 12
+     }
+    ],
+    "flip_rate": {
+     "1": 0.0,
+     "2": 0.0,
+     "3": 0.0,
+     "4": 0.0,
+     "5": 0.0,
+     "6": 0.0,
+     "7": 0.0,
+     "8": 0.0,
+     "9": 0.0,
+     "10": 0.0,
+     "11": 0.0,
+     "12": 0.0
+    },
+    "centrality": {
+     "1": {
+      "pagerank": 0.08333333333333333,
+      "betweenness": 0.0,
+      "in_citations": 0.0,
+      "eigenvector": 0.2886751345948129
+     },
+     "2": {
+      "pagerank": 0.08333333333333333,
+      "betweenness": 0.0,
+      "in_citations": 0.0,
+      "eigenvector": 0.2886751345948129
+     },
+     "3": {
+      "pagerank": 0.08333333333333333,
+      "betweenness": 0.0,
+      "in_citations": 0.0,
+      "eigenvector": 0.2886751345948129
+     },
+     "4": {
+      "pagerank": 0.08333333333333333,
+      "betweenness": 0.0,
+      "in_citations": 0.0,
+      "eigenvector": 0.2886751345948129
+     },
+     "5": {
+      "pagerank": 0.08333333333333333,
+      "betweenness": 0.0,
+      "in_citations": 0.0,
+      "eigenvector": 0.2886751345948129
+     },
+     "6": {
+      "pagerank": 0.08333333333333333,
+      "betweenness": 0.0,
+      "in_citations": 0.0,
+      "eigenvector": 0.2886751345948129
+     },
+     "7": {
+      "pagerank": 0.08333333333333333,
+      "betweenness": 0.0,
+      "in_citations": 0.0,
+      "eigenvector": 0.2886751345948129
+     },
+     "8": {
+      "pagerank": 0.08333333333333333,
+      "betweenness": 0.0,
+      "in_citations": 0.0,
+      "eigenvector": 0.2886751345948129
+     },
+     "9": {
+      "pagerank": 0.08333333333333333,
+      "betweenness": 0.0,
+      "in_citations": 0.0,
+      "eigenvector": 0.2886751345948129
+     },
+     "10": {
+      "pagerank": 0.08333333333333333,
+      "betweenness": 0.0,
+      "in_citations": 0.0,
+      "eigenvector": 0.2886751345948129
+     },
+     "11": {
+      "pagerank": 0.08333333333333333,
+      "betweenness": 0.0,
+      "in_citations": 0.0,
+      "eigenvector": 0.2886751345948129
+     },
+     "12": {
+      "pagerank": 0.08333333333333333,
+      "betweenness": 0.0,
+      "in_citations": 0.0,
+      "eigenvector": 0.2886751345948129
+     }
+    },
+    "communities": [
+     [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ]
+    ],
+    "most_influential_agent": 1
+   },
+   "converged": false
+  },
+  {
+   "t": 163.2,
+   "type": "round",
+   "debate_id": "4539e7f133f8",
+   "round_num": 1,
+   "round": {
+    "round_num": 1,
+    "responses": [
+     {
+      "agent_id": 1,
+      "round": 1,
+      "position": "Je maintiens mon exigence intransigeante du retour immédiat à la retraite à 60 ans avec 37,5 annuités, financé par une hausse des cotisations patronales et la soumission des dividendes aux cotisations sociales, comme acte de justice sociale, écologique et intergénérationnelle.",
+      "conviction_score": 10,
+      "target_agents": [
+       4,
+       5
+      ],
+      "arguments": [
+       "Le retour à 60 ans répare l'injustice faite aux travailleurs des classes populaires, notamment ceux des emplois pénibles du territoire, qui ne bénéficient pas d’une vie décente après une carrière épuisante.",
+       "Les critiques sur le financement (agents 4 et 5) relèvent de la rhétorique austéritaire : l’argent existe, il est dans les poches des ultra-riches et des actionnaires que nous proposons de taxer à hauteur de leur capacité contributive."
+      ],
+      "rag_citations": [],
+      "vote": "pour",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 2,
+      "round": 1,
+      "position": "Je maintiens mon soutien au rétablissement de l'âge légal de départ à la retraite à 60 ans avec 37,5 annuités, financé par une hausse des cotisations patronales et la soumission des dividendes aux cotisations sociales, comme acte de justice sociale et de reconnaissance des carrières pénibles.",
+      "conviction_score": 9,
+      "target_agents": [
+       4,
+       5
+      ],
+      "arguments": [
+       "Je partage la préoccupation des agents 4 et 5 sur l’équilibre des comptes sociaux, mais je considère que la justice sociale exige une correction immédiate de l’injustice engendrée par la retraite à 64 ans, particulièrement pour les travailleurs du privé et du secteur public en emploi pénible.",
+       "La mesure est financée par une redistribution plus juste des charges : une hausse ciblée des cotisations patronales et l’assujettissement des dividendes aux cotisations sociales, ce qui renforce la solidarité intercatégorielle et la soutenabilité du modèle par répartition."
+      ],
+      "rag_citations": [],
+      "vote": "pour",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 3,
+      "round": 1,
+      "position": "Je maintiens mon soutien au rétablissement de l'âge légal de la retraite à 60 ans, à 37,5 annuités, financé par une justice sociale accrue sur les entreprises et les revenus du capital, car cette mesure incarne une transition juste, en reconnaissant la pénibilité et en remettant au cœur de l'économie la dignité humaine plutôt que le productivisme effréné.",
+      "conviction_score": 9,
+      "target_agents": [
+       4,
+       5
+      ],
+      "arguments": [
+       "Contrairement aux craintes exprimées par les agents 4 et 5, ce financement par les dividendes et une hausse ciblée des cotisations patronales rétablit une forme d'équité face à la crise climatique et sociale : ceux qui ont le plus bénéficié de l'extraction et de la surproduction doivent contribuer à la transition sociale et écologique.",
+       "Le retour à 60 ans n'est pas une mesure clientéliste, mais une reconnaissance des limites planétaires : en sortant plus tôt du productivisme, on favorise la sobriété, on réduit l'empreinte carbone du travail forcé en fin de carrière, et on permet une meilleure répartition du travail entre les générations."
+      ],
+      "rag_citations": [],
+      "vote": "pour",
+      "position_changed": true,
+      "change_reason": "J'augmente ma conviction de 8 à 9 après avoir entendu les contre-arguments économistes et juridiques, car je considère que la justice climatique et intergénérationnelle exige de remettre en cause les logiques productivistes fondées sur une prolongation indéfinie de la vie active."
+     },
+     {
+      "agent_id": 4,
+      "round": 1,
+      "position": "Je maintiens mon opposition à la loi rétablissant la retraite à 60 ans, financée par une hausse des cotisations patronales et la soumission des dividendes aux cotisations sociales, car elle compromet l'équilibre des comptes sociaux et la compétitivité des entreprises sans assise structurelle durable.",
+      "conviction_score": 9,
+      "target_agents": [
+       2,
+       11
+      ],
+      "arguments": [
+       "Le retour à 60 ans sans réforme parallèle de financement pérenne creuse durablement le déficit des régimes de retraite, menaçant la pérennité du système par répartition, comme souligné par les analyses de la Cour des comptes.",
+       "Une hausse de 2 points des cotisations patronales et l'extension des cotisations aux dividendes alourdissent le coût du travail et pénalisent l'investissement productif, ce qui va à l'encontre de nos priorités d'attractivité et de réindustrialisation décarbonée."
+      ],
+      "rag_citations": [],
+      "vote": "contre",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 5,
+      "round": 1,
+      "position": "Je maintiens mon opposition ferme au rétablissement de la retraite à 60 ans, mesure financièrement irresponsable et structurellement fragile, qui compromet l'équilibre des finances publiques et pénalise les générations futures.",
+      "conviction_score": 9,
+      "target_agents": [
+       2,
+       7
+      ],
+      "arguments": [
+       "Contrairement à ce qu'affirment les partisans de cette mesure, le financement par une hausse des cotisations patronales et la taxation des dividendes est insuffisant et contre-productif : il alourdit le coût du travail et freine l'investissement, comme le souligne à juste titre l'agent 11.",
+       "Je rejoins l'analyse de l'agent 9 sur le déséquilibre structurel du projet : à l'heure où la dette publique atteint des niveaux critiques, creuser davantage les déficits sous couvert de justice sociale est une faute morale envers les jeunes générations."
+      ],
+      "rag_citations": [],
+      "vote": "contre",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 6,
+      "round": 1,
+      "position": "Je maintiens mon soutien ferme au rétablissement de la retraite à 60 ans pour ceux ayant cotisé 37,5 années, comme acte de justice sociale envers les travailleurs de la France périphérique, victimes de la pénibilité et trahis par les élites technocratiques.",
+      "conviction_score": 9,
+      "target_agents": [
+       4,
+       5
+      ],
+      "arguments": [
+       "Contrairement à ce qu'affirment les agents 4 et 5, cette mesure n'est ni clientéliste ni irresponsable : elle répond à une exigence de justice pour des carrières entières marquées par le travail physique, l'usure et l'oubli des pouvoirs publics.",
+       "La priorité n'est pas aux équilibres comptables abstraits, mais au pouvoir d'achat et à la dignité des classes populaires. La hausse des cotisations sur les entreprises et les dividendes vise à rétablir une contribution juste du capital au financement de la retraite."
+      ],
+      "rag_citations": [],
+      "vote": "pour",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 7,
+      "round": 1,
+      "position": "Je maintiens mon soutien ferme au rétablissement de l'âge légal de la retraite à 60 ans à 37,5 annuités, condition de justice sociale et de reconnaissance du travail pénible, dans la stricte tradition du gaullisme social et du contrat républicain entre l'État et les travailleurs.",
+      "conviction_score": 10,
+      "target_agents": [
+       4,
+       8
+      ],
+      "arguments": [
+       "Le retour à 60 ans n'est pas une rupture financière mais un réajustement de souveraineté sociale, fondé sur une redistribution plus juste des charges entre le travail et le capital, en s'inspirant du modèle colbertiste de puissance publique.",
+       "Contrairement aux craintes exprimées sur la stabilité constitutionnelle, cette mesure s'inscrit dans le cadre de l'article 11 de la Constitution, permettant au peuple, par référendum, de trancher sur des questions fondamentales de justice sociale, comme l'exigeait de Gaulle."
+      ],
+      "rag_citations": [],
+      "vote": "pour",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 8,
+      "round": 1,
+      "position": "Je maintiens mon opposition au projet de loi, qui contrevient au principe d'équilibre des finances publiques et manque de stabilité constitutionnelle en matière de sécurité sociale. La précipitation de la mesure heurte le rôle exclusif du Parlement dans la fixation des régimes de retraite.",
+      "conviction_score": 10,
+      "target_agents": [
+       2,
+       7
+      ],
+      "arguments": [
+       "Le projet de loi ignore l'exigence d'équilibre des comptes sociaux inscrite dans le Préambule de 1946 et l'article 34 de la Constitution, qui réserve au législateur la détermination des principes fondamentaux des régimes de protection sociale dans un cadre pérenne et équilibré.",
+       "La subite remise en cause de l'âge légal de départ à la retraite sans évaluation d'impact contradictoire et indépendante, comme celle de la Cour des comptes, constitue une entorse au principe de sécurité juridique et à la continuité du service public de la protection sociale."
+      ],
+      "rag_citations": [],
+      "vote": "contre",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 9,
+      "round": 1,
+      "position": "Je maintiens mon opposition au projet de loi visant à rétablir l'âge légal de la retraite à 60 ans, en raison de son impact structurel négatif sur les comptes publics et sociaux, malgré des intentions sociales légitimes.",
+      "conviction_score": 9,
+      "target_agents": [
+       2,
+       5
+      ],
+      "arguments": [
+       "Le retour à 60 ans coûterait entre 18 et 22 milliards d'euros par an, creusant le déficit public au-delà de 5 % du PIB, ce que ni la hausse de 2 points des cotisations patronales ni la taxation des dividendes ne compensent durablement selon les chiffrages de la Cour des comptes.",
+       "Contrairement à ce qu'affirme l'agent 2, cette mesure n'est pas financièrement neutre : les recettes additionnelles projetées couvrent moins de 40 % des dépenses supplémentaires, ce que l'OFCE confirme par ses simulations macroéconomiques, entraînant un alourdissement de la dette au-delà de 113 % du PIB."
+      ],
+      "rag_citations": [],
+      "vote": "contre",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 10,
+      "round": 1,
+      "position": "Je maintiens mon soutien ferme au rétablissement de l'âge légal de départ à la retraite à 60 ans avec 37,5 annuités, financé par une hausse des cotisations patronales et la soumission des dividendes aux cotisations sociales, comme mesure de justice sociale, de reconnaissance de la pénibilité et de renforcement du modèle par répartition.",
+      "conviction_score": 9,
+      "target_agents": [
+       4,
+       5
+      ],
+      "arguments": [
+       "Le retour à 60 ans est une exigence historique des travailleurs, particulièrement dans les secteurs à haute pénibilité (industrie, santé, transports), où l’espérance de vie en bonne santé est souvent brisée par les conditions de travail.",
+       "Les critiques sur le financement (agents 4, 5) ignorent que la justice sociale exige que les entreprises et les revenus du capital contribuent davantage, d’autant que les dividendes ont explosé ces dernières décennies au détriment des salaires et de la protection sociale."
+      ],
+      "rag_citations": [],
+      "vote": "pour",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 11,
+      "round": 1,
+      "position": "Je maintiens mon opposition ferme à ce projet de loi qui augmente les cotisations patronales de 2 points et soumet les dividendes aux cotisations sociales, au risque de fragiliser la compétitivité des entreprises et de décourager l'investissement productif.",
+      "conviction_score": 10,
+      "target_agents": [
+       2,
+       7
+      ],
+      "arguments": [
+       "Le retour à 60 ans financé par une hausse des cotisations patronales pénalise directement la compétitivité des PME et ETI industrielles, déjà confrontées à une concurrence internationale intense.",
+       "L'extension des cotisations sociales aux dividendes dissuadera l'investissement en capital, menaçant la création de valeur et la modernisation des outils de production français."
+      ],
+      "rag_citations": [],
+      "vote": "contre",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 12,
+      "round": 1,
+      "position": "Je maintiens mon soutien au rétablissement de la retraite à 60 ans à 37,5 annuités, car c'est une reconnaissance enfin accordée à ceux qui triment depuis 40 ans dans des boulots usants, souvent en province, loin des regards.",
+      "conviction_score": 10,
+      "target_agents": [
+       4,
+       11
+      ],
+      "arguments": [
+       "Je réponds à l'agent 4 : les comptes ne sont pas sacrifiés, ils sont juste rééquilibrés vers ceux qui en ont les moyens — les patrons et les actionnaires — pas vers nous, qui avons déjà payé le prix de la pénibilité.",
+       "À l'agent 11, je dis : si les entreprises sont si fragiles, c'est pas en nous exploitant plus longtemps qu'on va les sauver. On crève sur place, on part usés, et eux ils touchent des dividendes. Non, la vraie compétitivité, c'est de payer décemment le travail, pas de l’allonger indéfiniment."
+      ],
+      "rag_citations": [],
+      "vote": "pour",
+      "position_changed": false,
+      "change_reason": null
+     }
+    ],
+    "failures": [],
+    "breaking_news": null
+   },
+   "metrics": {
+    "debate_id": "4539e7f133f8",
+    "n_rounds": 2,
+    "converged": false,
+    "rounds": [
+     {
+      "round_num": 0,
+      "convergence_index": 0.0,
+      "shannon_entropy": 0.8166890883150209,
+      "polarization": 0.16666666666666674,
+      "votes": {
+       "pour": 7,
+       "contre": 5,
+       "abstention": 0
+      },
+      "mean_conviction": 9.0,
+      "missing_responses": 0,
+      "observed_responses": 12,
+      "convergence_sample_size": 12
+     },
+     {
+      "round_num": 1,
+      "convergence_index": -0.4583333333333335,
+      "shannon_entropy": 0.9798687566511528,
+      "polarization": 1.0000000000000009,
+      "votes": {
+       "pour": 7,
+       "contre": 5,
+       "abstention": 0
+      },
+      "mean_conviction": 9.416666666666666,
+      "missing_responses": 0,
+      "observed_responses": 12,
+      "convergence_sample_size": 12
+     }
+    ],
+    "flip_rate": {
+     "1": 0.0,
+     "2": 0.0,
+     "3": 0.0,
+     "4": 0.0,
+     "5": 0.0,
+     "6": 0.0,
+     "7": 0.0,
+     "8": 0.0,
+     "9": 0.0,
+     "10": 0.0,
+     "11": 0.0,
+     "12": 0.0
+    },
+    "centrality": {
+     "1": {
+      "pagerank": 0.0125,
+      "betweenness": 0.0,
+      "in_citations": 0.0,
+      "eigenvector": 3.966922171265578e-08
+     },
+     "2": {
+      "pagerank": 0.24350890585836849,
+      "betweenness": 0.08636363636363636,
+      "in_citations": 5.0,
+      "eigenvector": 0.6324554066781998
+     },
+     "3": {
+      "pagerank": 0.0125,
+      "betweenness": 0.0,
+      "in_citations": 0.0,
+      "eigenvector": 3.966922171265578e-08
+     },
+     "4": {
+      "pagerank": 0.20649109414163172,
+      "betweenness": 0.11818181818181818,
+      "in_citations": 7.0,
+      "eigenvector": 0.5059643808794703
+     },
+     "5": {
+      "pagerank": 0.14255465473026102,
+      "betweenness": 0.12727272727272726,
+      "in_citations": 6.0,
+      "eigenvector": 0.3162288339119187
+     },
+     "6": {
+      "pagerank": 0.0125,
+      "betweenness": 0.0,
+      "in_citations": 0.0,
+      "eigenvector": 3.966922171265578e-08
+     },
+     "7": {
+      "pagerank": 0.1504385605886294,
+      "betweenness": 0.11363636363636363,
+      "in_citations": 3.0,
+      "eigenvector": 0.3794732360730755
+     },
+     "8": {
+      "pagerank": 0.07643643941137068,
+      "betweenness": 0.00909090909090909,
+      "in_citations": 1.0,
+      "eigenvector": 0.18973558663677326
+     },
+     "9": {
+      "pagerank": 0.0125,
+      "betweenness": 0.0,
+      "in_citations": 0.0,
+      "eigenvector": 3.966922171265578e-08
+     },
+     "10": {
+      "pagerank": 0.0125,
+      "betweenness": 0.0,
+      "in_citations": 0.0,
+      "eigenvector": 3.966922171265578e-08
+     },
+     "11": {
+      "pagerank": 0.10557034526973909,
+      "betweenness": 0.045454545454545456,
+      "in_citations": 2.0,
+      "eigenvector": 0.25298221027434586
+     },
+     "12": {
+      "pagerank": 0.0125,
+      "betweenness": 0.0,
+      "in_citations": 0.0,
+      "eigenvector": 3.966922171265578e-08
+     }
+    },
+    "communities": [
+     [
+      2,
+      9
+     ],
+     [
+      1,
+      3,
+      4,
+      5,
+      6,
+      10
+     ],
+     [
+      7,
+      8,
+      11,
+      12
+     ]
+    ],
+    "most_influential_agent": 2
+   },
+   "converged": false
+  },
+  {
+   "t": 217.3,
+   "type": "round",
+   "debate_id": "4539e7f133f8",
+   "round_num": 2,
+   "round": {
+    "round_num": 2,
+    "responses": [
+     {
+      "agent_id": 1,
+      "round": 2,
+      "position": "Je maintiens mon exigence intransigeante du retour immédiat à la retraite à 60 ans avec 37,5 annuités, financé par une hausse des cotisations patronales et la soumission des dividendes aux cotisations sociales, comme acte de justice sociale, écologique et intergénérationnelle.",
+      "conviction_score": 10,
+      "target_agents": [
+       4,
+       5
+      ],
+      "arguments": [
+       "Contrairement aux affirmations des agents 4 et 5, le financement de la retraite à 60 ans ne creuse pas le déficit, il le déplace vers ceux qui en ont les moyens : les entreprises profitant de la surproduction et les actionnaires enrichis par les superprofits.",
+       "La taxation des dividendes et la hausse des cotisations patronales sont non seulement justes, mais nécessaires pour instaurer une planification écologique et sociale, en rompant avec l'austérité imposée par les règles budgétaires européennes."
+      ],
+      "rag_citations": [],
+      "vote": "pour",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 2,
+      "round": 2,
+      "position": "Je maintiens mon soutien au rétablissement de l'âge légal de départ à la retraite à 60 ans avec 37,5 annuités, financé par une hausse des cotisations patronales et la soumission des dividendes aux cotisations sociales, comme acte de justice sociale et de reconnaissance des carrières pénibles.",
+      "conviction_score": 9,
+      "target_agents": [
+       4,
+       5
+      ],
+      "arguments": [
+       "Je reconnais les préoccupations sur l’équilibre financier soulevées par les agents 4 et 5, mais considère que la justice sociale exige une correction immédiate de l’injustice engendrée par la retraite à 64 ans, particulièrement pour les travailleurs en emploi pénible du secteur public et privé.",
+       "La proposition de financement via une hausse ciblée des cotisations patronales et l'assujettissement des dividendes aux cotisations sociales permet une redistribution plus juste entre capital et travail, assurant une transition juste et solidaire."
+      ],
+      "rag_citations": [],
+      "vote": "pour",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 3,
+      "round": 2,
+      "position": "Je maintiens mon soutien au rétablissement de l'âge légal de la retraite à 60 ans à 37,5 annuités, financé par une hausse des cotisations patronales et la soumission des dividendes aux cotisations sociales, comme mesure de justice sociale, écologique et intergénérationnelle.",
+      "conviction_score": 9,
+      "target_agents": [
+       4,
+       11
+      ],
+      "arguments": [
+       "Contrairement aux craintes exprimées par les agents 4 et 11, cette mesure ne fragilise pas le système mais le rééquilibre vers une justice économique et climatique : les entreprises et revenus du capital, principaux bénéficiaires de l’extraction et de la surproduction, doivent contribuer à la transition sociale et écologique.",
+       "Le retour à 60 ans incarne une sobriété du travail et une reconnaissance de la pénibilité, en rupture avec le productivisme effréné qui accélère la dégradation des conditions de vie et des écosystèmes."
+      ],
+      "rag_citations": [],
+      "vote": "pour",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 4,
+      "round": 2,
+      "position": "Je maintiens mon opposition à la loi rétablissant la retraite à 60 ans financée par une hausse des cotisations patronales et la soumission des dividendes aux cotisations sociales, car elle compromet durablement l'équilibre des comptes sociaux et la compétitivité de nos entreprises sans assise structurelle solide.",
+      "conviction_score": 9,
+      "target_agents": [
+       12,
+       5
+      ],
+      "arguments": [
+       "Contrairement à l'agent 12, je considère que la réforme propose un rééquilibrage illusoire, car elle reporte sur les entreprises et les actionnaires des charges qui pèseront directement sur l'emploi et l'investissement, sans garantir la pérennité du système.",
+       "Je partage avec l'agent 5 l'inquiétude sur l'irresponsabilité budgétaire de la mesure, qui creuserait durablement le déficit public et pénaliserait les générations futures par une dette non maîtrisée."
+      ],
+      "rag_citations": [],
+      "vote": "contre",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 5,
+      "round": 2,
+      "position": "Je maintiens mon opposition au rétablissement de la retraite à 60 ans, mesure insoutenable financièrement et structurellement irresponsable, qui compromet l'équilibre des finances publiques et la pérennité du modèle par répartition.",
+      "conviction_score": 9,
+      "target_agents": [
+       11,
+       12
+      ],
+      "arguments": [
+       "Contrairement à l'agent 12, cette mesure n'est pas un rééquilibrage social juste, mais une fausse solution clientéliste qui repose sur des financements irréalistes et creuse la dette au détriment des générations futures.",
+       "Je partage avec l'agent 11 l'inquiétude sur l'impact d'une hausse des cotisations patronales, qui alourdit le coût du travail, pénalise la compétitivité des entreprises, notamment des PME, et freine l'emploi."
+      ],
+      "rag_citations": [],
+      "vote": "contre",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 6,
+      "round": 2,
+      "position": "Je maintiens que le rétablissement de la retraite à 60 ans pour ceux ayant cotisé 37,5 années est une exigence de justice sociale envers les travailleurs de la France périphérique, victimes de la pénibilité et abandonnés par les élites technocratiques.",
+      "conviction_score": 9,
+      "target_agents": [
+       4,
+       5
+      ],
+      "arguments": [
+       "Contrairement à ce que prétendent les agents 4 et 5, cette mesure n’est pas financièrement irresponsable mais une correction historique nécessaire pour les classes populaires qui ont subi des décennies de déclassement.",
+       "La hausse des cotisations patronales et la soumission des dividendes aux cotisations sociales incarnent une juste redistribution, où ceux qui ont le plus profité du système contribuent enfin à sa réparation."
+      ],
+      "rag_citations": [],
+      "vote": "pour",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 7,
+      "round": 2,
+      "position": "Je maintiens fermement mon soutien au rétablissement de l'âge légal de la retraite à 60 ans à 37,5 annuités, financé par une hausse des cotisations patronales et la soumission des dividendes aux cotisations sociales, comme acte de justice sociale et de souveraineté républicaine.",
+      "conviction_score": 10,
+      "target_agents": [
+       4,
+       11
+      ],
+      "arguments": [
+       "Le retour à 60 ans réaffirme le contrat moral entre l'État et les travailleurs, en particulier ceux des secteurs publics et industriels dont les carrières sont marquées par la pénibilité, dans la tradition du gaullisme social et du colbertisme industriel.",
+       "Contrairement aux craintes exprimées par les agents 4 et 11, cette mesure ne fragilise pas l'économie mais la recentre sur l'humain et la production nationale : une contribution accrue du capital et des entreprises fortes est juste, car la puissance publique doit garantir la redistribution et l'indépendance sociale comme fondement de la souveraineté."
+      ],
+      "rag_citations": [],
+      "vote": "pour",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 8,
+      "round": 2,
+      "position": "Je maintiens mon opposition au projet de loi, qui heurte le principe d'équilibre des finances publiques et le rôle du législateur dans la fixation pérenne des régimes de retraite, en méconnaissance de l'article 34 et du Préambule de 1946.",
+      "conviction_score": 10,
+      "target_agents": [
+       2,
+       12
+      ],
+      "arguments": [
+       "Le projet de loi contrevient manifestement à l'article 34 de la Constitution et au principe d'équilibre des comptes sociaux inscrit au Préambule de 1946, en remettant brutalement en cause un régime voté sans évaluation d'impact sérieuse ni garantie de pérennité financière.",
+       "La soumission des dividendes aux cotisations sociales heurte le principe d'égalité devant les charges publiques (art. 13 DDHC) et soulève des difficultés de nature constitutionnelle, notamment en raison de la nature différente du capital par rapport au travail, et pourrait être censurée par le Conseil constitutionnel."
+      ],
+      "rag_citations": [],
+      "vote": "contre",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 9,
+      "round": 2,
+      "position": "Je maintiens mon opposition au projet de loi visant à rétablir l'âge légal de la retraite à 60 ans, en raison de son impact structurel négatif sur les comptes publics et sociaux, malgré des intentions sociales légitimes.",
+      "conviction_score": 9,
+      "target_agents": [
+       12,
+       5
+      ],
+      "arguments": [
+       "Le retour à 60 ans coûterait entre 18 et 22 milliards d'euros par an, creusant le déficit public au-delà de 5 % du PIB, ce que ni la hausse de 2 points des cotisations patronales ni la taxation des dividendes ne compensent durablement selon les chiffrages de la Cour des comptes.",
+       "Contrairement à l'affirmation de l'agent 12, la charge des dividendes et des cotisations patronales ne rééquilibre pas les comptes de manière pérenne : le multiplicateur macroéconomique de la taxation des dividendes est faible selon l'OFCE, et la hausse du coût du travail pénalise la création d'emplois, notamment dans les PME."
+      ],
+      "rag_citations": [],
+      "vote": "contre",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 10,
+      "round": 2,
+      "position": "Je maintiens mon soutien au rétablissement de la retraite à 60 ans à taux plein après 37,5 annuités, financé par une hausse de 2 points des cotisations patronales et la soumission des dividendes aux cotisations sociales, comme mesure de justice sociale et de reconnaissance de la pénibilité des carrières.",
+      "conviction_score": 10,
+      "target_agents": [
+       4,
+       9
+      ],
+      "arguments": [
+       "Le retour à 60 ans est une exigence historique des travailleurs des secteurs pénibles, notamment dans l'industrie, les transports et la fonction publique hospitalière, où l’usure physique et mentale impose une sortie anticipée pour préserver l’espérance de vie en bonne santé.",
+       "Contrairement aux craintes exprimées par les agents 4 et 9 sur le financement, la mesure est équilibrée par une contribution plus juste du capital : la hausse des cotisations patronales et la taxation des dividendes renforcent la solidarité intercatégorielle sans alourdir la pression sur les salaires ni menacer le modèle par répartition."
+      ],
+      "rag_citations": [],
+      "vote": "pour",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 11,
+      "round": 2,
+      "position": "Je m'oppose fermement au rétablissement de la retraite à 60 ans financé par une hausse des cotisations patronales et la soumission des dividendes aux cotisations sociales, car cette mesure alourdit structurellement le coût du travail et menace la compétitivité des entreprises.",
+      "conviction_score": 10,
+      "target_agents": [
+       2,
+       12
+      ],
+      "arguments": [
+       "Une hausse de 2 points des cotisations patronales pénalise directement les PME et ETI industrielles, déjà sous pression sur les marchés internationaux, et accentue le risque de délocalisation et de destruction d'emplois.",
+       "La soumission des dividendes aux cotisations sociales dissuade l'investissement productif et affaiblit la capacité des entreprises à innover et à se transformer, au moment où l'industrie française doit accélérer sa transition écologique et numérique."
+      ],
+      "rag_citations": [],
+      "vote": "contre",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 12,
+      "round": 2,
+      "position": "Je maintiens que le rétablissement de la retraite à 60 ans à 37,5 annuités est une mesure de justice vitale pour les travailleurs des zones périphériques et rurales, dont les carrières sont marquées par la pénibilité et l'usure.",
+      "conviction_score": 10,
+      "target_agents": [
+       4,
+       11
+      ],
+      "arguments": [
+       "Contrairement à ce que prétend l'agent 4, ce ne sont pas les comptes sociaux qui sont sacrifiés, mais une part de la rente capitaliste qui est enfin sollicitée pour financer une retraite digne — les dividendes et les patrons ont largement les moyens de payer leur part.",
+       "L'agent 11 parle de compétitivité, mais moi je vois des collègues brisés à 60 ans, les reins cassés, les poumons usés. Ce n’est pas de l’investissement qu’on tue, c’est de la dignité qu’on rend."
+      ],
+      "rag_citations": [],
+      "vote": "pour",
+      "position_changed": false,
+      "change_reason": null
+     }
+    ],
+    "failures": [],
+    "breaking_news": null
+   },
+   "metrics": {
+    "debate_id": "4539e7f133f8",
+    "n_rounds": 3,
+    "converged": false,
+    "rounds": [
+     {
+      "round_num": 0,
+      "convergence_index": 0.0,
+      "shannon_entropy": 0.8166890883150209,
+      "polarization": 0.16666666666666674,
+      "votes": {
+       "pour": 7,
+       "contre": 5,
+       "abstention": 0
+      },
+      "mean_conviction": 9.0,
+      "missing_responses": 0,
+      "observed_responses": 12,
+      "convergence_sample_size": 12
+     },
+     {
+      "round_num": 1,
+      "convergence_index": -0.4583333333333335,
+      "shannon_entropy": 0.9798687566511528,
+      "polarization": 1.0000000000000009,
+      "votes": {
+       "pour": 7,
+       "contre": 5,
+       "abstention": 0
+      },
+      "mean_conviction": 9.416666666666666,
+      "missing_responses": 0,
+      "observed_responses": 12,
+      "convergence_sample_size": 12
+     },
+     {
+      "round_num": 2,
+      "convergence_index": -0.5,
+      "shannon_entropy": 1.0,
+      "polarization": 1.0,
+      "votes": {
+       "pour": 7,
+       "contre": 5,
+       "abstention": 0
+      },
+      "mean_conviction": 9.5,
+      "missing_responses": 0,
+      "observed_responses": 12,
+      "convergence_sample_size": 12
+     }
+    ],
+    "flip_rate": {
+     "1": 0.0,
+     "2": 0.0,
+     "3": 0.0,
+     "4": 0.0,
+     "5": 0.0,
+     "6": 0.0,
+     "7": 0.0,
+     "8": 0.0,
+     "9": 0.0,
+     "10": 0.0,
+     "11": 0.0,
+     "12": 0.0
+    },
+    "centrality": {
+     "1": {
+      "pagerank": 0.0125,
+      "betweenness": 0.0,
+      "in_citations": 0.0,
+      "eigenvector": 4.141630394136787e-09
+     },
+     "2": {
+      "pagerank": 0.1727947597019876,
+      "betweenness": 0.013636363636363634,
+      "in_citations": 7.0,
+      "eigenvector": 0.4731371558831697
+     },
+     "3": {
+      "pagerank": 0.0125,
+      "betweenness": 0.0,
+      "in_citations": 0.0,
+      "eigenvector": 4.141630394136787e-09
+     },
+     "4": {
+      "pagerank": 0.19955250465653485,
+      "betweenness": 0.0787878787878788,
+      "in_citations": 14.0,
+      "eigenvector": 0.5189246649330518
+     },
+     "5": {
+      "pagerank": 0.15072157921638382,
+      "betweenness": 0.18181818181818182,
+      "in_citations": 11.0,
+      "eigenvector": 0.3662996002531916
+     },
+     "6": {
+      "pagerank": 0.0125,
+      "betweenness": 0.0,
+      "in_citations": 0.0,
+      "eigenvector": 4.141630394136787e-09
+     },
+     "7": {
+      "pagerank": 0.08584935424974866,
+      "betweenness": 0.11818181818181818,
+      "in_citations": 3.0,
+      "eigenvector": 0.21749072493435764
+     },
+     "8": {
+      "pagerank": 0.030742981142059474,
+      "betweenness": 0.007575757575757575,
+      "in_citations": 1.0,
+      "eigenvector": 0.05437260357801953
+     },
+     "9": {
+      "pagerank": 0.015156250000000001,
+      "betweenness": 0.00909090909090909,
+      "in_citations": 1.0,
+      "eigenvector": 4.969956472964146e-08
+     },
+     "10": {
+      "pagerank": 0.0125,
+      "betweenness": 0.0,
+      "in_citations": 0.0,
+      "eigenvector": 4.141630394136787e-09
+     },
+     "11": {
+      "pagerank": 0.16370882336155318,
+      "betweenness": 0.04848484848484848,
+      "in_citations": 6.0,
+      "eigenvector": 0.449289942129488
+     },
+     "12": {
+      "pagerank": 0.13147374767173264,
+      "betweenness": 0.02727272727272727,
+      "in_citations": 5.0,
+      "eigenvector": 0.34722180108715955
+     }
+    },
+    "communities": [
+     [
+      2,
+      8,
+      11,
+      12
+     ],
+     [
+      3,
+      4,
+      7,
+      10
+     ],
+     [
+      1,
+      5,
+      6,
+      9
+     ]
+    ],
+    "most_influential_agent": 4
+   },
+   "converged": false
+  },
+  {
+   "t": 217.3,
+   "type": "complete",
+   "debate_id": "4539e7f133f8",
+   "status": "completed"
+  }
+ ]
+}
