@@ -6,7 +6,14 @@ from pathlib import Path
 import pytest
 import src.api.app as app_module
 from fastapi.testclient import TestClient
-from scripts.build_demo_site import HTML_TAG, REPLAY_TAG, SESSION, build
+from scripts.build_demo_site import (
+    HTML_TAG,
+    REPLAY_TAG,
+    RESULTS,
+    SESSION,
+    STATIC_TAG,
+    build,
+)
 from scripts.record_demo import record
 from src.api import DebateService, create_app
 from src.config_loader import load_topics
@@ -51,23 +58,39 @@ async def test_record_keeps_every_broadcast_message_with_elapsed_time():
     json.dumps(data)  # sérialisable tel quel
 
 
-def test_build_forces_replay_mode_and_copies_the_session(tmp_path):
-    src = tmp_path / "frontend"
+def _sources(tmp_path: Path) -> tuple[Path, Path]:
+    src, site = tmp_path / "frontend", tmp_path / "site"
+    (site / "fonts").mkdir(parents=True)
     src.mkdir()
-    (src / "index.html").write_text(f"<!DOCTYPE html>\n{HTML_TAG}\n<body></body></html>\n")
+    for page in ("index.html", "projet.html"):
+        (src / page).write_text(f"<!DOCTYPE html>\n{HTML_TAG}\n<body>{page}</body></html>\n")
     (src / SESSION).write_text('{"messages": []}')
+    (src / RESULTS).write_text('{"runs": {}}')
+    (site / "index.html").write_text("<!DOCTYPE html>\n<html lang=\"fr\"><body>vitrine</body></html>\n")
+    (site / "fonts" / "police.woff2").write_bytes(b"woff2")
+    return src, site
 
-    files = build(tmp_path / "site", src)
 
-    assert [f.name for f in files] == ["index.html", SESSION]
-    assert REPLAY_TAG in files[0].read_text()
-    assert files[1].read_text() == '{"messages": []}'
+def test_build_assembles_showcase_replay_and_static_dashboard(tmp_path):
+    src, site = _sources(tmp_path)
+
+    files = build(tmp_path / "dist", src, site)
+
+    out = tmp_path / "dist"
+    assert [f.relative_to(out).as_posix() for f in files] == [
+        "fonts/police.woff2", "index.html", "projet.html", RESULTS, SESSION, "seance.html"]
+    assert "vitrine" in (out / "index.html").read_text()
+    assert REPLAY_TAG in (out / "seance.html").read_text()
+    assert STATIC_TAG in (out / "projet.html").read_text()
+    assert (out / SESSION).read_text() == '{"messages": []}'
+    assert (out / RESULTS).read_text() == '{"runs": {}}'
 
 
 def test_build_refuses_without_recorded_session(tmp_path):
-    (tmp_path / "index.html").write_text(HTML_TAG)
+    src, site = _sources(tmp_path)
+    (src / SESSION).unlink()
     with pytest.raises(SystemExit, match="record_demo"):
-        build(tmp_path / "site", tmp_path)
+        build(tmp_path / "dist", src, site)
 
 
 def test_live_page_can_be_switched_to_replay():
@@ -75,6 +98,21 @@ def test_live_page_can_be_switched_to_replay():
     assert html.count(HTML_TAG) == 1  # sinon build_demo_site refuse de construire
     assert 'dataset.mode === "relecture"' in html
     assert f'"{SESSION}"' in html
+
+
+def test_dashboard_can_be_switched_to_static():
+    html = (FRONTEND / "projet.html").read_text()
+    assert html.count(HTML_TAG) == 1
+    assert 'dataset.mode === "statique"' in html
+    assert f'"{RESULTS}"' in html
+
+
+def test_published_site_sources_exist():
+    root = FRONTEND.parent
+    assert (root / "site" / "index.html").exists()
+    assert (FRONTEND / SESSION).exists() and (FRONTEND / RESULTS).exists()
+    session = json.loads((FRONTEND / SESSION).read_text())
+    assert [m["type"] for m in session["messages"]][-1] == "complete"
 
 
 def test_recorded_session_route(tmp_path, monkeypatch):

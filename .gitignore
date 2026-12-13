@@ -49,3 +49,6 @@ Thumbs.db
 
 # Generated analysis (ad-hoc runs); committed sweeps force-added
 analysis/
+
+# Vercel (dossier local de la CLI)
+.vercel/

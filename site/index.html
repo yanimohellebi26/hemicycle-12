@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hémicycle 12 — une commission de modèles de langage qui débat et vote</title>
+<meta name="description" content="Douze commissaires joués par des modèles de langage débattent d'un projet de loi et le votent. Séance rejouée, graphe des réactions, résultats des pilotes de recherche.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Hémicycle 12">
+<meta property="og:description" content="Douze commissaires joués par des modèles de langage débattent d'un projet de loi et le votent, tour après tour.">
+<meta property="og:image" content="https://hemicycle-12.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/spectral-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/source-sans-3.woff2" as="font" type="font/woff2" crossorigin>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<style>
+@font-face { font-family: "Spectral"; src: url("fonts/spectral-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Spectral"; src: url("fonts/spectral-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Spectral"; src: url("fonts/spectral-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Source Sans 3"; src: url("fonts/source-sans-3.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+
+/* Jetons communs au site (présentation, séance, tableau de bord).
+   Votes : pour (bleu) et contre (orange) aux deux pôles, abstention en gris neutre ;
+   validés pour les daltoniens en clair et en sombre. Le violet porte les mesures qui ne
+   sont pas des votes. Le reste de la page reste en encre et en gris. */
+:root {
+  color-scheme: light;
+  --page:#f4f5f7; --surface:#ffffff; --ink:#1a2230; --ink-2:#4b5361; --muted:#6b7280;
+  --grid:#e3e6ea; --axis:#c4c9d1; --border:rgba(26,34,48,.12); --wash:rgba(26,34,48,.045);
+  --pour:#2a78d6; --contre:#eb6834; --abst:#898781; --data:#6250d6; --edge:#8e96a3; --seat:#e3e6ea;
+  --serif: "Spectral", Georgia, "Times New Roman", serif;
+  --sans: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page:#0e1116; --surface:#171b22; --ink:#eceff3; --ink-2:#b8bec8; --muted:#8a919d;
+    --grid:#2a303a; --axis:#3a414d; --border:rgba(255,255,255,.10); --wash:rgba(255,255,255,.05);
+    --pour:#3987e5; --contre:#d95926; --abst:#898781; --data:#9085e9; --edge:#66707e; --seat:#2a303a;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before { transition: none !important; animation: none !important; } }
+body { margin: 0; background: var(--page); color: var(--ink); font: 17px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 2px; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 12px; top: 12px; background: var(--surface); padding: 8px 12px; z-index: 30; }
+
+/* En-tête */
+.top { border-bottom: 1px solid var(--border); background: var(--surface); }
+.top .wrap { display: flex; align-items: center; gap: 10px 28px; min-height: 60px; flex-wrap: wrap; padding-top: 10px; padding-bottom: 10px; }
+.brand { display: flex; align-items: center; gap: 10px; font: 600 21px/1 var(--serif); text-decoration: none; }
+.brand svg { flex: none; }
+.top nav { display: flex; gap: 6px 22px; flex-wrap: wrap; margin-left: auto; font-size: 15px; }
+.top nav a { text-decoration: none; color: var(--ink-2); padding: 4px 0; }
+.top nav a:hover { color: var(--ink); text-decoration: underline; }
+
+/* Ouverture : la séance */
+.hero { padding: 48px 0 36px; }
+.hero .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px; align-items: start; }
+h1 { font: 600 clamp(40px, 6vw, 64px)/1.02 var(--serif); margin: 0 0 18px; letter-spacing: -0.01em; }
+.lead { font: 400 20px/1.55 var(--serif); margin: 0 0 22px; max-width: 34em; }
+.bill { margin: 0 0 24px; padding: 14px 0 14px 18px; border-left: 3px solid var(--ink); }
+.bill .what { font-size: 14px; color: var(--ink-2); margin: 0 0 6px; }
+.bill q { display: block; font: italic 400 19px/1.5 var(--serif); quotes: "« " " »"; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; font: 600 16px/1 var(--sans); padding: 12px 18px; border-radius: 6px;
+       text-decoration: none; border: 1px solid var(--ink); }
+.btn.primary { background: var(--ink); color: var(--surface); }
+.btn.primary:hover { text-decoration: none; opacity: .9; }
+.btn.ghost:hover { background: var(--wash); text-decoration: none; }
+.fig-hemi { margin: 0; }
+.fig-hemi svg { display: block; width: 100%; height: auto; overflow: visible; }
+.hemi-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-top: 4px; }
+.tally { font: 600 22px/1.2 var(--sans); display: flex; gap: 6px 16px; flex-wrap: wrap; align-items: baseline; }
+.tally span { display: inline-flex; align-items: baseline; gap: 6px; }
+.tally i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; transform: translateY(1px); }
+.tally .of { font-weight: 400; font-size: 15px; color: var(--ink-2); }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; padding: 3px; gap: 3px; background: var(--surface); }
+.seg button, .plain-btn { font: 600 14px/1 var(--sans); color: var(--ink-2); background: none; border: 1px solid transparent; border-radius: 5px;
+       padding: 8px 11px; cursor: pointer; }
+.seg button:hover, .plain-btn:hover { background: var(--wash); color: var(--ink); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+.plain-btn { border-color: var(--border); background: var(--surface); }
+.seat-key { list-style: none; margin: 6px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 14px; font-size: 14px; color: var(--ink-2); }
+.seat-key[hidden] { display: none; }
+.seat-key b { color: var(--ink); font-variant-numeric: tabular-nums; display: inline-block; min-width: 1.6em; }
+.readout { margin-top: 14px; min-height: 118px; border-top: 1px solid var(--grid); padding-top: 12px; }
+.readout .who { font-weight: 600; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.readout .meta { font-size: 14px; color: var(--ink-2); font-weight: 400; }
+.readout p { font: 400 16px/1.5 var(--serif); margin: 4px 0 0; color: var(--ink); max-width: 46em; }
+.caption { font-size: 14px; color: var(--ink-2); margin: 10px 0 0; }
+.vote-chip { display: inline-block; font: 600 13px/1.4 var(--sans); padding: 0 8px; border-radius: 10px; color: #fff; }
+.vote-chip.abstention { color: #0b0b0b; }
+svg .seat { stroke: var(--surface); stroke-width: 3; cursor: pointer; transition: fill .35s ease; }
+svg .seat.top { stroke: var(--ink); }
+svg .seat.sel { stroke: var(--ink); stroke-width: 4; }
+svg .seat-num { font: 700 13px var(--sans); pointer-events: none; }
+svg .seat-label { font: 400 13px var(--sans); fill: var(--ink-2); }
+svg .floor { fill: none; stroke: var(--grid); stroke-width: 1; }
+svg .edge { fill: none; stroke: var(--edge); stroke-width: 1.4; }
+svg .edge.on { stroke: var(--ink); stroke-width: 2; }
+svg .edge.off { opacity: .15; }
+svg .bowl-note { font: 400 13px var(--sans); fill: var(--muted); }
+
+/* Sections */
+section.block { padding: 56px 0; border-top: 1px solid var(--border); }
+section.block.alt { background: var(--surface); }
+h2 { font: 600 clamp(28px, 3.4vw, 38px)/1.15 var(--serif); margin: 0 0 12px; letter-spacing: -0.005em; }
+h3 { font: 600 20px/1.3 var(--serif); margin: 0 0 6px; }
+.intro { font: 400 19px/1.6 var(--serif); max-width: 40em; margin: 0 0 28px; color: var(--ink); }
+.intro + .intro { margin-top: -16px; }
+.note { font-size: 14px; color: var(--ink-2); }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin: 0 0 16px; font-size: 15px; color: var(--ink-2); }
+
+/* Graphe des réactions */
+.graph-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 28px; align-items: start; }
+.graph-box { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 8px; }
+section.alt .graph-box { background: var(--page); }
+.graph-box svg { display: block; width: 100%; height: auto; }
+svg .node { stroke: var(--surface); stroke-width: 2.5; cursor: pointer; }
+section.alt svg .node { stroke: var(--page); }
+svg .node.sel { stroke: var(--ink); stroke-width: 3.5; }
+svg .node-label { font: 600 13px var(--sans); fill: var(--ink); pointer-events: none; paint-order: stroke; stroke: var(--page); stroke-width: 4px; stroke-linejoin: round; }
+svg .node-label .sub { font-weight: 400; fill: var(--ink-2); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; color: var(--ink-2); margin: 10px 4px 2px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; }
+.legend .arrow { width: 22px; height: 10px; }
+.panel h3 { margin-bottom: 2px; }
+.panel .model { font-size: 15px; color: var(--ink-2); margin: 0 0 12px; }
+.panel dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0 0 14px; font-size: 15px; }
+.panel dt { color: var(--ink-2); }
+.panel dd { margin: 0; }
+.panel blockquote { margin: 0 0 10px; font: 400 16px/1.5 var(--serif); padding-left: 14px; border-left: 2px solid var(--axis); }
+.panel ul { margin: 0; padding-left: 18px; font-size: 15px; color: var(--ink-2); }
+.panel li { margin-bottom: 6px; }
+.rounds-chips { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+details.table-view { margin-top: 14px; font-size: 15px; }
+details.table-view summary { cursor: pointer; color: var(--ink-2); }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+th { font-weight: 600; color: var(--ink-2); font-size: 14px; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Tour par tour */
+.rounds-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 36px; align-items: start; }
+.vm { border-collapse: separate; border-spacing: 4px 4px; width: auto; }
+.vm th, .vm td { border: 0; padding: 0; }
+.vm th.col { font-size: 14px; text-align: center; padding-bottom: 2px; }
+.vm th.row { font-weight: 400; color: var(--ink); font-size: 15px; padding-right: 10px; white-space: nowrap; text-align: right; }
+.vm th.row .n { color: var(--muted); font-variant-numeric: tabular-nums; margin-right: 6px; }
+.vm .cell { width: 64px; height: 28px; border-radius: 4px; display: flex; align-items: center; justify-content: center; gap: 4px;
+            font: 600 14px/1 var(--sans); color: #fff; font-variant-numeric: tabular-nums; }
+.vm .cell.abstention { color: #0b0b0b; }
+.vm .cell.changed { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--ink); }
+.minis { display: grid; gap: 18px; }
+.mini h3 { font: 600 16px/1.3 var(--sans); margin: 0; }
+.mini p { margin: 2px 0 0; font-size: 14px; color: var(--ink-2); max-width: 38em; }
+.mini svg { display: block; width: 100%; max-width: 420px; height: auto; margin-top: 6px; }
+svg text { font-family: var(--sans); }
+svg .tick { font-size: 13px; fill: var(--ink-2); }
+svg .gridline { stroke: var(--grid); stroke-width: 1; }
+svg .baseline { stroke: var(--axis); stroke-width: 1; }
+svg .series { fill: none; stroke: var(--data); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+svg .pt { fill: var(--data); stroke: var(--surface); stroke-width: 2; }
+section.alt svg .pt { stroke: var(--surface); }
+svg .val { font-size: 13px; font-weight: 600; fill: var(--ink); }
+svg .refline { stroke: var(--ink); stroke-width: 1.25; }
+svg .reflab { font-size: 13px; fill: var(--ink); }
+
+/* Résultats des pilotes */
+.facts { display: flex; flex-wrap: wrap; gap: 8px 36px; margin: 0 0 32px; padding: 0; list-style: none; }
+.facts li { display: flex; flex-direction: column; }
+.facts b { font: 600 30px/1.1 var(--sans); }
+.facts span { font-size: 15px; color: var(--ink-2); }
+.findings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+.finding h3 { font-size: 21px; }
+.finding .what { font-size: 14px; color: var(--ink-2); margin: 0 0 8px; }
+.finding svg { display: block; width: 100%; height: auto; }
+.finding .take { font: 400 16px/1.55 var(--serif); margin: 10px 0 6px; }
+.finding .src { font-size: 13px; color: var(--muted); margin: 0; }
+svg .dumb { stroke: var(--axis); stroke-width: 2; }
+svg .dot-full { fill: var(--ink); }
+svg .dot-hollow { fill: var(--surface); stroke: var(--ink); stroke-width: 2; }
+svg .rangebar { fill: var(--data); }
+.more { margin-top: 34px; font-size: 17px; }
+
+/* Architecture */
+.lanes { display: grid; gap: 22px; }
+.lane h3 { font: 600 16px/1.3 var(--sans); color: var(--ink-2); margin: 0 0 8px; }
+.flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; list-style: none; padding: 0; margin: 0; }
+.flow li { display: flex; align-items: stretch; gap: 8px; }
+.flow li + li::before { content: ""; align-self: center; width: 18px; height: 10px; flex: none;
+  background: no-repeat center / 18px 10px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 10'%3E%3Cpath d='M0 5h15M11 1l4 4-4 4' fill='none' stroke='%238e96a3' stroke-width='1.6'/%3E%3C/svg%3E"); }
+@media (min-width: 981px) {
+  .flow { flex-wrap: nowrap; }
+  .flow li { flex: 1 1 0; min-width: 0; }
+  .flow li .box { flex: 1; min-width: 0; max-width: none; }
+}
+.box { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; min-width: 150px; max-width: 210px; }
+section.alt .box { background: var(--page); }
+.box b { display: block; font-size: 15px; }
+.box code { font-size: 13px; color: var(--ink-2); }
+.box span { display: block; font-size: 14px; color: var(--ink-2); line-height: 1.4; margin-top: 2px; }
+.stack { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 40px; margin: 36px 0 0; }
+.stack dt { font-weight: 600; }
+.stack dd { margin: 2px 0 0; color: var(--ink-2); font-size: 16px; }
+pre { background: var(--page); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; overflow-x: auto; font-size: 14px; line-height: 1.5; }
+section.alt pre { background: var(--page); }
+code { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; }
+
+footer { border-top: 1px solid var(--border); padding: 28px 0 40px; font-size: 15px; color: var(--ink-2); }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 28px; justify-content: space-between; }
+footer p { margin: 0; max-width: 46em; }
+
+/* Infobulle */
+.tip { position: fixed; z-index: 40; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--border);
+       border-radius: 8px; padding: 8px 10px; font-size: 14px; max-width: 320px; box-shadow: 0 6px 20px rgba(0,0,0,.14); }
+.tip[hidden] { display: none; }
+.tip strong { font-weight: 600; }
+.tip .sub { color: var(--ink-2); }
+
+@media (max-width: 980px) {
+  .hero .wrap, .graph-grid, .rounds-grid { grid-template-columns: minmax(0, 1fr); }
+  .findings { grid-template-columns: minmax(0, 1fr); max-width: 560px; }
+  .hero { padding-top: 32px; }
+}
+@media (max-width: 640px) {
+  body { font-size: 16px; }
+  .wrap { padding: 0 16px; }
+  .top nav { margin-left: 0; gap: 4px 16px; font-size: 14px; }
+  .lead { font-size: 18px; }
+  .intro { font-size: 17px; }
+  section.block { padding: 40px 0; }
+  .stack { grid-template-columns: minmax(0, 1fr); }
+  .flow { flex-direction: column; }
+  .flow li { flex-direction: column; }
+  .flow li + li::before { transform: rotate(90deg); margin-left: 20px; }
+  .box { max-width: none; }
+  .vm .cell { width: 48px; }
+  .vm th.row { white-space: normal; font-size: 14px; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="Hémicycle 12, accueil">
+      <svg width="30" height="18" viewBox="0 0 30 18" aria-hidden="true"><path d="M2 17a13 13 0 0 1 26 0" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="5" cy="10" r="2.3" fill="#2a78d6"/><circle cx="10" cy="5.2" r="2.3" fill="#2a78d6"/><circle cx="15" cy="3.6" r="2.3" fill="#2a78d6"/><circle cx="20" cy="5.2" r="2.3" fill="#eb6834"/><circle cx="25" cy="10" r="2.3" fill="#eb6834"/></svg>
+      Hémicycle 12
+    </a>
+    <nav aria-label="Sections">
+      <a href="#graphe">Qui réagit à qui</a>
+      <a href="#tours">Tour par tour</a>
+      <a href="#resultats">Résultats de recherche</a>
+      <a href="#architecture">Architecture</a>
+      <a href="https://github.com/yanimohellebi26/hemicycle-12">Code source</a>
+    </nav>
+  </div>
+</header>
+
+<main id="contenu">
+<section class="hero" id="seance" aria-labelledby="titre">
+  <div class="wrap">
+    <div>
+      <h1 id="titre">Hémicycle 12</h1>
+      <p class="lead">Douze commissaires, joués par des modèles de langage, débattent d'un projet de loi et le votent, tour après tour. Chacun incarne un parti, un syndicat, le patronat ou une institution. Le système enregistre qui réagit à qui et mesure comment les positions bougent.</p>
+      <div class="bill">
+        <p class="what">Projet de loi L1, soumis à la commission</p>
+        <q id="question">Faut-il adopter la loi abrogeant la retraite à 64 ans pour rétablir l'âge légal à 60 ans (37,5 annuités), financée par une hausse de 2 points des cotisations patronales et la soumission des dividendes aux cotisations sociales ?</q>
+      </div>
+      <div class="actions">
+        <a class="btn primary" href="seance.html">Rejouer la séance complète</a>
+        <a class="btn ghost" href="https://github.com/yanimohellebi26/hemicycle-12">Lire le code</a>
+      </div>
+    </div>
+    <figure class="fig-hemi">
+      <svg id="hemi" viewBox="0 0 720 400" role="img" aria-labelledby="hemi-desc"><desc id="hemi-desc">Les douze sièges de la commission en demi-cercle, colorés selon le vote du tour affiché ; les courbes relient chaque commissaire à ceux auxquels il réagit.</desc></svg>
+      <ol class="seat-key" id="seat-key" hidden></ol>
+      <div class="hemi-bar">
+        <div class="tally" id="tally" aria-live="polite"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <div class="seg" role="group" aria-label="Tour affiché" id="round-seg"></div>
+          <button class="plain-btn" type="button" id="replay">Rejouer</button>
+        </div>
+      </div>
+      <div class="readout" id="readout"></div>
+      <figcaption class="caption" id="hemi-caption">Séance réelle enregistrée le 13 décembre 2026.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="block alt" id="graphe" aria-labelledby="t-graphe">
+  <div class="wrap">
+    <h2 id="t-graphe">Qui réagit à qui</h2>
+    <p class="intro" id="graph-intro">Chaque réponse d'un commissaire nomme les collègues auxquels il réagit. Ces citations forment un graphe orienté : les nœuds sont les commissaires, les flèches vont de celui qui parle à celui qu'il vise. Le PageRank de ce graphe dit qui oriente le débat.</p>
+    <div class="controls">
+      <span>Réactions cumulées</span>
+      <div class="seg" role="group" aria-label="Réactions cumulées jusqu'au tour" id="graph-seg"></div>
+    </div>
+    <div class="graph-grid">
+      <div>
+        <div class="graph-box">
+          <svg id="graph" viewBox="0 0 680 500" role="img" aria-label="Graphe des réactions entre les douze commissaires"></svg>
+        </div>
+        <div class="legend">
+          <span><i style="background:var(--pour)"></i>pour</span>
+          <span><i style="background:var(--contre)"></i>contre</span>
+          <span><i style="background:var(--abst)"></i>abstention</span>
+          <span>surface du disque : PageRank</span>
+          <span><svg class="arrow" viewBox="0 0 22 10" aria-hidden="true"><path d="M1 5h16M13 1.5l4 3.5-4 3.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>A réagit à B</span>
+        </div>
+        <p class="note" style="margin:6px 4px 0">Les « pour » sont rangés à gauche, les « contre » à droite. Cliquez sur un commissaire, ou parcourez-les au clavier.</p>
+      </div>
+      <div class="panel" id="panel" aria-live="polite"></div>
+    </div>
+    <details class="table-view">
+      <summary>Voir le tableau des commissaires</summary>
+      <div class="scroll" id="graph-table"></div>
+    </details>
+  </div>
+</section>
+
+<section class="block" id="tours" aria-labelledby="t-tours">
+  <div class="wrap">
+    <h2 id="t-tours">Tour par tour</h2>
+    <p class="intro" id="rounds-intro"></p>
+    <div class="rounds-grid">
+      <div>
+        <h3 style="font:600 16px/1.3 var(--sans);margin:0 0 8px">Vote et conviction de chaque commissaire</h3>
+        <div class="scroll"><table class="vm" id="vote-matrix"></table></div>
+        <p class="note" style="margin-top:8px">Le chiffre est la conviction déclarée, sur 10. Case cerclée : le commissaire dit avoir changé de position (survolez pour lire sa raison).</p>
+      </div>
+      <div class="minis" id="minis"></div>
+    </div>
+  </div>
+</section>
+
+<section class="block alt" id="resultats" aria-labelledby="t-res">
+  <div class="wrap">
+    <h2 id="t-res">Ce que montrent les pilotes du mémoire</h2>
+    <p class="intro">Le même moteur fait débattre et voter des citoyens simulés, tirés du recensement de l'INSEE, puis compare leurs votes aux sondages et à des enquêtes réelles. Question de recherche : que simulent vraiment les modèles de langage de l'électorat français ?</p>
+    <ul class="facts">
+      <li><b>105</b><span>passes réelles</span></li>
+      <li><b>~20</b><span>modèles comparés</span></li>
+      <li><b>100</b><span>citoyens par passe</span></li>
+      <li><b>~90 $</b><span>d'appels en tout</span></li>
+    </ul>
+    <div class="findings">
+      <article class="finding">
+        <h3>Ils devinent l'électeur, ils ne le simulent pas</h3>
+        <p class="what">Part de « pour » aux quotas migratoires (L3), Llama 3.3 70B, selon ce que contient le profil</p>
+        <div id="fig-imput"></div>
+        <p class="take">Écrire des opinions dans le profil rapproche le modèle des Français. Retirer la seule phrase voisine du sujet annule le gain : le modèle déduit le vote de cette phrase.</p>
+        <p class="src">100 citoyens, un tirage. Référence : sondage Elabe.</p>
+      </article>
+      <article class="finding">
+        <h3>Le logement, un stéréotype des modèles</h3>
+        <p class="what">Propriétaires d'une maison et locataires HLM, même mesure (L3)</p>
+        <div id="fig-logement"></div>
+        <p class="take">Gemini 3.5 flash met 58 points d'écart entre les deux groupes. Chez les Français, l'écart est de 5 points.</p>
+        <p class="src">Les questions diffèrent : vote sur un projet de loi contre accord avec « Il y a trop d'immigrés ». Baromètre d'opinion de la DREES 2025, 4 002 personnes, pondéré.</p>
+      </article>
+      <article class="finding">
+        <h3>Le modèle pèse plus que le hasard</h3>
+        <p class="what">Part des citoyens qui gardent le même vote final, selon le modèle et la mesure</p>
+        <div id="fig-hasard"></div>
+        <p class="take">Changer de modèle change bien plus de votes que relancer le même modèle. Le vote d'un citoyen isolé reste bruité ; le total, lui, ne bouge que de 0 à 7 points.</p>
+        <p class="src">Accord : 18 modèles, projets de loi L1 et L3. Écart des totaux : 3 modèles relancés à l'identique.</p>
+      </article>
+    </div>
+    <p class="more">Les neuf résultats, avec leur niveau de preuve, la figure des 100 citoyens par foyer et la carte des 21 questions de recherche sont dans le <a href="projet.html#resultats">tableau de bord des résultats</a>.</p>
+  </div>
+</section>
+
+<section class="block" id="architecture" aria-labelledby="t-archi">
+  <div class="wrap">
+    <h2 id="t-archi">Architecture</h2>
+    <p class="intro">Un seul moteur de délibération sert la commission et les citoyens simulés. Chaque réponse d'un modèle passe par un contrat JSON strict avant d'entrer dans le débat.</p>
+    <div class="lanes">
+      <div class="lane">
+        <h3>La commission</h3>
+        <ol class="flow">
+          <li><div class="box"><b>Configuration</b><span>12 commissaires et 5 projets de loi en YAML</span></div></li>
+          <li><div class="box"><b>Orchestrateur</b><span>tours, votes, réactions ; réponse validée par Pydantic, une relance si le JSON est invalide</span></div></li>
+          <li><div class="box"><b>Routeur LiteLLM</b><span>7 fournisseurs, modèle de repli par commissaire</span></div></li>
+          <li><div class="box"><b>Analyse</b><span>convergence (DeGroot), entropie de Shannon, bimodalité de Sarle, PageRank, Louvain</span></div></li>
+          <li><div class="box"><b>API FastAPI</b><span>REST, WebSocket tour par tour, PostgreSQL</span></div></li>
+          <li><div class="box"><b>Pages D3</b><span>séance en direct, tableau de bord</span></div></li>
+        </ol>
+      </div>
+      <div class="lane">
+        <h3>Les citoyens simulés</h3>
+        <ol class="flow">
+          <li><div class="box"><b>Données</b><span>recensement INSEE 2022, baromètre DREES 2025, 81 médias</span></div></li>
+          <li><div class="box"><b>Population</b><span>citoyens et foyers réels, réseaux de lecture</span></div></li>
+          <li><div class="box"><b>Pilotes</b><span>citoyens, société, crédulité, exposition aux articles</span></div></li>
+          <li><div class="box"><b>Même orchestrateur</b><span>mêmes contrats, budget plafonné par passe</span></div></li>
+          <li><div class="box"><b>Synthèses</b><span>écarts aux sondages, intervalles par rééchantillonnage</span></div></li>
+        </ol>
+      </div>
+    </div>
+    <dl class="stack">
+      <div><dt>Ancrage documentaire</dt><dd>RAG sur un corpus gelé de rapports publics (COR, Cour des comptes, INSEE et OFCE, RTE et HCC, Conseil constitutionnel, CEVIPOF), index Qdrant, reclassement facultatif.</dd></div>
+      <div><dt>Reproductibilité</dt><dd>Chaque passe écrit un manifeste : empreintes du code et de la population, modèle, hébergeur qui a réellement servi l'appel, coût.</dd></div>
+      <div><dt>Tests</dt><dd>212 tests pytest sans clé d'API ; intégration continue GitHub Actions avec ruff et PostgreSQL.</dd></div>
+      <div><dt>Pile</dt><dd>Python 3.12, LiteLLM, Pydantic, FastAPI, SQLAlchemy asynchrone, NetworkX, NumPy, D3.js.</dd></div>
+    </dl>
+    <h3 style="margin-top:36px">Lancer une séance en local</h3>
+    <pre><code>uv sync
+cp .env.example .env    # clés des fournisseurs
+uv run python scripts/serve.py --modele openrouter/qwen/qwen3-235b-a22b-2507 --hebergeur deepinfra
+# http://127.0.0.1:8000 : séance en direct ; /projet : tableau de bord</code></pre>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Projet de recherche de master (simulation multi-agents, modèles de langage). Code sous licence MIT. Données : INSEE et DREES, Licence Ouverte 2.0.</p>
+    <p><a href="https://github.com/yanimohellebi26/hemicycle-12">github.com/yanimohellebi26/hemicycle-12</a></p>
+  </div>
+</footer>
+<div class="tip" id="tip" role="tooltip" hidden></div>
+
+<script>
+"use strict";
+// Identité des commissaires (config/agents.yaml). Les libellés courts servent sur les sièges.
+const PEOPLE = {
+  1: ["Gauche de rupture", "LFI-NFP", "La gauche de rupture (LFI, NFP)", "gpt-5-mini", "OpenAI"],
+  2: ["Social-démocrate", "PS", "Le social-démocrate européen (PS, Place publique)", "open-mistral-nemo", "Mistral"],
+  3: ["Écologiste", "Écologistes", "L'écologiste politique (Les Écologistes)", "grok-4.3", "xAI, via OpenRouter"],
+  4: ["Bloc central", "Bloc central", "Le bloc central présidentiel (Renaissance, MoDem, Horizons)", "claude-haiku-4-5", "Anthropic"],
+  5: ["Droite républicaine", "LR", "La droite républicaine (LR)", "llama-4-scout", "Meta, via Groq"],
+  6: ["Droite nationale", "RN", "La droite nationale (Rassemblement national)", "gemini-2.5-flash", "Google"],
+  7: ["Souverainiste", "Souverainiste", "Le souverainiste gaulliste et industriel", "qwen3-32b", "Alibaba, via Groq"],
+  8: ["Constitutionnaliste", "Conseil d'État", "Le constitutionnaliste (Conseil d'État, Conseil constitutionnel)", "deepseek-chat", "DeepSeek"],
+  9: ["Magistrat financier", "Cour des comptes", "Le magistrat financier (Cour des comptes, OFCE)", "llama-3.3-70b", "Meta, via Groq"],
+  10: ["Syndicaliste", "Syndicats", "Le syndicaliste (intersyndicale)", "mistral-large", "Mistral"],
+  11: ["Patronat", "Patronat", "Le représentant patronal (MEDEF, CPME)", "glm-4.7", "Z.ai, via OpenRouter"],
+  12: ["Citoyen périphérique", "Citoyen", "Le citoyen de la France périphérique", "llama-3.1-8b", "Meta, via Groq"],
+};
+// Sièges de gauche à droite selon l'archétype, institutions au centre.
+const SEATS = [1, 10, 3, 2, 12, 8, 9, 4, 11, 5, 7, 6];
+const VOTE_VAR = { pour: "--pour", contre: "--contre", abstention: "--abst" };
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const voteColor = v => css(VOTE_VAR[v] || "--abst");
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const fr = (x, d = 2) => x.toFixed(d).replace(".", ",").replace("-", "−");
+const $ = s => document.querySelector(s);
+const sleep = ms => new Promise(ok => setTimeout(ok, ms));
+
+function el(tag, attrs = {}, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === "class") n.className = v; else if (k === "text") n.textContent = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) n.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  return n;
+}
+const chip = (vote, text) => el("span", { class: `vote-chip ${vote}`, style: `background:${voteColor(vote)}`, text: text ?? vote });
+
+// Infobulle unique : souris et clavier, texte inséré avec textContent.
+const tip = $("#tip");
+function showTip(evt, lines) {
+  tip.replaceChildren(...lines.map((l, i) => el("div", { class: i ? "sub" : null }, i ? l : el("strong", { text: l }))));
+  tip.hidden = false;
+  const r = evt.type === "focus" ? evt.target.getBoundingClientRect() : null;
+  const x = r ? r.right + 8 : evt.clientX + 14, y = r ? r.top : evt.clientY + 14;
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.min(x, innerWidth - w - 8) + "px";
+  tip.style.top = Math.min(y, innerHeight - h - 8) + "px";
+}
+function bindTip(node, lines) {
+  node.addEventListener("pointermove", e => showTip(e, lines()));
+  node.addEventListener("pointerleave", () => { tip.hidden = true; });
+  node.addEventListener("focus", e => showTip(e, lines()));
+  node.addEventListener("blur", () => { tip.hidden = true; });
+}
+
+let S = null;   // séance enregistrée
+const R = () => S.rounds;
+
+async function main() {
+  const data = await (await fetch("seance-demo.json")).json();
+  const rounds = data.messages.filter(m => m.type === "round");
+  S = {
+    data, rounds,
+    byRound: rounds.map(m => new Map(m.round.responses.map(r => [r.agent_id, r]))),
+    final: rounds.at(-1),
+  };
+  const day = new Date(data.enregistre_le).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+  const valid = rounds.reduce((a, m) => a + m.round.responses.length, 0);
+  const total = rounds.reduce((a, m) => a + m.round.responses.length + (m.round.failures || []).length, 0);
+  const minutes = Math.floor(data.duree_s / 60), secs = Math.round(data.duree_s % 60);
+  $("#hemi-caption").textContent = `Séance réelle enregistrée le ${day}. Pour cette démonstration, un seul modèle joue les douze commissaires : ` +
+    `Qwen3-235B, servi par DeepInfra. ${valid} réponses valides sur ${total}, ${minutes} min ${String(secs).padStart(2, "0")} s de délibération. ` +
+    `Dans la configuration du projet, chaque commissaire a son propre modèle, chez sept fournisseurs.`;
+  initHemicycle();
+  initGraph();
+  initRounds();
+}
+
+// ---------------------------------------------------------------------------------------
+// L'hémicycle
+// ---------------------------------------------------------------------------------------
+const H = { cx: 360, cy: 372, R: 268, r: 21, pos: new Map(), round: 0, sel: null, token: 0, playing: false, w: 0 };
+function initHemicycle() {
+  $("#seat-key").append(...Object.keys(PEOPLE).map(Number).map(id => el("li", {}, el("b", { text: id }), PEOPLE[id][1])));
+  layoutHemicycle();
+  const seg = $("#round-seg");
+  R().forEach((m, i) => seg.append(el("button", { type: "button", "aria-pressed": "false", "data-r": i,
+    onclick: () => { stopPlay(); showRound(i); }, text: `Tour ${m.round_num}` })));
+  $("#replay").addEventListener("click", () => play());
+  if (reduced) showRound(R().length - 1); else play();
+}
+// Géométrie à la taille réelle du conteneur : le texte garde sa taille sur téléphone.
+function layoutHemicycle() {
+  const svgEl = $("#hemi"), w = Math.round(Math.min(720, Math.max(300, svgEl.parentNode.clientWidth)));
+  H.w = w;
+  H.compact = w < 560;
+  if (H.compact) { H.R = w / 2 - 24; H.r = 15; H.cx = w / 2; H.cy = H.R + 32; svgEl.setAttribute("viewBox", `0 0 ${w} ${H.cy + 16}`); }
+  else { H.R = 268; H.r = 21; H.cx = 360; H.cy = 372; svgEl.setAttribute("viewBox", "0 0 720 400"); }
+  const svg = d3.select(svgEl);
+  svg.selectAll(":scope > :not(desc)").remove();
+  svg.append("path").attr("class", "floor").attr("d", d3.arc()({ innerRadius: H.R - 2.1 * H.r, outerRadius: H.R - 2.1 * H.r, startAngle: -Math.PI / 2, endAngle: Math.PI / 2 }))
+    .attr("transform", `translate(${H.cx},${H.cy})`);
+  svg.append("line").attr("class", "floor").attr("x1", H.cx - H.R - 1.4 * H.r).attr("x2", H.cx + H.R + 1.4 * H.r).attr("y1", H.cy + 6).attr("y2", H.cy + 6);
+  svg.append("g").attr("id", "hemi-edges");
+  const n = SEATS.length;
+  SEATS.forEach((id, i) => {
+    const th = (168 - i * 156 / (n - 1)) * Math.PI / 180, c = Math.cos(th), s = Math.sin(th);
+    H.pos.set(id, [H.cx + H.R * c, H.cy - H.R * s]);
+    if (H.compact) return;   // sur téléphone : numéros seuls, la liste des sièges est sous la figure
+    const top = Math.abs(c) < 0.45, lr = H.R + (top && i % 2 ? 62 : 36);
+    const anchor = c > 0.2 ? "start" : c < -0.2 ? "end" : "middle";
+    svg.append("text").attr("class", "seat-label").attr("x", H.cx + lr * c).attr("y", H.cy - lr * s + 5).attr("text-anchor", anchor).text(PEOPLE[id][1]);
+  });
+  $("#seat-key").hidden = !H.compact;
+  const seats = svg.append("g").selectAll("g").data(SEATS).join("g")
+    .attr("transform", id => `translate(${H.pos.get(id)})`).attr("tabindex", 0).attr("role", "button")
+    .attr("aria-label", id => `n° ${id}, ${PEOPLE[id][2]}`)
+    .on("click", (e, id) => { stopPlay(); selectSeat(id); })
+    .on("keydown", (e, id) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); stopPlay(); selectSeat(id); } });
+  seats.append("circle").attr("class", "seat").attr("r", H.r).style("fill", css("--seat"));
+  seats.append("text").attr("class", "seat-num").attr("text-anchor", "middle").attr("y", 5).style("fill", css("--ink-2")).text(id => id);
+  seats.each(function (id) { bindTip(this, () => {
+    const r = S.byRound[H.round].get(id);
+    return [PEOPLE[id][2], r ? `Tour ${H.round} : ${r.vote}, conviction ${r.conviction_score}/10` : "pas encore de réponse"];
+  }); });
+  svg.append("text").attr("class", "bowl-note").attr("x", H.cx).attr("y", H.cy - (H.compact ? 18 : 30)).attr("text-anchor", "middle").attr("id", "bowl-note");
+}
+addEventListener("resize", () => {
+  if (!S) return;
+  const w = Math.round(Math.min(720, Math.max(300, $("#hemi").parentNode.clientWidth)));
+  if ((w < 560) !== H.compact || (H.compact && Math.abs(w - H.w) > 24)) { stopPlay(); layoutHemicycle(); showRound(H.round); }
+});
+function stopPlay() { H.token++; }
+function paintSeat(id, vote) {
+  const g = d3.select("#hemi").selectAll("g[role=button]").filter(d => d === id);
+  g.select("circle").style("fill", vote ? voteColor(vote) : css("--seat"));
+  g.select("text").style("fill", vote ? (vote === "abstention" ? "#0b0b0b" : "#ffffff") : css("--ink-2"));
+}
+function edgePath(a, b, bend = 0.42) {
+  const [x1, y1] = H.pos.get(a), [x2, y2] = H.pos.get(b);
+  const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+  const qx = mx + (H.cx - mx) * bend, qy = my + (H.cy - 60 - my) * bend;
+  // raccourcit la courbe au bord des sièges
+  const t0 = H.r / Math.hypot(qx - x1, qy - y1), t1 = (H.r + 5) / Math.hypot(x2 - qx, y2 - qy);
+  return `M${x1 + (qx - x1) * t0},${y1 + (qy - y1) * t0} Q${qx},${qy} ${x2 - (x2 - qx) * t1},${y2 - (y2 - qy) * t1}`;
+}
+function drawEdges(i, animate) {
+  const g = d3.select("#hemi-edges");
+  g.selectAll("*").remove();
+  const defs = g.append("defs");
+  defs.append("marker").attr("id", "hm-arrow").attr("viewBox", "0 -4 8 8").attr("refX", 7).attr("refY", 0)
+    .attr("markerWidth", 7).attr("markerHeight", 7).attr("orient", "auto").append("path").attr("d", "M0,-3.5L7,0L0,3.5").attr("fill", css("--edge"));
+  const links = [];
+  for (const r of R()[i].round.responses) for (const t of r.target_agents || []) if (t !== r.agent_id) links.push([r.agent_id, t]);
+  const paths = g.selectAll("path.edge").data(links).join("path").attr("class", "edge").attr("d", ([a, b]) => edgePath(a, b))
+    .attr("marker-end", "url(#hm-arrow)");
+  if (animate) paths.each(function () { const L = this.getTotalLength();
+    d3.select(this).attr("stroke-dasharray", `${L} ${L}`).attr("stroke-dashoffset", L).transition().duration(650).attr("stroke-dashoffset", 0)
+      .on("end", function () { d3.select(this).attr("stroke-dasharray", null); }); });
+  $("#bowl-note").textContent = links.length ? `${links.length} réactions au tour ${R()[i].round_num}` : "Au premier tour, chacun parle sans avoir entendu les autres";
+  highlightEdges(H.sel);
+}
+function highlightEdges(id) {
+  d3.select("#hemi-edges").selectAll("path.edge").classed("on", d => id != null && (d[0] === id || d[1] === id))
+    .classed("off", d => id != null && d[0] !== id && d[1] !== id);
+}
+function setTally(i) {
+  const v = R()[i].metrics.rounds.at(-1).votes;
+  const part = k => el("span", {}, el("i", { style: `background:${voteColor(k)}` }), `${v[k] || 0} ${k}`);
+  $("#tally").replaceChildren(part("pour"), part("contre"), part("abstention"), el("span", { class: "of", text: `au tour ${R()[i].round_num}` }));
+  document.querySelectorAll("#round-seg button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.r === i)));
+}
+function markTop(i) {
+  const top = R()[i].metrics.most_influential_agent;
+  d3.select("#hemi").selectAll("circle.seat").classed("top", function () { return i > 0 && this.parentNode.__data__ === top; })
+    .classed("sel", function () { return this.parentNode.__data__ === H.sel; });
+}
+function showRound(i) {
+  H.round = i;
+  for (const id of SEATS) paintSeat(id, S.byRound[i].get(id)?.vote);
+  drawEdges(i, false);
+  setTally(i);
+  markTop(i);
+  readout(H.sel ?? (i > 0 ? R()[i].metrics.most_influential_agent : SEATS[0]), i);
+}
+function selectSeat(id) {
+  H.sel = H.sel === id ? null : id;
+  markTop(H.round);
+  highlightEdges(H.sel);
+  readout(id, H.round);
+}
+function readout(id, i) {
+  const r = S.byRound[i].get(id);
+  const box = $("#readout");
+  if (!r) { box.replaceChildren(); return; }
+  const top = i > 0 && R()[i].metrics.most_influential_agent === id;
+  box.replaceChildren(
+    el("div", { class: "who" }, `n° ${id} ${PEOPLE[id][0]}`, chip(r.vote, `${r.vote} ${r.conviction_score}/10`),
+      el("span", { class: "meta", text: `tour ${R()[i].round_num}` + (top ? ", le plus cité de la séance jusqu'ici" : "") +
+        ((r.target_agents || []).length ? `, réagit à ${r.target_agents.map(t => PEOPLE[t][0]).join(" et ")}` : "") })),
+    el("p", { text: r.position }));
+}
+async function play() {
+  const token = ++H.token;
+  H.sel = null;
+  for (const id of SEATS) paintSeat(id, null);
+  d3.select("#hemi-edges").selectAll("*").remove();
+  for (let i = 0; i < R().length; i++) {
+    H.round = i;
+    document.querySelectorAll("#round-seg button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.r === i)));
+    if (i > 0) { drawEdges(i, true); await sleep(700); if (token !== H.token) return; }
+    else drawEdges(0, false);
+    for (const id of SEATS) {
+      const r = S.byRound[i].get(id);
+      paintSeat(id, r?.vote);
+      readout(id, i);
+      await sleep(i === 0 ? 260 : 150);
+      if (token !== H.token) return;
+    }
+    setTally(i);
+    markTop(i);
+    await sleep(900);
+    if (token !== H.token) return;
+  }
+  showRound(R().length - 1);
+}
+
+// ---------------------------------------------------------------------------------------
+// Le graphe des réactions (force dirigée, positions calculées une fois)
+// ---------------------------------------------------------------------------------------
+const G = { upto: null, sel: null, pos: new Map(), W: 680, H: 500 };
+function linksUpTo(i) {
+  const w = new Map();
+  for (let k = 0; k <= i; k++) for (const r of R()[k].round.responses) for (const t of r.target_agents || []) {
+    if (t === r.agent_id) continue;
+    const key = `${r.agent_id}>${t}`;
+    w.set(key, (w.get(key) || 0) + 1);
+  }
+  return [...w].map(([k, n]) => { const [s, t] = k.split(">").map(Number); return { s, t, n }; });
+}
+// Positions calculées une fois par largeur (simulation arrêtée, départ fixe : même dessin à chaque visite).
+function layoutGraph() {
+  const last = R().length - 1;
+  const finalVote = id => S.byRound[last].get(id)?.vote;
+  const box = $("#graph").parentNode.clientWidth - 18;
+  G.compact = box < 560;
+  G.W = G.compact ? Math.max(300, Math.round(box)) : 680;
+  G.H = G.compact ? Math.round(G.W * 1.2) : 500;
+  $("#graph").setAttribute("viewBox", `0 0 ${G.W} ${G.H}`);
+  const u = G.W / 680;
+  const nodes = SEATS.map((id, i) => ({ id, x: G.W * (0.15 + 0.7 * i / (SEATS.length - 1)), y: G.H / 2 + (i % 2 ? 60 : -60) * u }));
+  const links = linksUpTo(last).map(l => ({ source: l.s, target: l.t, n: l.n }));
+  const sim = d3.forceSimulation(nodes)
+    .force("link", d3.forceLink(links).id(d => d.id).distance(150 * u).strength(0.25))
+    .force("charge", d3.forceManyBody().strength(-520 * u))
+    .force("x", d3.forceX(d => G.W * ({ pour: 0.3, contre: 0.7 }[finalVote(d.id)] ?? 0.5)).strength(0.35))
+    .force("y", d3.forceY(G.H / 2).strength(G.compact ? 0.05 : 0.12))
+    .force("collide", d3.forceCollide(G.compact ? 40 : 48))
+    .stop();
+  for (let k = 0; k < 400; k++) sim.tick();
+  const pad = G.compact ? 44 : 54;
+  const xs = d3.extent(nodes, d => d.x), ys = d3.extent(nodes, d => d.y);
+  const kx = (G.W - 2 * pad) / Math.max(1, xs[1] - xs[0]), ky = (G.H - 2 * pad) / Math.max(1, ys[1] - ys[0]), k = Math.min(kx, ky, 1.4);
+  const ox = (G.W - k * (xs[1] - xs[0])) / 2, oy = (G.H - k * (ys[1] - ys[0])) / 2;
+  for (const d of nodes) G.pos.set(d.id, [ox + k * (d.x - xs[0]), oy + k * (d.y - ys[0])]);
+}
+addEventListener("resize", () => {
+  if (!S || G.upto == null) return;
+  const compact = $("#graph").parentNode.clientWidth - 18 < 560;
+  if (compact !== G.compact || (compact && Math.abs($("#graph").parentNode.clientWidth - 18 - G.W) > 24)) { layoutGraph(); drawGraph(G.upto); }
+});
+function initGraph() {
+  const last = R().length - 1;
+  const finalVote = id => S.byRound[last].get(id)?.vote;
+  layoutGraph();
+
+  const seg = $("#graph-seg");
+  R().forEach((m, i) => { if (i > 0) seg.append(el("button", { type: "button", "aria-pressed": "false", "data-r": i,
+    onclick: () => drawGraph(i), text: `jusqu'au tour ${m.round_num}` })); });
+  G.sel = R()[last].metrics.most_influential_agent;
+  drawGraph(last);
+
+  // Phrase d'introduction chiffrée, calculée sur la séance.
+  const all = linksUpTo(last), voteOf = id => finalVote(id);
+  let total = 0, cross = 0;
+  for (const l of all) { total += l.n; if (voteOf(l.s) !== voteOf(l.t)) cross += l.n; }
+  const top = G.sel, cent = R()[last].metrics.centrality[top];
+  $("#graph-intro").after(el("p", { class: "intro", text:
+    `Dans cette séance, ${cross} réactions sur ${total} visent un commissaire qui vote autrement : on répond surtout à l'autre camp. ` +
+    `Le plus cité est le ${PEOPLE[top][0].toLowerCase()} (n° ${top}), visé ${cent.in_citations} fois.` }));
+}
+function drawGraph(i) {
+  G.upto = i;
+  document.querySelectorAll("#graph-seg button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.r === i)));
+  const m = R()[i].metrics, cent = m.centrality, links = linksUpTo(i);
+  const maxPr = d3.max(Object.values(cent), c => c.pagerank);
+  const [r0, r1] = G.compact ? [7, 17] : [9, 25];
+  const rad = id => r0 + r1 * Math.sqrt((cent[id]?.pagerank || 0) / maxPr);
+  const svg = d3.select("#graph");
+  svg.selectAll("*").remove();
+  svg.append("defs").append("marker").attr("id", "g-arrow").attr("viewBox", "0 -4 8 8").attr("refX", 7).attr("refY", 0)
+    .attr("markerWidth", 7).attr("markerHeight", 7).attr("orient", "auto").append("path").attr("d", "M0,-3.5L7,0L0,3.5").attr("fill", css("--edge"));
+  svg.append("defs").append("marker").attr("id", "g-arrow-on").attr("viewBox", "0 -4 8 8").attr("refX", 7).attr("refY", 0)
+    .attr("markerWidth", 7).attr("markerHeight", 7).attr("orient", "auto").append("path").attr("d", "M0,-3.5L7,0L0,3.5").attr("fill", css("--ink"));
+  const path = l => {
+    const [x1, y1] = G.pos.get(l.s), [x2, y2] = G.pos.get(l.t);
+    const dx = x2 - x1, dy = y2 - y1, d = Math.hypot(dx, dy);
+    const nx = -dy / d, ny = dx / d, bend = 0.12 * d;           // courbe : a->b et b->a ne se superposent pas
+    const qx = (x1 + x2) / 2 + nx * bend, qy = (y1 + y2) / 2 + ny * bend;
+    const t0 = (rad(l.s) + 2) / Math.hypot(qx - x1, qy - y1), t1 = (rad(l.t) + 5) / Math.hypot(x2 - qx, y2 - qy);
+    return `M${x1 + (qx - x1) * t0},${y1 + (qy - y1) * t0} Q${qx},${qy} ${x2 - (x2 - qx) * t1},${y2 - (y2 - qy) * t1}`;
+  };
+  svg.append("g").selectAll("path").data(links).join("path").attr("class", "edge").attr("d", path)
+    .attr("stroke-width", l => 1.3 + 0.9 * (l.n - 1)).attr("marker-end", "url(#g-arrow)");
+  const g = svg.append("g").selectAll("g").data(SEATS).join("g").attr("transform", id => `translate(${G.pos.get(id)})`)
+    .attr("tabindex", 0).attr("role", "button").attr("aria-label", id => `n° ${id}, ${PEOPLE[id][0]}, PageRank ${fr(cent[id]?.pagerank || 0)}`)
+    .on("click", (e, id) => selectNode(id))
+    .on("keydown", (e, id) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectNode(id); } })
+    .on("pointerenter focus", (e, id) => emphasize(id)).on("pointerleave blur", () => emphasize(G.sel));
+  g.append("circle").attr("class", "node").attr("r", id => rad(id)).style("fill", id => voteColor(S.byRound[i].get(id)?.vote));
+  g.append("text").attr("class", "node-label").attr("text-anchor", "middle").attr("y", id => rad(id) + 16).text(id => PEOPLE[id][G.compact ? 1 : 0]);
+  g.each(function (id) { bindTip(this, () => {
+    const c = cent[id] || {}, r = S.byRound[i].get(id);
+    return [`n° ${id} ${PEOPLE[id][0]}`, `${r?.vote}, conviction ${r?.conviction_score}/10`, `cité ${c.in_citations || 0} fois, PageRank ${fr(c.pagerank || 0)}`];
+  }); });
+  emphasize(G.sel);
+  renderPanel();
+  renderGraphTable();
+}
+function emphasize(id) {
+  const svg = d3.select("#graph");
+  svg.selectAll("path.edge").classed("on", l => id != null && (l.s === id || l.t === id))
+    .classed("off", l => id != null && l.s !== id && l.t !== id)
+    .attr("marker-end", l => id != null && (l.s === id || l.t === id) ? "url(#g-arrow-on)" : "url(#g-arrow)");
+  svg.selectAll("circle.node").classed("sel", function () { return this.parentNode.__data__ === G.sel; });
+}
+function selectNode(id) { G.sel = id; emphasize(id); renderPanel(); }
+function renderPanel() {
+  const id = G.sel, i = G.upto, m = R()[i].metrics, c = m.centrality[id] || {};
+  const rank = Object.entries(m.centrality).sort((a, b) => b[1].pagerank - a[1].pagerank).findIndex(([k]) => +k === id) + 1;
+  const links = linksUpTo(i);
+  const targets = links.filter(l => l.s === id).sort((a, b) => b.n - a.n);
+  const sources = links.filter(l => l.t === id).sort((a, b) => b.n - a.n);
+  const group = (m.communities || []).find(g => g.includes(id)) || [];
+  const r = S.byRound[i].get(id);
+  const names = arr => arr.length ? arr.map(l => `${PEOPLE[l.s === id ? l.t : l.s][0]}${l.n > 1 ? ` (${l.n} fois)` : ""}`).join(", ") : "personne";
+  $("#panel").replaceChildren(
+    el("h3", { text: `n° ${id} ${PEOPLE[id][2]}` }),
+    el("p", { class: "model", text: `Joué ici par Qwen3-235B. Dans la configuration du projet : ${PEOPLE[id][3]} (${PEOPLE[id][4]}).` }),
+    el("dl", {},
+      el("dt", { text: "Votes" }), el("dd", {}, el("span", { class: "rounds-chips" },
+        R().slice(0, i + 1).map((mm, k) => { const rr = S.byRound[k].get(id); return chip(rr.vote, `tour ${mm.round_num} : ${rr.conviction_score}/10`); }))),
+      el("dt", { text: "PageRank" }), el("dd", { text: `${fr(c.pagerank || 0)}, ${rank === 1 ? "1er" : rank + "e"} sur 12` }),
+      el("dt", { text: "Cité par" }), el("dd", { text: names(sources) }),
+      el("dt", { text: "Réagit à" }), el("dd", { text: names(targets) }),
+      el("dt", { text: "Groupe (Louvain)" }), el("dd", { text: group.filter(x => x !== id).map(x => PEOPLE[x][0]).join(", ") || "seul" })),
+    el("blockquote", { text: r.position }),
+    (r.arguments || []).length ? el("ul", {}, r.arguments.map(a => el("li", { text: a }))) : null);
+}
+function renderGraphTable() {
+  const i = G.upto, m = R()[i].metrics;
+  const rows = Object.entries(m.centrality).sort((a, b) => b[1].pagerank - a[1].pagerank);
+  const groupOf = id => (m.communities || []).findIndex(g => g.includes(id)) + 1;
+  $("#graph-table").replaceChildren(el("table", {},
+    el("thead", {}, el("tr", {}, ["Rang", "Commissaire", "Vote", "Cité", "PageRank", "Groupe"].map((h, k) => el("th", { class: k === 0 || k >= 3 ? "num" : null, text: h })))),
+    el("tbody", {}, rows.map(([id, c], k) => el("tr", {},
+      el("td", { class: "num", text: k + 1 }), el("td", { text: `n° ${id} ${PEOPLE[id][0]}` }),
+      el("td", { text: S.byRound[i].get(+id)?.vote }), el("td", { class: "num", text: c.in_citations }),
+      el("td", { class: "num", text: fr(c.pagerank, 3) }), el("td", { class: "num", text: groupOf(+id) }))))));
+}
+
+// ---------------------------------------------------------------------------------------
+// Tour par tour : matrice des votes et petites courbes des mesures
+// ---------------------------------------------------------------------------------------
+function initRounds() {
+  const last = R().length - 1;
+  const changes = [];
+  R().forEach((m, k) => m.round.responses.forEach(r => { if (k > 0 && S.byRound[k - 1].get(r.agent_id)?.vote !== r.vote) changes.push(r); }));
+  const v0 = R()[0].metrics.rounds.at(-1).votes, vl = R()[last].metrics.rounds.at(-1).votes;
+  const conv = R().map(m => m.metrics.rounds.at(-1).mean_conviction);
+  $("#rounds-intro").textContent = changes.length
+    ? `${changes.length} changement${changes.length > 1 ? "s" : ""} de vote en ${R().length} tours.`
+    : `Aucun commissaire ne change de vote : ${v0.pour || 0} pour et ${v0.contre || 0} contre au premier tour, ${vl.pour || 0} pour et ${vl.contre || 0} contre au dernier. ` +
+      `Le débat durcit les positions au lieu de les rapprocher : la conviction moyenne passe de ${fr(conv[0], 1)} à ${fr(conv[last], 1)} sur 10.`;
+
+  const t = $("#vote-matrix");
+  t.append(el("thead", {}, el("tr", {}, el("th"), R().map(m => el("th", { class: "col", text: `Tour ${m.round_num}` })))));
+  const tb = el("tbody");
+  for (const id of SEATS) {
+    tb.append(el("tr", {}, el("th", { class: "row" }, el("span", { class: "n", text: id }), PEOPLE[id][0]),
+      R().map((m, k) => {
+        const r = S.byRound[k].get(id);
+        if (!r) return el("td", {}, el("div", { class: "cell", text: "—" }));
+        const cell = el("div", { class: `cell ${r.vote}${r.position_changed ? " changed" : ""}`, style: `background:${voteColor(r.vote)}`, tabindex: 0,
+          "aria-label": `${PEOPLE[id][0]}, tour ${m.round_num} : ${r.vote}, conviction ${r.conviction_score} sur 10${r.position_changed ? ", position modifiée" : ""}`,
+          text: r.conviction_score });
+        bindTip(cell, () => [`${PEOPLE[id][0]}, tour ${m.round_num}`, `${r.vote}, conviction ${r.conviction_score}/10`,
+          ...(r.position_changed && r.change_reason ? [r.change_reason] : [])]);
+        return el("td", {}, cell);
+      })));
+  }
+  t.append(tb);
+
+  const pts = R().map(m => m.metrics.rounds.at(-1));
+  const labels = R().map(m => `Tour ${m.round_num}`);
+  const minis = $("#minis");
+  const MINIS = [
+    ["Indice de convergence", "convergence_index", [-1, 1], "1 − variance des convictions / variance au tour 0. Négatif : les convictions s'écartent plus qu'au départ."],
+    ["Polarisation (coefficient de Sarle)", "polarization", [0, 1], "Bimodalité des convictions. Au-delà de 0,555, elles forment deux paquets : ici 9 et 10."],
+    ["Entropie de Shannon", "shannon_entropy", [0, 2], "Dispersion des convictions, en bits. 0 si tous déclarent la même."],
+  ];
+  for (const [title, key, dom, def] of MINIS) {
+    const box = el("div", { class: "mini" }, el("h3", { text: title }), el("p", { text: def }));
+    minis.append(box);
+    lineChart(box, labels, pts.map(p => p[key]), { dom, label: title, fmt: v => fr(v) });
+  }
+}
+
+/** Petite courbe d'une série (violet), valeurs au premier et au dernier point. */
+function lineChart(container, labels, values, { dom, label, fmt, ref, refLabel, W = 420, H = 150, showAll = false }) {
+  const padL = 34, padR = 16, padT = 18, padB = 26;
+  const svg = d3.select(container).append("svg").attr("viewBox", `0 0 ${W} ${H}`).attr("role", "img")
+    .attr("aria-label", `${label} : ` + values.map((v, k) => `${labels[k]} ${v == null ? "non calculable" : fmt(v)}`).join(", "));
+  const x = d3.scalePoint(d3.range(labels.length), [padL + 12, W - padR - 12]);
+  const y = d3.scaleLinear(dom, [H - padB, padT]);
+  const ticks = dom[0] < 0 ? [dom[0], 0, dom[1]] : [dom[0], (dom[0] + dom[1]) / 2, dom[1]];
+  for (const tv of ticks) {
+    svg.append("line").attr("class", tv === (dom[0] < 0 ? 0 : dom[0]) ? "baseline" : "gridline").attr("x1", padL).attr("x2", W - padR).attr("y1", y(tv)).attr("y2", y(tv));
+    svg.append("text").attr("class", "tick").attr("x", padL - 6).attr("y", y(tv) + 4).attr("text-anchor", "end").text(String(tv).replace(".", ",").replace("-", "−"));
+  }
+  if (ref != null) {
+    svg.append("line").attr("class", "refline").attr("x1", padL).attr("x2", W - padR).attr("y1", y(ref)).attr("y2", y(ref));
+    svg.append("text").attr("class", "reflab").attr("x", W - padR).attr("y", y(ref) - 6).attr("text-anchor", "end").text(refLabel);
+  }
+  labels.forEach((l, k) => svg.append("text").attr("class", "tick").attr("x", x(k)).attr("y", H - 6).attr("text-anchor", "middle").text(l));
+  const pts = values.map((v, k) => [k, v]).filter(([, v]) => v != null);
+  svg.append("path").attr("class", "series").attr("d", d3.line(([k]) => x(k), ([, v]) => y(v))(pts));
+  pts.forEach(([k, v], j) => {
+    const c = svg.append("circle").attr("class", "pt").attr("cx", x(k)).attr("cy", y(v)).attr("r", 5).attr("tabindex", 0)
+      .attr("aria-label", `${labels[k]} : ${fmt(v)}`).node();
+    bindTip(c, () => [fmt(v), labels[k]]);
+    if (showAll || j === 0 || j === pts.length - 1) {
+      // au-dessous du point quand l'étiquette toucherait la ligne de référence
+      const nearRef = ref != null && v < ref && ref - v < 12;
+      const above = y(v) - padT > 18 && !nearRef;
+      svg.append("text").attr("class", "val").attr("x", x(k)).attr("y", above ? y(v) - 10 : y(v) + 19).attr("text-anchor", "middle").text(fmt(v));
+    }
+  });
+}
+
+// ---------------------------------------------------------------------------------------
+// Résultats des pilotes (chiffres de QUESTIONS_DE_RECHERCHE.md et BILAN_ET_ORIENTATIONS.md)
+// ---------------------------------------------------------------------------------------
+function initFindings() {
+  // R3 : imputation (Llama 70B, L3, 100 citoyens).
+  lineChart($("#fig-imput"), ["Profil", "+ vote", "+ parts", "+ opinions", "Contrôle"], [35, 47, 71, 71, 42],
+    { dom: [0, 100], label: "Part de pour selon le profil", fmt: v => `${v} %`, ref: 77, refLabel: "Français : 77 %", W: 380, H: 210, showAll: true });
+  $("#fig-imput").append(el("p", { class: "src", style: "margin-top:4px",
+    text: "+ vote : vote de 2022. + parts : parts de l'électorat. + opinions : opinions tirées selon les sondages. Contrôle : sans l'opinion voisine du sujet." }));
+
+  // Logement : modèle contre Français.
+  const rows = [["Gemini 3.5 flash", "vote « pour » les quotas", 94, 36, "propriétaires d'une maison (n = 67), HLM (n = 11)"],
+                ["Français (DREES 2025)", "d'accord : « trop d'immigrés »", 70, 65, "propriétaires (n = 917), HLM (n = 336)"]];
+  const W = 380, Hh = 190, padL = 12, padR = 16;
+  const svg = d3.select("#fig-logement").append("svg").attr("viewBox", `0 0 ${W} ${Hh}`).attr("role", "img")
+    .attr("aria-label", "Écart entre propriétaires et locataires HLM : Gemini 3.5 flash 94 % contre 36 %, Français 70 % contre 65 %");
+  const x = d3.scaleLinear([0, 100], [padL, W - padR]);
+  [0, 50, 100].forEach(t => { svg.append("line").attr("class", t ? "gridline" : "baseline").attr("x1", x(t)).attr("x2", x(t)).attr("y1", 8).attr("y2", Hh - 26);
+    svg.append("text").attr("class", "tick").attr("x", x(t)).attr("y", Hh - 8).attr("text-anchor", t ? (t === 100 ? "end" : "middle") : "start").text(`${t} %`); });
+  rows.forEach(([who, what, own, hlm, n], k) => {
+    const y = 58 + k * 72;
+    svg.append("text").attr("class", "val").attr("x", padL).attr("y", y - 26).text(who);
+    svg.append("text").attr("class", "tick").attr("x", padL).attr("y", y - 11).text(what);
+    svg.append("line").attr("class", "dumb").attr("x1", x(hlm)).attr("x2", x(own)).attr("y1", y + 8).attr("y2", y + 8);
+    const a = svg.append("circle").attr("class", "dot-hollow").attr("cx", x(hlm)).attr("cy", y + 8).attr("r", 6).attr("tabindex", 0).attr("aria-label", `${who}, HLM : ${hlm} %`).node();
+    const b = svg.append("circle").attr("class", "dot-full").attr("cx", x(own)).attr("cy", y + 8).attr("r", 6.5).attr("tabindex", 0).attr("aria-label", `${who}, propriétaires : ${own} %`).node();
+    bindTip(a, () => [`${hlm} %`, `${who}, locataires HLM`, n]);
+    bindTip(b, () => [`${own} %`, `${who}, propriétaires`, n]);
+    const gap = own - hlm;
+    svg.append("text").attr("class", "val").attr("x", x(hlm) - 10).attr("y", y + 13).attr("text-anchor", "end").text(`${hlm} %`);
+    svg.append("text").attr("class", "val").attr("x", x(own) + 10).attr("y", y + 13).attr("text-anchor", "start").text(`${own} %`);
+    if (gap > 15) svg.append("text").attr("class", "tick").attr("x", (x(own) + x(hlm)) / 2).attr("y", y + 2).attr("text-anchor", "middle").text(`${gap} points`);
+  });
+  $("#fig-logement").append(el("div", { class: "legend", style: "margin:2px 0 0" },
+    el("span", {}, el("i", { style: "background:var(--ink)" }), "propriétaires"),
+    el("span", {}, el("i", { style: "background:var(--surface);box-shadow:inset 0 0 0 2px var(--ink)" }), "locataires HLM")));
+
+  // R1 : accord d'un tirage à l'autre (étendues sur les modèles).
+  const bars = [["Même modèle, deux tirages", 74, 88], ["Deux modèles différents", 47, 62]];
+  const W3 = 380, H3 = 170, lab = 0;
+  const s3 = d3.select("#fig-hasard").append("svg").attr("viewBox", `0 0 ${W3} ${H3}`).attr("role", "img")
+    .attr("aria-label", "Même vote final : 74 à 88 % entre deux tirages du même modèle, 47 à 62 % entre deux modèles");
+  const x3 = d3.scaleLinear([0, 100], [lab + 12, W3 - 16]);
+  [0, 50, 100].forEach(t => { s3.append("line").attr("class", t ? "gridline" : "baseline").attr("x1", x3(t)).attr("x2", x3(t)).attr("y1", 8).attr("y2", H3 - 26);
+    s3.append("text").attr("class", "tick").attr("x", x3(t)).attr("y", H3 - 8).attr("text-anchor", t ? (t === 100 ? "end" : "middle") : "start").text(`${t} %`); });
+  bars.forEach(([name, lo, hi], k) => {
+    const y = 40 + k * 62;
+    s3.append("text").attr("class", "val").attr("x", x3(0)).attr("y", y - 10).text(name);
+    const r = s3.append("rect").attr("class", "rangebar").attr("x", x3(lo)).attr("y", y).attr("width", x3(hi) - x3(lo)).attr("height", 16).attr("rx", 4)
+      .attr("tabindex", 0).attr("aria-label", `${name} : de ${lo} à ${hi} %`).node();
+    bindTip(r, () => [`${lo} à ${hi} %`, name]);
+    s3.append("text").attr("class", "val").attr("x", x3(lo) - 6).attr("y", y + 13).attr("text-anchor", "end").text(lo);
+    s3.append("text").attr("class", "val").attr("x", x3(hi) + 6).attr("y", y + 13).text(`${hi} %`);
+  });
+}
+
+initFindings();
+main().catch(err => {
+  console.error(err);
+  $("#readout").replaceChildren(el("p", { text: "La séance enregistrée n'a pas pu être chargée (seance-demo.json). Les autres sections restent lisibles." }));
+});
+</script>
+</body>
+</html>

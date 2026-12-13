@@ -4,39 +4,44 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hémicycle 12 — Tableau de bord</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
 <style>
 /* Jetons de couleur (palette de référence du guide dataviz).
    Votes : encodage divergent — pour (bleu) ↔ contre (orange), abstention = gris neutre.
    Validé pour les daltoniens en clair et en sombre (validate_palette.js).
    Les mesures sans lien avec un vote utilisent le violet, pour ne pas évoquer « pour ». */
+@font-face { font-family: "Source Sans 3"; src: url("fonts/source-sans-3.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "Spectral"; src: url("fonts/spectral-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
 :root {
   color-scheme: light;
-  --page:#f9f9f7; --surface:#fcfcfb; --ink:#0b0b0b; --ink-2:#52514e; --muted:#898781;
-  --grid:#e1e0d9; --axis:#c3c2b7; --border:rgba(11,11,11,.10); --wash:rgba(11,11,11,.04);
-  --pour:#2a78d6; --contre:#eb6834; --abst:#898781; --data:#6250d6; --track:#e1e0d9;
+  --page:#f4f5f7; --surface:#ffffff; --ink:#1a2230; --ink-2:#4b5361; --muted:#6b7280;
+  --grid:#e3e6ea; --axis:#c4c9d1; --border:rgba(26,34,48,.12); --wash:rgba(26,34,48,.045);
+  --pour:#2a78d6; --contre:#eb6834; --abst:#898781; --data:#6250d6; --track:#e3e6ea;
 }
 @media (prefers-color-scheme: dark) {
   :root:where(:not([data-theme="light"])) {
     color-scheme: dark;
-    --page:#0d0d0d; --surface:#1a1a19; --ink:#f0efec; --ink-2:#c3c2b7; --muted:#898781;
-    --grid:#2c2c2a; --axis:#383835; --border:rgba(255,255,255,.10); --wash:rgba(255,255,255,.05);
-    --pour:#3987e5; --contre:#d95926; --abst:#898781; --data:#9085e9; --track:#2c2c2a;
+    --page:#0e1116; --surface:#171b22; --ink:#eceff3; --ink-2:#b8bec8; --muted:#8a919d;
+    --grid:#2a303a; --axis:#3a414d; --border:rgba(255,255,255,.10); --wash:rgba(255,255,255,.05);
+    --pour:#3987e5; --contre:#d95926; --abst:#898781; --data:#9085e9; --track:#2a303a;
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --page:#0d0d0d; --surface:#1a1a19; --ink:#f0efec; --ink-2:#c3c2b7; --muted:#898781;
-  --grid:#2c2c2a; --axis:#383835; --border:rgba(255,255,255,.10); --wash:rgba(255,255,255,.05);
-  --pour:#3987e5; --contre:#d95926; --abst:#898781; --data:#9085e9; --track:#2c2c2a;
+  --page:#0e1116; --surface:#171b22; --ink:#eceff3; --ink-2:#b8bec8; --muted:#8a919d;
+  --grid:#2a303a; --axis:#3a414d; --border:rgba(255,255,255,.10); --wash:rgba(255,255,255,.05);
+  --pour:#3987e5; --contre:#d95926; --abst:#898781; --data:#9085e9; --track:#2a303a;
 }
 * { box-sizing: border-box; }
 html, body { background: var(--page); }
-body { margin: 0; color: var(--ink); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+body { margin: 0; color: var(--ink); font: 15px/1.45 "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif; }
 a { color: inherit; }
 header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 12px 16px;
          border-bottom: 1px solid var(--border); background: var(--surface); }
-header h1 { font-size: 16px; margin: 0; font-weight: 600; }
+header h1 { font: 600 20px/1.2 "Spectral", Georgia, serif; margin: 0; }
+header h1 a { text-decoration: none; }
+.static-note { font-size: 13px; color: var(--ink-2); margin: 0 0 14px; }
 header .sub { color: var(--ink-2); font-size: 13px; }
 header .spacer { flex: 1; }
 nav { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px 16px; border-bottom: 1px solid var(--border);
@@ -250,7 +255,7 @@ svg .lab-strong { fill: var(--ink); font-weight: 600; }
 </head>
 <body>
 <header>
-  <h1>Hémicycle 12</h1>
+  <h1><a href="/" id="home-link">Hémicycle 12</a></h1>
   <span class="sub">Tableau de bord du projet : résultats, pilotes, population, programmes, médias</span>
   <span class="spacer"></span>
   <label class="small muted">Thème
@@ -266,7 +271,7 @@ svg .lab-strong { fill: var(--ink); font-weight: 600; }
   <button role="tab" data-tab="population">Population</button>
   <button role="tab" data-tab="programmes">Programmes</button>
   <button role="tab" data-tab="medias">Médias</button>
-  <a href="/">Séance de la commission en direct ↗</a>
+  <a href="/" id="seance-link">Séance de la commission en direct</a>
 </nav>
 <main>
   <section id="tab-resultats" hidden></section>
@@ -345,8 +350,13 @@ function el(tag, attrs = {}, ...children) {
   }
   return n;
 }
+// Mode statique (site de démonstration, scripts/build_demo_site.py) : pas d'API. Seul
+// l'onglet Résultats est publié ; ses données sont copiées à côté de la page.
+const STATIC = document.documentElement.dataset.mode === "statique";
+const STATIC_FILES = { "/api/resultats/societe": "resultats_societe.json" };
 async function api(path) {
-  const r = await fetch(path, { cache: "no-store" });
+  if (STATIC && !STATIC_FILES[path]) throw new Error(`${path} : non publié sur le site statique`);
+  const r = await fetch(STATIC ? STATIC_FILES[path] : path, { cache: "no-store" });
   if (!r.ok) throw new Error(`${path} : ${r.status}`);
   return r.json();
 }
@@ -510,7 +520,16 @@ themeSel.value = store("h12-theme") || "auto";
 applyTheme(themeSel.value);
 themeSel.addEventListener("change", () => { store("h12-theme", themeSel.value); applyTheme(themeSel.value); rerender(); });
 
-const loaders = { resultats: loadResults, vue: loadOverview, pilotes: loadPilots, population: loadPopulation, programmes: loadProgrammes, medias: loadMedias };
+const loaders = STATIC ? { resultats: loadResults }
+  : { resultats: loadResults, vue: loadOverview, pilotes: loadPilots, population: loadPopulation, programmes: loadProgrammes, medias: loadMedias };
+if (STATIC) {
+  document.querySelectorAll("nav button").forEach(b => { if (!loaders[b.dataset.tab]) b.remove(); });
+  $("#home-link").href = "index.html";
+  Object.assign($("#seance-link"), { href: "seance.html", textContent: "Séance rejouée" });
+  $("header .sub").textContent = "Tableau de bord du projet : résultats des pilotes du mémoire";
+  $("#tab-resultats").before(el("p", { class: "static-note",
+    text: "Version publiée : l'onglet Résultats. Les onglets pilotes, population, programmes et médias lisent les passes locales du projet, qui ne sont pas publiées." }));
+}
 let currentTab = null;
 function showTab(name) {
   if (!loaders[name]) name = "resultats";
