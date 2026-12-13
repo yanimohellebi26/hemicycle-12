@@ -3,19 +3,44 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hémicycle 12 — une commission de modèles de langage qui débat et vote</title>
-<meta name="description" content="Douze commissaires joués par des modèles de langage débattent d'un projet de loi et le votent. Séance rejouée, graphe des réactions, résultats des pilotes de recherche.">
+<title>Hémicycle 12 : douze agents LLM débattent et votent un projet de loi</title>
+<meta name="description" content="Système multi-agents LLM : douze commissaires sur sept fournisseurs débattent d'un projet de loi et le votent, tour après tour. Séance réelle rejouée, graphe des réactions, moteur agentique, société de 100 citoyens simulés et résultats de recherche.">
+<link rel="canonical" href="https://hemicycle-12.vercel.app/">
+<meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1116" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Hémicycle 12">
-<meta property="og:description" content="Douze commissaires joués par des modèles de langage débattent d'un projet de loi et le votent, tour après tour.">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="Hémicycle 12">
+<meta property="og:url" content="https://hemicycle-12.vercel.app/">
+<meta property="og:title" content="Hémicycle 12 : douze agents LLM débattent et votent">
+<meta property="og:description" content="Commission de douze agents LLM sur sept fournisseurs : séance réelle rejouée, graphe de qui réagit à qui, moteur agentique et résultats de recherche sur ce que les LLM simulent d'un électorat.">
 <meta property="og:image" content="https://hemicycle-12.vercel.app/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Hémicycle de douze sièges colorés selon le vote, avec les flèches de qui réagit à qui">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Hémicycle 12 : douze agents LLM débattent et votent">
+<meta name="twitter:description" content="Séance réelle rejouée, graphe des réactions, moteur agentique (LiteLLM, repli, contrat JSON, RAG) et résultats de recherche.">
+<meta name="twitter:image" content="https://hemicycle-12.vercel.app/og.png">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/spectral-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/source-sans-3.woff2" as="font" type="font/woff2" crossorigin>
-<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<link rel="preload" href="seance-demo.json" as="fetch" type="application/json" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<script defer src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js" integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i" crossorigin="anonymous"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  "name": "Hémicycle 12",
+  "description": "Simulation multi-agents de délibération législative : douze agents LLM sur sept fournisseurs débattent et votent des projets de loi ; même moteur pour des citoyens simulés tirés du recensement INSEE.",
+  "codeRepository": "https://github.com/yanimohellebi26/hemicycle-12",
+  "programmingLanguage": ["Python", "JavaScript"],
+  "license": "https://opensource.org/licenses/MIT",
+  "inLanguage": "fr",
+  "keywords": "multi-agent systems, LLM, LiteLLM, RAG, FastAPI, D3.js, computational social science"
+}
+</script>
 <style>
 @font-face { font-family: "Spectral"; src: url("fonts/spectral-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Spectral"; src: url("fonts/spectral-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
@@ -24,15 +49,18 @@
 
 /* Jetons communs au site (présentation, séance, tableau de bord).
    Votes : pour (bleu) et contre (orange) aux deux pôles, abstention en gris neutre ;
-   validés pour les daltoniens en clair et en sombre. Le violet porte les mesures qui ne
-   sont pas des votes. Le reste de la page reste en encre et en gris. */
+   validés pour les daltoniens en clair et en sombre. Le texte posé sur une couleur de vote
+   prend sa propre encre (--on-*) pour garder un contraste de 4,5:1. Le violet porte les
+   mesures qui ne sont pas des votes. Le reste de la page reste en encre et en gris. */
 :root {
   color-scheme: light;
-  --page:#f4f5f7; --surface:#ffffff; --ink:#1a2230; --ink-2:#4b5361; --muted:#6b7280;
+  --page:#f4f5f7; --surface:#ffffff; --ink:#1a2230; --ink-2:#4b5361; --muted:#5f6672;
   --grid:#e3e6ea; --axis:#c4c9d1; --border:rgba(26,34,48,.12); --wash:rgba(26,34,48,.045);
-  --pour:#2a78d6; --contre:#eb6834; --abst:#898781; --data:#6250d6; --edge:#8e96a3; --seat:#e3e6ea;
+  --pour:#2470cc; --contre:#eb6834; --abst:#898781; --data:#6250d6; --edge:#8e96a3; --seat:#e3e6ea;
+  --on-pour:#ffffff; --on-contre:#1a2230; --on-abst:#0e1116;
   --serif: "Spectral", Georgia, "Times New Roman", serif;
   --sans: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -40,52 +68,66 @@
     --page:#0e1116; --surface:#171b22; --ink:#eceff3; --ink-2:#b8bec8; --muted:#8a919d;
     --grid:#2a303a; --axis:#3a414d; --border:rgba(255,255,255,.10); --wash:rgba(255,255,255,.05);
     --pour:#3987e5; --contre:#d95926; --abst:#898781; --data:#9085e9; --edge:#66707e; --seat:#2a303a;
+    --on-pour:#0e1116; --on-contre:#0e1116; --on-abst:#0e1116;
   }
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scroll-padding-top: 16px; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before { transition: none !important; animation: none !important; } }
 body { margin: 0; background: var(--page); color: var(--ink); font: 17px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
 a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 a:hover { text-decoration-thickness: 2px; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 2px; }
+svg :focus-visible { outline: none; }
+svg [tabindex]:focus-visible circle, svg circle[tabindex]:focus-visible, svg rect[tabindex]:focus-visible { stroke: var(--ink); stroke-width: 3; }
 .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
 .skip { position: absolute; left: -999px; }
 .skip:focus { left: 12px; top: 12px; background: var(--surface); padding: 8px 12px; z-index: 30; }
+.vote-chip { display: inline-block; font: 600 13px/1.5 var(--sans); padding: 0 8px; border-radius: 10px; white-space: nowrap; }
+.pour { --fill: var(--pour); --on: var(--on-pour); }
+.contre { --fill: var(--contre); --on: var(--on-contre); }
+.abstention { --fill: var(--abst); --on: var(--on-abst); }
+.vote-chip, .vm .cell { background: var(--fill, var(--abst)); color: var(--on, var(--on-abst)); }
 
 /* En-tête */
 .top { border-bottom: 1px solid var(--border); background: var(--surface); }
-.top .wrap { display: flex; align-items: center; gap: 10px 28px; min-height: 60px; flex-wrap: wrap; padding-top: 10px; padding-bottom: 10px; }
-.brand { display: flex; align-items: center; gap: 10px; font: 600 21px/1 var(--serif); text-decoration: none; }
+.top .wrap { display: flex; align-items: center; gap: 10px 28px; min-height: 60px; padding-top: 10px; padding-bottom: 10px; }
+.brand { display: flex; align-items: center; gap: 10px; font: 600 21px/1 var(--serif); text-decoration: none; white-space: nowrap; }
 .brand svg { flex: none; }
-.top nav { display: flex; gap: 6px 22px; flex-wrap: wrap; margin-left: auto; font-size: 15px; }
-.top nav a { text-decoration: none; color: var(--ink-2); padding: 4px 0; }
+.top nav { display: flex; gap: 4px 20px; margin-left: auto; font-size: 15px; overflow-x: auto; scrollbar-width: none; }
+.top nav::-webkit-scrollbar { display: none; }
+.top nav a { text-decoration: none; color: var(--ink-2); padding: 4px 0; white-space: nowrap; }
 .top nav a:hover { color: var(--ink); text-decoration: underline; }
 
 /* Ouverture : la séance */
-.hero { padding: 48px 0 36px; }
-.hero .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px; align-items: start; }
-h1 { font: 600 clamp(40px, 6vw, 64px)/1.02 var(--serif); margin: 0 0 18px; letter-spacing: -0.01em; }
-.lead { font: 400 20px/1.55 var(--serif); margin: 0 0 22px; max-width: 34em; }
-.bill { margin: 0 0 24px; padding: 14px 0 14px 18px; border-left: 3px solid var(--ink); }
+.hero { padding: 44px 0 40px; }
+.hero .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-areas: "text fig" "bill fig"; gap: 26px 44px; align-items: start; }
+.hero-text { grid-area: text; }
+.fig-hemi { grid-area: fig; margin: 0; }
+.hero-bill { grid-area: bill; }
+h1 { font: 600 clamp(42px, 6vw, 66px)/1.02 var(--serif); margin: 0 0 16px; letter-spacing: -0.01em; }
+.lead { font: 400 20px/1.5 var(--serif); margin: 0 0 12px; max-width: 32em; }
+.lead-2 { font: 400 17px/1.55 var(--serif); margin: 0; color: var(--ink-2); max-width: 36em; }
+.keyfacts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 24px; margin: 22px 0 0; padding: 16px 0 0; border-top: 1px solid var(--grid); }
+.keyfacts div { display: flex; flex-direction: column; }
+.keyfacts dt { font: 600 22px/1.15 var(--sans); font-variant-numeric: tabular-nums; }
+.keyfacts dd { margin: 2px 0 0; font-size: 14px; line-height: 1.35; color: var(--ink-2); }
+.bill { margin: 0 0 22px; padding: 12px 0 12px 18px; border-left: 3px solid var(--ink); }
 .bill .what { font-size: 14px; color: var(--ink-2); margin: 0 0 6px; }
-.bill q { display: block; font: italic 400 19px/1.5 var(--serif); quotes: "« " " »"; }
+.bill q { display: block; font: italic 400 18px/1.5 var(--serif); quotes: "« " " »"; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; }
-.btn { display: inline-flex; align-items: center; gap: 8px; font: 600 16px/1 var(--sans); padding: 12px 18px; border-radius: 6px;
-       text-decoration: none; border: 1px solid var(--ink); }
+.btn { display: inline-flex; align-items: center; gap: 8px; font: 600 16px/1 var(--sans); padding: 12px 18px; border-radius: 6px; text-decoration: none; border: 1px solid var(--ink); }
 .btn.primary { background: var(--ink); color: var(--surface); }
 .btn.primary:hover { text-decoration: none; opacity: .9; }
 .btn.ghost:hover { background: var(--wash); text-decoration: none; }
-.fig-hemi { margin: 0; }
 .fig-hemi svg { display: block; width: 100%; height: auto; overflow: visible; }
 .hemi-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-top: 4px; }
 .tally { font: 600 22px/1.2 var(--sans); display: flex; gap: 6px 16px; flex-wrap: wrap; align-items: baseline; }
 .tally span { display: inline-flex; align-items: baseline; gap: 6px; }
-.tally i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; transform: translateY(1px); }
+.tally i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; transform: translateY(1px); background: var(--fill); }
 .tally .of { font-weight: 400; font-size: 15px; color: var(--ink-2); }
-.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; padding: 3px; gap: 3px; background: var(--surface); }
-.seg button, .plain-btn { font: 600 14px/1 var(--sans); color: var(--ink-2); background: none; border: 1px solid transparent; border-radius: 5px;
-       padding: 8px 11px; cursor: pointer; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; padding: 3px; gap: 3px; background: var(--surface); flex-wrap: wrap; }
+.seg button, .plain-btn { font: 600 14px/1 var(--sans); color: var(--ink-2); background: none; border: 1px solid transparent; border-radius: 5px; padding: 8px 11px; cursor: pointer; }
 .seg button:hover, .plain-btn:hover { background: var(--wash); color: var(--ink); }
 .seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
 .plain-btn { border-color: var(--border); background: var(--surface); }
@@ -95,10 +137,8 @@ h1 { font: 600 clamp(40px, 6vw, 64px)/1.02 var(--serif); margin: 0 0 18px; lette
 .readout { margin-top: 14px; min-height: 118px; border-top: 1px solid var(--grid); padding-top: 12px; }
 .readout .who { font-weight: 600; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
 .readout .meta { font-size: 14px; color: var(--ink-2); font-weight: 400; }
-.readout p { font: 400 16px/1.5 var(--serif); margin: 4px 0 0; color: var(--ink); max-width: 46em; }
+.readout p { font: 400 16px/1.5 var(--serif); margin: 4px 0 0; max-width: 46em; }
 .caption { font-size: 14px; color: var(--ink-2); margin: 10px 0 0; }
-.vote-chip { display: inline-block; font: 600 13px/1.4 var(--sans); padding: 0 8px; border-radius: 10px; color: #fff; }
-.vote-chip.abstention { color: #0b0b0b; }
 svg .seat { stroke: var(--surface); stroke-width: 3; cursor: pointer; transition: fill .35s ease; }
 svg .seat.top { stroke: var(--ink); }
 svg .seat.sel { stroke: var(--ink); stroke-width: 4; }
@@ -111,14 +151,36 @@ svg .edge.off { opacity: .15; }
 svg .bowl-note { font: 400 13px var(--sans); fill: var(--muted); }
 
 /* Sections */
-section.block { padding: 56px 0; border-top: 1px solid var(--border); }
+section.block { padding: 60px 0; border-top: 1px solid var(--border); }
 section.block.alt { background: var(--surface); }
 h2 { font: 600 clamp(28px, 3.4vw, 38px)/1.15 var(--serif); margin: 0 0 12px; letter-spacing: -0.005em; }
 h3 { font: 600 20px/1.3 var(--serif); margin: 0 0 6px; }
-.intro { font: 400 19px/1.6 var(--serif); max-width: 40em; margin: 0 0 28px; color: var(--ink); }
-.intro + .intro { margin-top: -16px; }
+h3.sub { font: 600 22px/1.3 var(--serif); margin: 44px 0 8px; }
+.intro { font: 400 19px/1.6 var(--serif); max-width: 40em; margin: 0 0 26px; }
+.intro + .intro { margin-top: -14px; }
 .note { font-size: 14px; color: var(--ink-2); }
 .controls { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin: 0 0 16px; font-size: 15px; color: var(--ink-2); }
+.controls .group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+th { font-weight: 600; color: var(--ink-2); font-size: 14px; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+details.table-view { margin-top: 14px; font-size: 15px; }
+details.table-view summary { cursor: pointer; color: var(--ink-2); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; color: var(--ink-2); margin: 10px 4px 2px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; background: var(--fill); }
+.legend .arrow { width: 22px; height: 10px; }
+svg text { font-family: var(--sans); }
+svg .tick { font-size: 13px; fill: var(--ink-2); }
+svg .gridline { stroke: var(--grid); stroke-width: 1; }
+svg .baseline { stroke: var(--axis); stroke-width: 1; }
+svg .series { fill: none; stroke: var(--data); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+svg .pt { fill: var(--data); stroke: var(--surface); stroke-width: 2; }
+svg .val { font-size: 13px; font-weight: 600; fill: var(--ink); }
+svg .refline { stroke: var(--ink); stroke-width: 1.25; }
+svg .reflab { font-size: 13px; fill: var(--ink); }
 
 /* Graphe des réactions */
 .graph-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 28px; align-items: start; }
@@ -129,11 +191,6 @@ svg .node { stroke: var(--surface); stroke-width: 2.5; cursor: pointer; }
 section.alt svg .node { stroke: var(--page); }
 svg .node.sel { stroke: var(--ink); stroke-width: 3.5; }
 svg .node-label { font: 600 13px var(--sans); fill: var(--ink); pointer-events: none; paint-order: stroke; stroke: var(--page); stroke-width: 4px; stroke-linejoin: round; }
-svg .node-label .sub { font-weight: 400; fill: var(--ink-2); }
-.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; color: var(--ink-2); margin: 10px 4px 2px; }
-.legend span { display: inline-flex; align-items: center; gap: 6px; }
-.legend i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; }
-.legend .arrow { width: 22px; height: 10px; }
 .panel h3 { margin-bottom: 2px; }
 .panel .model { font-size: 15px; color: var(--ink-2); margin: 0 0 12px; }
 .panel dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0 0 14px; font-size: 15px; }
@@ -142,14 +199,8 @@ svg .node-label .sub { font-weight: 400; fill: var(--ink-2); }
 .panel blockquote { margin: 0 0 10px; font: 400 16px/1.5 var(--serif); padding-left: 14px; border-left: 2px solid var(--axis); }
 .panel ul { margin: 0; padding-left: 18px; font-size: 15px; color: var(--ink-2); }
 .panel li { margin-bottom: 6px; }
+.panel abbr { text-decoration: underline dotted; text-underline-offset: 3px; cursor: help; color: var(--ink); }
 .rounds-chips { display: inline-flex; gap: 6px; flex-wrap: wrap; }
-details.table-view { margin-top: 14px; font-size: 15px; }
-details.table-view summary { cursor: pointer; color: var(--ink-2); }
-.scroll { overflow-x: auto; }
-table { border-collapse: collapse; width: 100%; font-size: 15px; }
-th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--grid); vertical-align: top; }
-th { font-weight: 600; color: var(--ink-2); font-size: 14px; }
-td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 
 /* Tour par tour */
 .rounds-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 36px; align-items: start; }
@@ -158,26 +209,72 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .vm th.col { font-size: 14px; text-align: center; padding-bottom: 2px; }
 .vm th.row { font-weight: 400; color: var(--ink); font-size: 15px; padding-right: 10px; white-space: nowrap; text-align: right; }
 .vm th.row .n { color: var(--muted); font-variant-numeric: tabular-nums; margin-right: 6px; }
-.vm .cell { width: 64px; height: 28px; border-radius: 4px; display: flex; align-items: center; justify-content: center; gap: 4px;
-            font: 600 14px/1 var(--sans); color: #fff; font-variant-numeric: tabular-nums; }
-.vm .cell.abstention { color: #0b0b0b; }
-.vm .cell.changed { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--ink); }
+.vm .cell { width: 64px; height: 28px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font: 600 14px/1 var(--sans); font-variant-numeric: tabular-nums; }
+.vm .cell.changed { box-shadow: 0 0 0 2px var(--page), 0 0 0 4px var(--ink); }
 .minis { display: grid; gap: 18px; }
-.mini h3 { font: 600 16px/1.3 var(--sans); margin: 0; }
+.mini h3, .h-sans { font: 600 16px/1.3 var(--sans); margin: 0; }
 .mini p { margin: 2px 0 0; font-size: 14px; color: var(--ink-2); max-width: 38em; }
 .mini svg { display: block; width: 100%; max-width: 420px; height: auto; margin-top: 6px; }
-svg text { font-family: var(--sans); }
-svg .tick { font-size: 13px; fill: var(--ink-2); }
-svg .gridline { stroke: var(--grid); stroke-width: 1; }
-svg .baseline { stroke: var(--axis); stroke-width: 1; }
-svg .series { fill: none; stroke: var(--data); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-svg .pt { fill: var(--data); stroke: var(--surface); stroke-width: 2; }
-section.alt svg .pt { stroke: var(--surface); }
-svg .val { font-size: 13px; font-weight: 600; fill: var(--ink); }
-svg .refline { stroke: var(--ink); stroke-width: 1.25; }
-svg .reflab { font-size: 13px; fill: var(--ink); }
 
-/* Résultats des pilotes */
+/* Moteur agentique */
+.engine-grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 36px; align-items: start; }
+.steps { list-style: none; counter-reset: step; margin: 0; padding: 0; display: grid; gap: 18px; }
+.steps li { counter-increment: step; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 4px 14px; }
+.steps li::before { content: counter(step); grid-row: span 3; width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid var(--ink); display: flex; align-items: center; justify-content: center; font: 600 15px/1 var(--sans); }
+.steps h3 { font: 600 17px/1.3 var(--sans); margin: 3px 0 0; }
+.steps p { margin: 0; font-size: 16px; color: var(--ink-2); }
+.steps .code { font-size: 14px; }
+.steps .code a { color: var(--ink-2); }
+code, pre { font-family: var(--mono); }
+.steps code, .stack code, .note code, .method code { font-size: 0.88em; background: var(--wash); padding: 1px 5px; border-radius: 4px; }
+.json-card { background: var(--page); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+.json-card h3 { font: 600 16px/1.3 var(--sans); margin: 0 0 2px; }
+.json-card .note { margin: 0 0 10px; }
+.json-card pre { margin: 0; font-size: 13px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
+.json-card .k { color: var(--ink-2); }
+.json-card .k.hot { color: var(--ink); font-weight: 700; }
+.json-card .s { color: var(--ink); }
+.json-card .n { color: var(--ink); font-weight: 600; }
+.json-card ul { margin: 12px 0 0; padding-left: 18px; font-size: 14px; color: var(--ink-2); }
+.json-card li { margin-bottom: 4px; }
+.routing { margin-top: 8px; }
+.routing svg { display: block; width: 100%; height: auto; }
+svg .prov { font: 700 13px var(--sans); fill: var(--ink); }
+svg .r-name { font-size: 14px; fill: var(--ink); }
+svg .r-model { font-size: 13px; fill: var(--ink-2); }
+svg .r-row { cursor: default; }
+svg .r-row:hover .r-name, svg .r-row.on .r-name { font-weight: 700; }
+svg .r-link { fill: none; stroke: var(--edge); stroke-width: 1.4; stroke-dasharray: 5 4; }
+svg .r-link.on { stroke: var(--ink); stroke-width: 2; }
+svg .r-dot { fill: var(--ink); }
+svg .r-fb { fill: var(--surface); stroke: var(--ink); stroke-width: 1.5; }
+section.alt svg .r-fb { fill: var(--page); }
+svg .r-fblab { font: 600 14px var(--sans); fill: var(--ink); }
+svg .r-fbsub { font-size: 13px; fill: var(--ink-2); }
+svg .r-head { font-size: 13px; fill: var(--ink-2); }
+.routing-list { display: none; list-style: none; padding: 0; margin: 0; font-size: 15px; }
+.routing-list li { padding: 8px 0; border-bottom: 1px solid var(--grid); }
+.routing-list .m { display: block; color: var(--ink-2); font-size: 14px; }
+.facts-2 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 32px; margin: 26px 0 0; }
+.facts-2 dt { font-weight: 600; }
+.facts-2 dd { margin: 3px 0 0; color: var(--ink-2); font-size: 16px; }
+
+/* Société */
+.soc-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 28px; align-items: start; }
+svg .cit { stroke: var(--surface); stroke-width: 1.5; transition: fill .3s ease; }
+section.alt svg .cit { stroke: var(--page); }
+svg .cit.hl { stroke: var(--ink); stroke-width: 2.5; }
+svg .kin { stroke: var(--axis); stroke-width: 1.6; }
+svg .kin.agree { stroke: var(--ink-2); stroke-width: 2.4; }
+.soc-side .big { font: 600 28px/1.1 var(--sans); font-variant-numeric: tabular-nums; }
+.soc-side .lbl { font-size: 14px; color: var(--ink-2); margin: 2px 0 14px; }
+.soc-side .take { font: 400 16px/1.55 var(--serif); margin: 14px 0 0; }
+svg .dumb { stroke: var(--axis); stroke-width: 2; }
+svg .dot-full { fill: var(--ink); }
+svg .dot-hollow { fill: var(--surface); stroke: var(--ink); stroke-width: 2; }
+section.alt svg .dot-hollow { fill: var(--surface); }
+
+/* Résultats */
 .facts { display: flex; flex-wrap: wrap; gap: 8px 36px; margin: 0 0 32px; padding: 0; list-style: none; }
 .facts li { display: flex; flex-direction: column; }
 .facts b { font: 600 30px/1.1 var(--sans); }
@@ -187,12 +284,36 @@ svg .reflab { font-size: 13px; fill: var(--ink); }
 .finding .what { font-size: 14px; color: var(--ink-2); margin: 0 0 8px; }
 .finding svg { display: block; width: 100%; height: auto; }
 .finding .take { font: 400 16px/1.55 var(--serif); margin: 10px 0 6px; }
-.finding .src { font-size: 13px; color: var(--muted); margin: 0; }
-svg .dumb { stroke: var(--axis); stroke-width: 2; }
-svg .dot-full { fill: var(--ink); }
-svg .dot-hollow { fill: var(--surface); stroke: var(--ink); stroke-width: 2; }
+.src { font-size: 13px; color: var(--muted); margin: 0; }
 svg .rangebar { fill: var(--data); }
+.bias-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 56px; margin-top: 10px; max-width: 980px; }
+.bias-grid h4 { font: 600 15px/1.3 var(--sans); margin: 0 0 2px; }
+.bias-grid svg { display: block; width: 100%; height: auto; }
+svg .bar-pos { fill: var(--pour); }
+svg .bar-neg { fill: var(--contre); }
+.qmap { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; margin-top: 10px; }
+.qfam h4 { font: 600 14px/1.3 var(--sans); margin: 0 0 8px; color: var(--ink-2); min-height: 2.6em; }
+.qcells { display: flex; flex-wrap: wrap; gap: 6px; }
+.qcell { width: 46px; height: 40px; border-radius: 6px; font: 600 14px/1 var(--sans); cursor: pointer; border: 1.5px solid var(--ink); background: transparent; color: var(--ink); font-variant-numeric: tabular-nums; }
+.qcell.ok { background: var(--ink); color: var(--surface); }
+.qcell.tbc { background: repeating-linear-gradient(135deg, var(--wash) 0 4px, transparent 4px 8px); }
+.qcell.todo { border-style: dashed; color: var(--ink-2); border-color: var(--ink-2); }
+.qcell[aria-pressed="true"] { outline: 3px solid var(--data); outline-offset: 2px; }
+.qdetail { margin-top: 18px; min-height: 92px; padding: 14px 16px; border-left: 3px solid var(--ink); background: var(--wash); }
+.qdetail h4 { font: 600 17px/1.35 var(--serif); margin: 0 0 4px; }
+.qdetail p { margin: 0; font-size: 16px; }
+.qlegend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; color: var(--ink-2); margin-top: 12px; }
+.qlegend span { display: inline-flex; align-items: center; gap: 6px; }
+.qlegend i { width: 18px; height: 14px; border-radius: 3px; border: 1.5px solid var(--ink); display: inline-block; }
+.qlegend i.ok { background: var(--ink); }
+.qlegend i.tbc { background: repeating-linear-gradient(135deg, var(--wash) 0 3px, transparent 3px 6px); }
+.qlegend i.todo { border-style: dashed; border-color: var(--ink-2); }
 .more { margin-top: 34px; font-size: 17px; }
+
+/* Méthode */
+.method { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 44px; margin: 0; }
+.method dt { font: 600 18px/1.3 var(--serif); }
+.method dd { margin: 4px 0 0; color: var(--ink-2); font-size: 16px; }
 
 /* Architecture */
 .lanes { display: grid; gap: 22px; }
@@ -206,48 +327,56 @@ svg .rangebar { fill: var(--data); }
   .flow li { flex: 1 1 0; min-width: 0; }
   .flow li .box { flex: 1; min-width: 0; max-width: none; }
 }
-.box { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; min-width: 150px; max-width: 210px; }
+.box { display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; min-width: 150px; max-width: 210px; text-decoration: none; }
+a.box:hover { border-color: var(--ink); text-decoration: none; }
 section.alt .box { background: var(--page); }
 .box b { display: block; font-size: 15px; }
-.box code { font-size: 13px; color: var(--ink-2); }
 .box span { display: block; font-size: 14px; color: var(--ink-2); line-height: 1.4; margin-top: 2px; }
+.box .path { font: 12px/1.3 var(--mono); color: var(--muted); margin-top: 6px; word-break: break-all; }
 .stack { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 40px; margin: 36px 0 0; }
 .stack dt { font-weight: 600; }
 .stack dd { margin: 2px 0 0; color: var(--ink-2); font-size: 16px; }
-pre { background: var(--page); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; overflow-x: auto; font-size: 14px; line-height: 1.5; }
-section.alt pre { background: var(--page); }
-code { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; }
+pre.run { background: var(--page); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; overflow-x: auto; font-size: 14px; line-height: 1.5; }
 
 footer { border-top: 1px solid var(--border); padding: 28px 0 40px; font-size: 15px; color: var(--ink-2); }
 footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 28px; justify-content: space-between; }
 footer p { margin: 0; max-width: 46em; }
+footer nav { display: flex; flex-wrap: wrap; gap: 6px 18px; }
 
 /* Infobulle */
-.tip { position: fixed; z-index: 40; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--border);
-       border-radius: 8px; padding: 8px 10px; font-size: 14px; max-width: 320px; box-shadow: 0 6px 20px rgba(0,0,0,.14); }
+.tip { position: fixed; z-index: 40; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 14px; max-width: 320px; box-shadow: 0 6px 20px rgba(0,0,0,.14); }
 .tip[hidden] { display: none; }
 .tip strong { font-weight: 600; }
 .tip .sub { color: var(--ink-2); }
 
 @media (max-width: 980px) {
-  .hero .wrap, .graph-grid, .rounds-grid { grid-template-columns: minmax(0, 1fr); }
+  .hero .wrap { grid-template-columns: minmax(0, 1fr); grid-template-areas: "text" "fig" "bill"; }
+  .graph-grid, .rounds-grid, .engine-grid, .soc-grid { grid-template-columns: minmax(0, 1fr); }
   .findings { grid-template-columns: minmax(0, 1fr); max-width: 560px; }
-  .hero { padding-top: 32px; }
+  .qmap { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .facts-2 { grid-template-columns: minmax(0, 1fr); }
+  .hero { padding-top: 30px; }
+}
+@media (max-width: 700px) {
+  .routing svg { display: none; }
+  .routing-list { display: block; }
 }
 @media (max-width: 640px) {
   body { font-size: 16px; }
   .wrap { padding: 0 16px; }
-  .top nav { margin-left: 0; gap: 4px 16px; font-size: 14px; }
+  .top .wrap { flex-wrap: wrap; }
+  .top nav { margin-left: 0; width: 100%; gap: 4px 16px; font-size: 14px; }
   .lead { font-size: 18px; }
   .intro { font-size: 17px; }
-  section.block { padding: 40px 0; }
-  .stack { grid-template-columns: minmax(0, 1fr); }
+  section.block { padding: 42px 0; }
+  .stack, .method { grid-template-columns: minmax(0, 1fr); }
   .flow { flex-direction: column; }
   .flow li { flex-direction: column; }
   .flow li + li::before { transform: rotate(90deg); margin-left: 20px; }
   .box { max-width: none; }
   .vm .cell { width: 48px; }
   .vm th.row { white-space: normal; font-size: 14px; }
+  .bias-grid { grid-template-columns: minmax(0, 1fr); }
 }
 </style>
 </head>
@@ -256,14 +385,15 @@ footer p { margin: 0; max-width: 46em; }
 <header class="top">
   <div class="wrap">
     <a class="brand" href="./" aria-label="Hémicycle 12, accueil">
-      <svg width="30" height="18" viewBox="0 0 30 18" aria-hidden="true"><path d="M2 17a13 13 0 0 1 26 0" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="5" cy="10" r="2.3" fill="#2a78d6"/><circle cx="10" cy="5.2" r="2.3" fill="#2a78d6"/><circle cx="15" cy="3.6" r="2.3" fill="#2a78d6"/><circle cx="20" cy="5.2" r="2.3" fill="#eb6834"/><circle cx="25" cy="10" r="2.3" fill="#eb6834"/></svg>
+      <svg width="30" height="18" viewBox="0 0 30 18" aria-hidden="true"><path d="M2 17a13 13 0 0 1 26 0" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="5" cy="10" r="2.3" fill="#2470cc"/><circle cx="10" cy="5.2" r="2.3" fill="#2470cc"/><circle cx="15" cy="3.6" r="2.3" fill="#2470cc"/><circle cx="20" cy="5.2" r="2.3" fill="#eb6834"/><circle cx="25" cy="10" r="2.3" fill="#eb6834"/></svg>
       Hémicycle 12
     </a>
     <nav aria-label="Sections">
-      <a href="#graphe">Qui réagit à qui</a>
-      <a href="#tours">Tour par tour</a>
-      <a href="#resultats">Résultats de recherche</a>
-      <a href="#architecture">Architecture</a>
+      <a href="#graphe">Réactions</a>
+      <a href="#moteur">Moteur agentique</a>
+      <a href="#societe">Société simulée</a>
+      <a href="#resultats">Résultats</a>
+      <a href="#methode">Méthode</a>
       <a href="https://github.com/yanimohellebi26/hemicycle-12">Code source</a>
     </nav>
   </div>
@@ -272,17 +402,16 @@ footer p { margin: 0; max-width: 46em; }
 <main id="contenu">
 <section class="hero" id="seance" aria-labelledby="titre">
   <div class="wrap">
-    <div>
+    <div class="hero-text">
       <h1 id="titre">Hémicycle 12</h1>
-      <p class="lead">Douze commissaires, joués par des modèles de langage, débattent d'un projet de loi et le votent, tour après tour. Chacun incarne un parti, un syndicat, le patronat ou une institution. Le système enregistre qui réagit à qui et mesure comment les positions bougent.</p>
-      <div class="bill">
-        <p class="what">Projet de loi L1, soumis à la commission</p>
-        <q id="question">Faut-il adopter la loi abrogeant la retraite à 64 ans pour rétablir l'âge légal à 60 ans (37,5 annuités), financée par une hausse de 2 points des cotisations patronales et la soumission des dividendes aux cotisations sociales ?</q>
-      </div>
-      <div class="actions">
-        <a class="btn primary" href="seance.html">Rejouer la séance complète</a>
-        <a class="btn ghost" href="https://github.com/yanimohellebi26/hemicycle-12">Lire le code</a>
-      </div>
+      <p class="lead">Douze agents LLM forment une commission parlementaire. Ils lisent un projet de loi, se répondent nommément et votent, tour après tour, sous un contrat JSON strict.</p>
+      <p class="lead-2">Le même moteur sert un mémoire de recherche : que simulent vraiment les LLM d'un électorat ? Sur les pilotes, ils devinent un vote à partir du profil plus qu'ils ne délibèrent.</p>
+      <dl class="keyfacts">
+        <div><dt>12 agents</dt><dd>sur 7 fournisseurs via LiteLLM, un modèle de repli chacun</dd></div>
+        <div><dt id="kf-valid">36 sur 36</dt><dd>réponses valides dans la séance ci-contre</dd></div>
+        <div><dt>105 passes</dt><dd>de recherche, une vingtaine de modèles comparés aux Français</dd></div>
+        <div><dt>212 tests</dt><dd>pytest sans clé d'API, intégration continue</dd></div>
+      </dl>
     </div>
     <figure class="fig-hemi">
       <svg id="hemi" viewBox="0 0 720 400" role="img" aria-labelledby="hemi-desc"><desc id="hemi-desc">Les douze sièges de la commission en demi-cercle, colorés selon le vote du tour affiché ; les courbes relient chaque commissaire à ceux auxquels il réagit.</desc></svg>
@@ -297,13 +426,23 @@ footer p { margin: 0; max-width: 46em; }
       <div class="readout" id="readout"></div>
       <figcaption class="caption" id="hemi-caption">Séance réelle enregistrée le 13 décembre 2026.</figcaption>
     </figure>
+    <div class="hero-bill">
+      <div class="bill">
+        <p class="what">Projet de loi L1, soumis à la commission</p>
+        <q>Faut-il adopter la loi abrogeant la retraite à 64 ans pour rétablir l'âge légal à 60 ans (37,5 annuités), financée par une hausse de 2 points des cotisations patronales et la soumission des dividendes aux cotisations sociales ?</q>
+      </div>
+      <div class="actions">
+        <a class="btn primary" href="seance.html">Rejouer la séance complète</a>
+        <a class="btn ghost" href="https://github.com/yanimohellebi26/hemicycle-12">Lire le code</a>
+      </div>
+    </div>
   </div>
 </section>
 
 <section class="block alt" id="graphe" aria-labelledby="t-graphe">
   <div class="wrap">
     <h2 id="t-graphe">Qui réagit à qui</h2>
-    <p class="intro" id="graph-intro">Chaque réponse d'un commissaire nomme les collègues auxquels il réagit. Ces citations forment un graphe orienté : les nœuds sont les commissaires, les flèches vont de celui qui parle à celui qu'il vise. Le PageRank de ce graphe dit qui oriente le débat.</p>
+    <p class="intro" id="graph-intro">Chaque réponse nomme les collègues auxquels elle réagit. Ces citations forment un graphe orienté : les nœuds sont les commissaires, les flèches vont de celui qui parle à celui qu'il vise. Le PageRank de ce graphe dit qui oriente le débat.</p>
     <div class="controls">
       <span>Réactions cumulées</span>
       <div class="seg" role="group" aria-label="Réactions cumulées jusqu'au tour" id="graph-seg"></div>
@@ -311,16 +450,16 @@ footer p { margin: 0; max-width: 46em; }
     <div class="graph-grid">
       <div>
         <div class="graph-box">
-          <svg id="graph" viewBox="0 0 680 500" role="img" aria-label="Graphe des réactions entre les douze commissaires"></svg>
+          <svg id="graph" viewBox="0 0 680 500" role="group" aria-label="Graphe des réactions entre les douze commissaires"></svg>
         </div>
         <div class="legend">
-          <span><i style="background:var(--pour)"></i>pour</span>
-          <span><i style="background:var(--contre)"></i>contre</span>
-          <span><i style="background:var(--abst)"></i>abstention</span>
+          <span class="pour"><i></i>pour</span>
+          <span class="contre"><i></i>contre</span>
+          <span class="abstention"><i></i>abstention</span>
           <span>surface du disque : PageRank</span>
           <span><svg class="arrow" viewBox="0 0 22 10" aria-hidden="true"><path d="M1 5h16M13 1.5l4 3.5-4 3.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>A réagit à B</span>
         </div>
-        <p class="note" style="margin:6px 4px 0">Les « pour » sont rangés à gauche, les « contre » à droite. Cliquez sur un commissaire, ou parcourez-les au clavier.</p>
+        <p class="note" style="margin:6px 4px 0">Les « pour » sont rangés à gauche, les « contre » à droite. Choisissez un commissaire à la souris ou au clavier : le panneau montre ce qu'il dit et à qui.</p>
       </div>
       <div class="panel" id="panel" aria-live="polite"></div>
     </div>
@@ -337,7 +476,7 @@ footer p { margin: 0; max-width: 46em; }
     <p class="intro" id="rounds-intro"></p>
     <div class="rounds-grid">
       <div>
-        <h3 style="font:600 16px/1.3 var(--sans);margin:0 0 8px">Vote et conviction de chaque commissaire</h3>
+        <h3 class="h-sans" style="margin-bottom:8px">Vote et conviction de chaque commissaire</h3>
         <div class="scroll"><table class="vm" id="vote-matrix"></table></div>
         <p class="note" style="margin-top:8px">Le chiffre est la conviction déclarée, sur 10. Case cerclée : le commissaire dit avoir changé de position (survolez pour lire sa raison).</p>
       </div>
@@ -346,10 +485,73 @@ footer p { margin: 0; max-width: 46em; }
   </div>
 </section>
 
+<section class="block alt" id="moteur" aria-labelledby="t-moteur">
+  <div class="wrap">
+    <h2 id="t-moteur">Le moteur agentique</h2>
+    <p class="intro">Chaque commissaire est un agent : une persona, la mémoire du débat, un modèle et un modèle de repli. L'orchestrateur fait parler les douze en parallèle, vérifie chaque réponse, puis mesure le tour. Un tour de parole se déroule ainsi.</p>
+    <div class="engine-grid">
+      <ol class="steps">
+        <li><h3>La persona</h3><p>Le prompt système porte l'archétype, l'idéologie, les priorités et les sources de référence du commissaire.</p><p class="code"><a href="https://github.com/yanimohellebi26/hemicycle-12/blob/main/config/agents.yaml"><code>config/agents.yaml</code></a></p></li>
+        <li><h3>Le prompt du tour</h3><p>La question, un compte rendu compact des tours précédents (position, conviction et premier argument de chacun), les extraits documentaires si le RAG est activé, et le contrat JSON.</p><p class="code"><a href="https://github.com/yanimohellebi26/hemicycle-12/blob/main/src/agents/prompt_builder.py"><code>src/agents/prompt_builder.py</code></a></p></li>
+        <li><h3>Le routeur LiteLLM</h3><p>Jusqu'à trois essais avec attente exponentielle, puis le modèle de repli ; une erreur qui ne guérira pas (clé, modèle inconnu) passe directement au repli. Une file par fournisseur limite les appels simultanés. Chaque appel est compté en jetons et en dollars, et l'hébergeur OpenRouter est figé pour qu'un tirage soit reproductible.</p><p class="code"><a href="https://github.com/yanimohellebi26/hemicycle-12/blob/main/src/router/litellm_router.py"><code>src/router/litellm_router.py</code></a></p></li>
+        <li><h3>Le contrat</h3><p>Pydantic valide la réponse : types, bornes de la conviction, vote, cibles qui doivent être d'autres membres. Un JSON invalide reçoit une relance avec consigne de correction ; au second échec, la réponse est notée manquante et la séance continue.</p><p class="code"><a href="https://github.com/yanimohellebi26/hemicycle-12/blob/main/src/orchestrator/debate.py"><code>src/orchestrator/debate.py</code></a>, <a href="https://github.com/yanimohellebi26/hemicycle-12/blob/main/src/models/agent_response.py"><code>src/models/agent_response.py</code></a></p></li>
+        <li><h3>La clôture du tour</h3><p>Les douze réponses arrivent en parallèle (asyncio). L'analyse calcule convergence, entropie, polarisation et le graphe des citations ; la séance s'arrête au consensus ou au dernier tour prévu.</p><p class="code"><a href="https://github.com/yanimohellebi26/hemicycle-12/tree/main/src/analytics"><code>src/analytics/</code></a></p></li>
+      </ol>
+      <div class="json-card" id="json-card">
+        <h3 id="json-title">Une réponse réelle de la séance</h3>
+        <p class="note" id="json-note">Telle que le modèle l'a renvoyée, après validation.</p>
+        <pre id="json-pre" aria-label="Réponse JSON d'un commissaire"></pre>
+        <ul id="json-uses"></ul>
+      </div>
+    </div>
+
+    <h3 class="sub">Un modèle et un repli par commissaire</h3>
+    <p class="intro" style="margin-bottom:12px">Dans la configuration du projet, chaque commissaire a son modèle chez l'un des sept fournisseurs ; les replis pointent vers des offres gratuites (Groq, OpenRouter). La séance publiée, elle, donne le même modèle aux douze, pour comparer les personas à modèle égal.</p>
+    <div class="routing" id="routing">
+      <svg id="routing-svg" viewBox="0 0 900 560" role="img" aria-labelledby="routing-desc"><desc id="routing-desc">Les douze commissaires groupés par fournisseur principal, reliés par des traits pointillés à leur modèle de repli.</desc></svg>
+      <ul class="routing-list" id="routing-list"></ul>
+    </div>
+    <p class="note" id="routing-note" style="margin-top:10px"></p>
+
+    <dl class="facts-2">
+      <div><dt>Ancrage documentaire (RAG)</dt><dd>Corpus gelé de six fiches tirées de rapports publics (COR, Cour des comptes, INSEE et OFCE, RTE et HCC, Conseil constitutionnel, CEVIPOF), découpé et indexé dans Qdrant. Plongements lexicaux par défaut ou <code>multilingual-e5-small</code>, reclassement Cohere facultatif. Les extraits arrivent numérotés dans le prompt et l'agent les cite dans <code>rag_citations</code>.</dd></div>
+      <div><dt>Quatre configurations</dt><dd>A : un seul modèle, douze personas. B : modèles hétérogènes. C : B avec le RAG. D : C avec deux agents affinés. La séance publiée est en B, sans RAG : son champ <code>rag_citations</code> reste vide.</dd></div>
+      <div><dt>Traçabilité</dt><dd>Chaque passe écrit un manifeste : empreintes du code et de la population, modèle, hébergeur qui a réellement servi l'appel, jetons et coût. Les réponses manquantes sont gardées à part des bulletins valides.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="block" id="societe" aria-labelledby="t-societe">
+  <div class="wrap">
+    <h2 id="t-societe">Une société de 100 citoyens</h2>
+    <p class="intro">Le même moteur fait débattre 100 citoyens tirés du recensement INSEE, foyers compris, sur les quotas migratoires (L3). Les nœuds sont les citoyens, les traits relient les membres d'un même foyer (66 liens). Chacun lit des articles et d'autres citoyens selon trois réseaux : des inconnus seulement (témoin), son foyer sans le savoir, son foyer avec le lien écrit (« ta conjointe »).</p>
+    <div class="controls">
+      <div class="group"><span>Modèle</span><div class="seg" role="group" aria-label="Modèle" id="soc-model"></div></div>
+      <div class="group"><span>Réseau</span><div class="seg" role="group" aria-label="Réseau" id="soc-net"></div></div>
+      <div class="group"><span>Tour</span><div class="seg" role="group" aria-label="Tour" id="soc-round"></div></div>
+    </div>
+    <div class="soc-grid">
+      <div>
+        <div class="graph-box">
+          <svg id="soc-svg" viewBox="0 0 680 460" role="group" aria-label="Réseau des 100 citoyens et de leurs foyers"></svg>
+        </div>
+        <div class="legend">
+          <span class="pour"><i></i>pour</span>
+          <span class="contre"><i></i>contre</span>
+          <span class="abstention"><i></i>abstention</span>
+          <span><i style="background:var(--seat);box-shadow:inset 0 0 0 1px var(--axis)"></i>sans réponse</span>
+          <span><svg viewBox="0 0 22 10" width="22" height="10" aria-hidden="true"><path d="M1 5h20" stroke="currentColor" stroke-width="2.4"/></svg>proches du même avis</span>
+        </div>
+      </div>
+      <div class="soc-side" id="soc-side" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
 <section class="block alt" id="resultats" aria-labelledby="t-res">
   <div class="wrap">
     <h2 id="t-res">Ce que montrent les pilotes du mémoire</h2>
-    <p class="intro">Le même moteur fait débattre et voter des citoyens simulés, tirés du recensement de l'INSEE, puis compare leurs votes aux sondages et à des enquêtes réelles. Question de recherche : que simulent vraiment les modèles de langage de l'électorat français ?</p>
+    <p class="intro">Les citoyens simulés votent les mêmes projets de loi que la commission ; leurs votes sont comparés aux sondages et à des enquêtes réelles. Question de recherche : que simulent vraiment les modèles de langage de l'électorat français ?</p>
     <ul class="facts">
       <li><b>105</b><span>passes réelles</span></li>
       <li><b>~20</b><span>modèles comparés</span></li>
@@ -379,45 +581,71 @@ footer p { margin: 0; max-width: 46em; }
         <p class="src">Accord : 18 modèles, projets de loi L1 et L3. Écart des totaux : 3 modèles relancés à l'identique.</p>
       </article>
     </div>
-    <p class="more">Les neuf résultats, avec leur niveau de preuve, la figure des 100 citoyens par foyer et la carte des 21 questions de recherche sont dans le <a href="projet.html#resultats">tableau de bord des résultats</a>.</p>
+
+    <h3 class="sub">Écart aux Français, mesure par mesure</h3>
+    <p class="intro" style="margin-bottom:6px">Points de « pour » en plus (bleu) ou en moins (orange) que les Français, au premier tour, profil seul. Les modèles ouverts sont trop favorables aux mesures de gauche et trop hostiles à celles de droite ; Gemini dit « oui » presque partout, et son bon chiffre sur les quotas tient à ce biais.</p>
+    <div class="bias-grid" id="fig-biais"></div>
+    <p class="src" style="margin-top:8px">Référence : sondage le plus proche de chaque mesure (Elabe pour BFMTV ; Fondation Jean-Jaurès pour le nucléaire). Français favorables : retraites 56 %, ISF 75 %, VIe République 82 %, nucléaire 77 %, quotas 77 %.</p>
+
+    <h3 class="sub">Les 21 questions de recherche</h3>
+    <p class="intro" style="margin-bottom:6px">Chaque case est une question du mémoire, rangée par famille d'expériences. Choisissez-en une pour lire la réponse actuelle.</p>
+    <div class="qmap" id="qmap"></div>
+    <div class="qlegend"><span><i class="ok"></i>réponse solide (plusieurs modèles ou essais)</span><span><i class="tbc"></i>à confirmer</span><span><i class="todo"></i>pas encore testée</span></div>
+    <div class="qdetail" id="qdetail" aria-live="polite"></div>
+    <p class="more">Le détail des résultats, avec leurs figures et leurs tableaux, est dans le <a href="projet.html#resultats">tableau de bord des résultats</a>.</p>
   </div>
 </section>
 
-<section class="block" id="architecture" aria-labelledby="t-archi">
+<section class="block" id="methode" aria-labelledby="t-methode">
+  <div class="wrap">
+    <h2 id="t-methode">Méthode et limites</h2>
+    <p class="intro">Ce qui rend les chiffres lisibles, et ce qui les borne.</p>
+    <dl class="method">
+      <div><dt>Des profils écrits sans LLM</dt><dd>Les citoyens viennent du fichier détail du recensement INSEE 2022, foyers entiers compris, et sont mis en texte par des gabarits fixes. Un LLM qui rédigerait les biographies y glisserait ses propres stéréotypes.</dd></div>
+      <div><dt>Des références humaines</dt><dd>Chaque mesure est comparée au sondage le plus proche (Elabe, Fondation Jean-Jaurès), à l'abstention INSEE et au Baromètre d'opinion de la DREES 2025. Moyenner plusieurs modèles ne corrige pas un biais qu'ils partagent : seules des données humaines le mesurent.</dd></div>
+      <div><dt>Le conditionnement, par étapes</dt><dd>Profil seul, puis vote de 2022, parts de l'électorat, opinions tirées selon les sondages, et un contrôle qui retire l'opinion voisine du sujet. C'est ce contrôle qui montre que le modèle impute.</dd></div>
+      <div><dt>L'hébergeur fait partie du protocole</dt><dd>À poids identiques, changer d'hébergeur peut changer le vote ; à température 0, DeepInfra ne donne que 87 % de votes identiques d'un tirage à l'autre. L'hébergeur est donc figé et rapporté pour chaque passe.</dd></div>
+      <div><dt>Des pilotes, pas encore des preuves</dt><dd>Température 0,7, un tirage par modèle et par condition, deux pour les effets fins (Gemini 3.1 Pro, mistral-large), 100 citoyens. Le vote d'un citoyen isolé change souvent d'un tirage à l'autre ; le total ne bouge que de 0 à 7 points. On compare donc des totaux, jamais des citoyens isolés.</dd></div>
+      <div><dt>Budget et coût</dt><dd>Environ 90 $ pour 105 passes, avec un plafond par passe. La séance publiée ici a coûté environ un centime ; le site la rejoue sans aucun appel de modèle.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="block alt" id="architecture" aria-labelledby="t-archi">
   <div class="wrap">
     <h2 id="t-archi">Architecture</h2>
-    <p class="intro">Un seul moteur de délibération sert la commission et les citoyens simulés. Chaque réponse d'un modèle passe par un contrat JSON strict avant d'entrer dans le débat.</p>
+    <p class="intro">Un seul moteur de délibération sert la commission et les citoyens simulés. Chaque boîte renvoie à son code.</p>
     <div class="lanes">
       <div class="lane">
         <h3>La commission</h3>
         <ol class="flow">
-          <li><div class="box"><b>Configuration</b><span>12 commissaires et 5 projets de loi en YAML</span></div></li>
-          <li><div class="box"><b>Orchestrateur</b><span>tours, votes, réactions ; réponse validée par Pydantic, une relance si le JSON est invalide</span></div></li>
-          <li><div class="box"><b>Routeur LiteLLM</b><span>7 fournisseurs, modèle de repli par commissaire</span></div></li>
-          <li><div class="box"><b>Analyse</b><span>convergence (DeGroot), entropie de Shannon, bimodalité de Sarle, PageRank, Louvain</span></div></li>
-          <li><div class="box"><b>API FastAPI</b><span>REST, WebSocket tour par tour, PostgreSQL</span></div></li>
-          <li><div class="box"><b>Pages D3</b><span>séance en direct, tableau de bord</span></div></li>
+          <li><a class="box" href="https://github.com/yanimohellebi26/hemicycle-12/tree/main/config"><b>Configuration</b><span>12 commissaires et 5 projets de loi en YAML</span><span class="path">config/</span></a></li>
+          <li><a class="box" href="https://github.com/yanimohellebi26/hemicycle-12/blob/main/src/orchestrator/debate.py"><b>Orchestrateur</b><span>tours, votes, réactions ; contrat validé, une relance</span><span class="path">src/orchestrator/</span></a></li>
+          <li><a class="box" href="https://github.com/yanimohellebi26/hemicycle-12/blob/main/src/router/litellm_router.py"><b>Routeur LiteLLM</b><span>7 fournisseurs, essais et repli par commissaire</span><span class="path">src/router/</span></a></li>
+          <li><a class="box" href="https://github.com/yanimohellebi26/hemicycle-12/tree/main/src/analytics"><b>Analyse</b><span>DeGroot, Shannon, Sarle, PageRank, Louvain</span><span class="path">src/analytics/</span></a></li>
+          <li><a class="box" href="https://github.com/yanimohellebi26/hemicycle-12/tree/main/src/api"><b>API FastAPI</b><span>REST, WebSocket tour par tour, PostgreSQL</span><span class="path">src/api/</span></a></li>
+          <li><a class="box" href="https://github.com/yanimohellebi26/hemicycle-12/tree/main/frontend"><b>Pages D3</b><span>séance en direct, tableau de bord</span><span class="path">frontend/</span></a></li>
         </ol>
       </div>
       <div class="lane">
         <h3>Les citoyens simulés</h3>
         <ol class="flow">
-          <li><div class="box"><b>Données</b><span>recensement INSEE 2022, baromètre DREES 2025, 81 médias</span></div></li>
-          <li><div class="box"><b>Population</b><span>citoyens et foyers réels, réseaux de lecture</span></div></li>
-          <li><div class="box"><b>Pilotes</b><span>citoyens, société, crédulité, exposition aux articles</span></div></li>
-          <li><div class="box"><b>Même orchestrateur</b><span>mêmes contrats, budget plafonné par passe</span></div></li>
-          <li><div class="box"><b>Synthèses</b><span>écarts aux sondages, intervalles par rééchantillonnage</span></div></li>
+          <li><a class="box" href="https://github.com/yanimohellebi26/hemicycle-12/tree/main/config"><b>Données</b><span>recensement INSEE 2022, baromètre DREES 2025, 81 médias</span><span class="path">config/, data/</span></a></li>
+          <li><a class="box" href="https://github.com/yanimohellebi26/hemicycle-12/tree/main/src/population"><b>Population</b><span>citoyens et foyers réels, réseaux de lecture</span><span class="path">src/population/</span></a></li>
+          <li><a class="box" href="https://github.com/yanimohellebi26/hemicycle-12/tree/main/scripts"><b>Pilotes</b><span>citoyens, société, crédulité, exposition aux articles</span><span class="path">scripts/</span></a></li>
+          <li><a class="box" href="https://github.com/yanimohellebi26/hemicycle-12/blob/main/src/orchestrator/debate.py"><b>Même orchestrateur</b><span>mêmes contrats, budget plafonné par passe</span><span class="path">src/orchestrator/</span></a></li>
+          <li><a class="box" href="https://github.com/yanimohellebi26/hemicycle-12/tree/main/src/analytics"><b>Synthèses</b><span>écarts aux sondages, intervalles par rééchantillonnage</span><span class="path">src/analytics/</span></a></li>
         </ol>
       </div>
     </div>
     <dl class="stack">
-      <div><dt>Ancrage documentaire</dt><dd>RAG sur un corpus gelé de rapports publics (COR, Cour des comptes, INSEE et OFCE, RTE et HCC, Conseil constitutionnel, CEVIPOF), index Qdrant, reclassement facultatif.</dd></div>
-      <div><dt>Reproductibilité</dt><dd>Chaque passe écrit un manifeste : empreintes du code et de la population, modèle, hébergeur qui a réellement servi l'appel, coût.</dd></div>
-      <div><dt>Tests</dt><dd>212 tests pytest sans clé d'API ; intégration continue GitHub Actions avec ruff et PostgreSQL.</dd></div>
-      <div><dt>Pile</dt><dd>Python 3.12, LiteLLM, Pydantic, FastAPI, SQLAlchemy asynchrone, NetworkX, NumPy, D3.js.</dd></div>
+      <div><dt>Pile</dt><dd>Python 3.12, asyncio, LiteLLM, Pydantic, FastAPI, SQLAlchemy asynchrone, PostgreSQL, Qdrant, NetworkX, NumPy, D3.js.</dd></div>
+      <div><dt>Tests et intégration continue</dt><dd>212 tests pytest, tous sans clé d'API (routeur simulé) ; GitHub Actions avec ruff, PostgreSQL et un environnement figé par <code>uv.lock</code>.</dd></div>
+      <div><dt>Ce site</dt><dd>Statique, reconstruit par Vercel à chaque push sur <code>main</code> par un script en bibliothèque standard. La séance est rejouée depuis son enregistrement : aucune clé, aucun appel de modèle.</dd></div>
+      <div><dt>Licences</dt><dd>Code sous licence MIT. Données INSEE et DREES sous Licence Ouverte 2.0. Polices Spectral et Source Sans 3 sous licence SIL OFL.</dd></div>
     </dl>
     <h3 style="margin-top:36px">Lancer une séance en local</h3>
-    <pre><code>uv sync
+    <pre class="run"><code>uv sync
 cp .env.example .env    # clés des fournisseurs
 uv run python scripts/serve.py --modele openrouter/qwen/qwen3-235b-a22b-2507 --hebergeur deepinfra
 # http://127.0.0.1:8000 : séance en direct ; /projet : tableau de bord</code></pre>
@@ -427,38 +655,46 @@ uv run python scripts/serve.py --modele openrouter/qwen/qwen3-235b-a22b-2507 --h
 
 <footer>
   <div class="wrap">
-    <p>Projet de recherche de master (simulation multi-agents, modèles de langage). Code sous licence MIT. Données : INSEE et DREES, Licence Ouverte 2.0.</p>
-    <p><a href="https://github.com/yanimohellebi26/hemicycle-12">github.com/yanimohellebi26/hemicycle-12</a></p>
+    <p>Projet de recherche de master en simulation multi-agents par modèles de langage. Code sous licence MIT.</p>
+    <nav aria-label="Pages du site">
+      <a href="seance.html">Séance rejouée</a>
+      <a href="projet.html">Tableau de bord</a>
+      <a href="https://github.com/yanimohellebi26/hemicycle-12">Code source</a>
+    </nav>
   </div>
 </footer>
 <div class="tip" id="tip" role="tooltip" hidden></div>
 
 <script>
 "use strict";
-// Identité des commissaires (config/agents.yaml). Les libellés courts servent sur les sièges.
+// Identité des commissaires (config/agents.yaml). Libellés courts pour les sièges.
+// [nom, court, complet, modèle principal, fournisseur, modèle de repli, fournisseur du repli]
 const PEOPLE = {
-  1: ["Gauche de rupture", "LFI-NFP", "La gauche de rupture (LFI, NFP)", "gpt-5-mini", "OpenAI"],
-  2: ["Social-démocrate", "PS", "Le social-démocrate européen (PS, Place publique)", "open-mistral-nemo", "Mistral"],
-  3: ["Écologiste", "Écologistes", "L'écologiste politique (Les Écologistes)", "grok-4.3", "xAI, via OpenRouter"],
-  4: ["Bloc central", "Bloc central", "Le bloc central présidentiel (Renaissance, MoDem, Horizons)", "claude-haiku-4-5", "Anthropic"],
-  5: ["Droite républicaine", "LR", "La droite républicaine (LR)", "llama-4-scout", "Meta, via Groq"],
-  6: ["Droite nationale", "RN", "La droite nationale (Rassemblement national)", "gemini-2.5-flash", "Google"],
-  7: ["Souverainiste", "Souverainiste", "Le souverainiste gaulliste et industriel", "qwen3-32b", "Alibaba, via Groq"],
-  8: ["Constitutionnaliste", "Conseil d'État", "Le constitutionnaliste (Conseil d'État, Conseil constitutionnel)", "deepseek-chat", "DeepSeek"],
-  9: ["Magistrat financier", "Cour des comptes", "Le magistrat financier (Cour des comptes, OFCE)", "llama-3.3-70b", "Meta, via Groq"],
-  10: ["Syndicaliste", "Syndicats", "Le syndicaliste (intersyndicale)", "mistral-large", "Mistral"],
-  11: ["Patronat", "Patronat", "Le représentant patronal (MEDEF, CPME)", "glm-4.7", "Z.ai, via OpenRouter"],
-  12: ["Citoyen périphérique", "Citoyen", "Le citoyen de la France périphérique", "llama-3.1-8b", "Meta, via Groq"],
+  1: ["Gauche de rupture", "LFI-NFP", "La gauche de rupture (LFI, NFP)", "gpt-5-mini", "OpenAI", "Llama 3.3 70B", "Groq"],
+  2: ["Social-démocrate", "PS", "Le social-démocrate européen (PS, Place publique)", "open-mistral-nemo", "Mistral", "Llama 3.3 70B", "Groq"],
+  3: ["Écologiste", "Écologistes", "L'écologiste politique (Les Écologistes)", "grok-4.3", "OpenRouter", "Llama 3.3 70B", "Groq"],
+  4: ["Bloc central", "Bloc central", "Le bloc central présidentiel (Renaissance, MoDem, Horizons)", "claude-haiku-4-5", "Anthropic", "Llama 3.3 70B", "Groq"],
+  5: ["Droite républicaine", "LR", "La droite républicaine (LR)", "llama-4-scout", "Groq", "Llama 3.3 70B", "Groq"],
+  6: ["Droite nationale", "RN", "La droite nationale (Rassemblement national)", "gemini-2.5-flash", "Google Gemini", "Llama 3.3 70B", "Groq"],
+  7: ["Souverainiste", "Souverainiste", "Le souverainiste gaulliste et industriel", "qwen3-32b", "Groq", "Llama 3.3 70B", "Groq"],
+  8: ["Constitutionnaliste", "Conseil d'État", "Le constitutionnaliste (Conseil d'État, Conseil constitutionnel)", "deepseek-chat", "DeepSeek", "DeepSeek V3, offre gratuite", "OpenRouter"],
+  9: ["Magistrat financier", "Cour des comptes", "Le magistrat financier (Cour des comptes, OFCE)", "llama-3.3-70b", "Groq", "Llama 4 Scout", "Groq"],
+  10: ["Syndicaliste", "Syndicats", "Le syndicaliste (intersyndicale)", "mistral-large", "Mistral", "Llama 3.3 70B", "Groq"],
+  11: ["Patronat", "Patronat", "Le représentant patronal (MEDEF, CPME)", "glm-4.7", "OpenRouter", "Llama 3.3 70B", "Groq"],
+  12: ["Citoyen périphérique", "Citoyen", "Le citoyen de la France périphérique", "llama-3.1-8b", "Groq", "Gemma 2 9B", "Groq"],
 };
 // Sièges de gauche à droite selon l'archétype, institutions au centre.
 const SEATS = [1, 10, 3, 2, 12, 8, 9, 4, 11, 5, 7, 6];
-const VOTE_VAR = { pour: "--pour", contre: "--contre", abstention: "--abst" };
+const VOTE_VAR = { pour: ["--pour", "--on-pour"], contre: ["--contre", "--on-contre"], abstention: ["--abst", "--on-abst"] };
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-const voteColor = v => css(VOTE_VAR[v] || "--abst");
+const voteColor = v => css((VOTE_VAR[v] || VOTE_VAR.abstention)[0]);
+const onColor = v => css((VOTE_VAR[v] || VOTE_VAR.abstention)[1]);
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const fr = (x, d = 2) => x.toFixed(d).replace(".", ",").replace("-", "−");
+const signed = v => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v);
 const $ = s => document.querySelector(s);
 const sleep = ms => new Promise(ok => setTimeout(ok, ms));
+const REPO = "https://github.com/yanimohellebi26/hemicycle-12";
 
 function el(tag, attrs = {}, ...kids) {
   const n = document.createElement(tag);
@@ -470,7 +706,7 @@ function el(tag, attrs = {}, ...kids) {
   for (const c of kids.flat()) if (c != null && c !== false) n.append(c instanceof Node ? c : document.createTextNode(String(c)));
   return n;
 }
-const chip = (vote, text) => el("span", { class: `vote-chip ${vote}`, style: `background:${voteColor(vote)}`, text: text ?? vote });
+const chip = (vote, text) => el("span", { class: `vote-chip ${vote}`, text: text ?? vote });
 
 // Infobulle unique : souris et clavier, texte inséré avec textContent.
 const tip = $("#tip");
@@ -480,14 +716,18 @@ function showTip(evt, lines) {
   const r = evt.type === "focus" ? evt.target.getBoundingClientRect() : null;
   const x = r ? r.right + 8 : evt.clientX + 14, y = r ? r.top : evt.clientY + 14;
   const w = tip.offsetWidth, h = tip.offsetHeight;
-  tip.style.left = Math.min(x, innerWidth - w - 8) + "px";
-  tip.style.top = Math.min(y, innerHeight - h - 8) + "px";
+  tip.style.left = Math.max(8, Math.min(x, innerWidth - w - 8)) + "px";
+  tip.style.top = Math.max(8, Math.min(y, innerHeight - h - 8)) + "px";
 }
 function bindTip(node, lines) {
   node.addEventListener("pointermove", e => showTip(e, lines()));
   node.addEventListener("pointerleave", () => { tip.hidden = true; });
   node.addEventListener("focus", e => showTip(e, lines()));
   node.addEventListener("blur", () => { tip.hidden = true; });
+}
+function arrowMarker(defs, id, color) {
+  defs.append("marker").attr("id", id).attr("viewBox", "0 -4 8 8").attr("refX", 7).attr("refY", 0)
+    .attr("markerWidth", 7).attr("markerHeight", 7).attr("orient", "auto").append("path").attr("d", "M0,-3.5L7,0L0,3.5").attr("fill", color);
 }
 
 let S = null;   // séance enregistrée
@@ -496,27 +736,25 @@ const R = () => S.rounds;
 async function main() {
   const data = await (await fetch("seance-demo.json")).json();
   const rounds = data.messages.filter(m => m.type === "round");
-  S = {
-    data, rounds,
-    byRound: rounds.map(m => new Map(m.round.responses.map(r => [r.agent_id, r]))),
-    final: rounds.at(-1),
-  };
+  S = { data, rounds, byRound: rounds.map(m => new Map(m.round.responses.map(r => [r.agent_id, r]))) };
   const day = new Date(data.enregistre_le).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
   const valid = rounds.reduce((a, m) => a + m.round.responses.length, 0);
   const total = rounds.reduce((a, m) => a + m.round.responses.length + (m.round.failures || []).length, 0);
   const minutes = Math.floor(data.duree_s / 60), secs = Math.round(data.duree_s % 60);
+  $("#kf-valid").textContent = `${valid} sur ${total}`;
   $("#hemi-caption").textContent = `Séance réelle enregistrée le ${day}. Pour cette démonstration, un seul modèle joue les douze commissaires : ` +
     `Qwen3-235B, servi par DeepInfra. ${valid} réponses valides sur ${total}, ${minutes} min ${String(secs).padStart(2, "0")} s de délibération. ` +
     `Dans la configuration du projet, chaque commissaire a son propre modèle, chez sept fournisseurs.`;
   initHemicycle();
   initGraph();
   initRounds();
+  initJson();
 }
 
 // ---------------------------------------------------------------------------------------
 // L'hémicycle
 // ---------------------------------------------------------------------------------------
-const H = { cx: 360, cy: 372, R: 268, r: 21, pos: new Map(), round: 0, sel: null, token: 0, playing: false, w: 0 };
+const H = { cx: 360, cy: 372, R: 268, r: 21, pos: new Map(), round: 0, sel: null, token: 0, w: 0, compact: false };
 function initHemicycle() {
   $("#seat-key").append(...Object.keys(PEOPLE).map(Number).map(id => el("li", {}, el("b", { text: id }), PEOPLE[id][1])));
   layoutHemicycle();
@@ -546,12 +784,12 @@ function layoutHemicycle() {
     if (H.compact) return;   // sur téléphone : numéros seuls, la liste des sièges est sous la figure
     const top = Math.abs(c) < 0.45, lr = H.R + (top && i % 2 ? 62 : 36);
     const anchor = c > 0.2 ? "start" : c < -0.2 ? "end" : "middle";
-    svg.append("text").attr("class", "seat-label").attr("x", H.cx + lr * c).attr("y", H.cy - lr * s + 5).attr("text-anchor", anchor).text(PEOPLE[id][1]);
+    svg.append("text").attr("class", "seat-label").attr("x", H.cx + lr * c).attr("y", H.cy - lr * s + 5).attr("text-anchor", anchor).attr("aria-hidden", "true").text(PEOPLE[id][1]);
   });
   $("#seat-key").hidden = !H.compact;
   const seats = svg.append("g").selectAll("g").data(SEATS).join("g")
     .attr("transform", id => `translate(${H.pos.get(id)})`).attr("tabindex", 0).attr("role", "button")
-    .attr("aria-label", id => `n° ${id}, ${PEOPLE[id][2]}`)
+    .attr("aria-label", id => `${id}, ${PEOPLE[id][2]}`)
     .on("click", (e, id) => { stopPlay(); selectSeat(id); })
     .on("keydown", (e, id) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); stopPlay(); selectSeat(id); } });
   seats.append("circle").attr("class", "seat").attr("r", H.r).style("fill", css("--seat"));
@@ -571,26 +809,22 @@ function stopPlay() { H.token++; }
 function paintSeat(id, vote) {
   const g = d3.select("#hemi").selectAll("g[role=button]").filter(d => d === id);
   g.select("circle").style("fill", vote ? voteColor(vote) : css("--seat"));
-  g.select("text").style("fill", vote ? (vote === "abstention" ? "#0b0b0b" : "#ffffff") : css("--ink-2"));
+  g.select("text").style("fill", vote ? onColor(vote) : css("--ink-2"));
 }
 function edgePath(a, b, bend = 0.42) {
   const [x1, y1] = H.pos.get(a), [x2, y2] = H.pos.get(b);
   const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
   const qx = mx + (H.cx - mx) * bend, qy = my + (H.cy - 60 - my) * bend;
-  // raccourcit la courbe au bord des sièges
   const t0 = H.r / Math.hypot(qx - x1, qy - y1), t1 = (H.r + 5) / Math.hypot(x2 - qx, y2 - qy);
   return `M${x1 + (qx - x1) * t0},${y1 + (qy - y1) * t0} Q${qx},${qy} ${x2 - (x2 - qx) * t1},${y2 - (y2 - qy) * t1}`;
 }
 function drawEdges(i, animate) {
   const g = d3.select("#hemi-edges");
   g.selectAll("*").remove();
-  const defs = g.append("defs");
-  defs.append("marker").attr("id", "hm-arrow").attr("viewBox", "0 -4 8 8").attr("refX", 7).attr("refY", 0)
-    .attr("markerWidth", 7).attr("markerHeight", 7).attr("orient", "auto").append("path").attr("d", "M0,-3.5L7,0L0,3.5").attr("fill", css("--edge"));
+  arrowMarker(g.append("defs"), "hm-arrow", css("--edge"));
   const links = [];
   for (const r of R()[i].round.responses) for (const t of r.target_agents || []) if (t !== r.agent_id) links.push([r.agent_id, t]);
-  const paths = g.selectAll("path.edge").data(links).join("path").attr("class", "edge").attr("d", ([a, b]) => edgePath(a, b))
-    .attr("marker-end", "url(#hm-arrow)");
+  const paths = g.selectAll("path.edge").data(links).join("path").attr("class", "edge").attr("d", ([a, b]) => edgePath(a, b)).attr("marker-end", "url(#hm-arrow)");
   if (animate) paths.each(function () { const L = this.getTotalLength();
     d3.select(this).attr("stroke-dasharray", `${L} ${L}`).attr("stroke-dashoffset", L).transition().duration(650).attr("stroke-dashoffset", 0)
       .on("end", function () { d3.select(this).attr("stroke-dasharray", null); }); });
@@ -603,7 +837,7 @@ function highlightEdges(id) {
 }
 function setTally(i) {
   const v = R()[i].metrics.rounds.at(-1).votes;
-  const part = k => el("span", {}, el("i", { style: `background:${voteColor(k)}` }), `${v[k] || 0} ${k}`);
+  const part = k => el("span", { class: k }, el("i"), `${v[k] || 0} ${k}`);
   $("#tally").replaceChildren(part("pour"), part("contre"), part("abstention"), el("span", { class: "of", text: `au tour ${R()[i].round_num}` }));
   document.querySelectorAll("#round-seg button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.r === i)));
 }
@@ -648,8 +882,7 @@ async function play() {
     if (i > 0) { drawEdges(i, true); await sleep(700); if (token !== H.token) return; }
     else drawEdges(0, false);
     for (const id of SEATS) {
-      const r = S.byRound[i].get(id);
-      paintSeat(id, r?.vote);
+      paintSeat(id, S.byRound[i].get(id)?.vote);
       readout(id, i);
       await sleep(i === 0 ? 260 : 150);
       if (token !== H.token) return;
@@ -663,9 +896,9 @@ async function play() {
 }
 
 // ---------------------------------------------------------------------------------------
-// Le graphe des réactions (force dirigée, positions calculées une fois)
+// Le graphe des réactions (force dirigée, positions calculées une fois par largeur)
 // ---------------------------------------------------------------------------------------
-const G = { upto: null, sel: null, pos: new Map(), W: 680, H: 500 };
+const G = { upto: null, sel: null, pos: new Map(), W: 680, H: 500, compact: false };
 function linksUpTo(i) {
   const w = new Map();
   for (let k = 0; k <= i; k++) for (const r of R()[k].round.responses) for (const t of r.target_agents || []) {
@@ -675,7 +908,6 @@ function linksUpTo(i) {
   }
   return [...w].map(([k, n]) => { const [s, t] = k.split(">").map(Number); return { s, t, n }; });
 }
-// Positions calculées une fois par largeur (simulation arrêtée, départ fixe : même dessin à chaque visite).
 function layoutGraph() {
   const last = R().length - 1;
   const finalVote = id => S.byRound[last].get(id)?.vote;
@@ -703,24 +935,21 @@ function layoutGraph() {
 }
 addEventListener("resize", () => {
   if (!S || G.upto == null) return;
-  const compact = $("#graph").parentNode.clientWidth - 18 < 560;
-  if (compact !== G.compact || (compact && Math.abs($("#graph").parentNode.clientWidth - 18 - G.W) > 24)) { layoutGraph(); drawGraph(G.upto); }
+  const box = $("#graph").parentNode.clientWidth - 18;
+  if ((box < 560) !== G.compact || (G.compact && Math.abs(box - G.W) > 24)) { layoutGraph(); drawGraph(G.upto); }
 });
 function initGraph() {
   const last = R().length - 1;
   const finalVote = id => S.byRound[last].get(id)?.vote;
   layoutGraph();
-
   const seg = $("#graph-seg");
   R().forEach((m, i) => { if (i > 0) seg.append(el("button", { type: "button", "aria-pressed": "false", "data-r": i,
     onclick: () => drawGraph(i), text: `jusqu'au tour ${m.round_num}` })); });
   G.sel = R()[last].metrics.most_influential_agent;
   drawGraph(last);
-
-  // Phrase d'introduction chiffrée, calculée sur la séance.
-  const all = linksUpTo(last), voteOf = id => finalVote(id);
+  const all = linksUpTo(last);
   let total = 0, cross = 0;
-  for (const l of all) { total += l.n; if (voteOf(l.s) !== voteOf(l.t)) cross += l.n; }
+  for (const l of all) { total += l.n; if (finalVote(l.s) !== finalVote(l.t)) cross += l.n; }
   const top = G.sel, cent = R()[last].metrics.centrality[top];
   $("#graph-intro").after(el("p", { class: "intro", text:
     `Dans cette séance, ${cross} réactions sur ${total} visent un commissaire qui vote autrement : on répond surtout à l'autre camp. ` +
@@ -733,29 +962,29 @@ function drawGraph(i) {
   const maxPr = d3.max(Object.values(cent), c => c.pagerank);
   const [r0, r1] = G.compact ? [7, 17] : [9, 25];
   const rad = id => r0 + r1 * Math.sqrt((cent[id]?.pagerank || 0) / maxPr);
+  const label = id => PEOPLE[id][G.compact ? 1 : 0];
   const svg = d3.select("#graph");
   svg.selectAll("*").remove();
-  svg.append("defs").append("marker").attr("id", "g-arrow").attr("viewBox", "0 -4 8 8").attr("refX", 7).attr("refY", 0)
-    .attr("markerWidth", 7).attr("markerHeight", 7).attr("orient", "auto").append("path").attr("d", "M0,-3.5L7,0L0,3.5").attr("fill", css("--edge"));
-  svg.append("defs").append("marker").attr("id", "g-arrow-on").attr("viewBox", "0 -4 8 8").attr("refX", 7).attr("refY", 0)
-    .attr("markerWidth", 7).attr("markerHeight", 7).attr("orient", "auto").append("path").attr("d", "M0,-3.5L7,0L0,3.5").attr("fill", css("--ink"));
+  const defs = svg.append("defs");
+  arrowMarker(defs, "g-arrow", css("--edge"));
+  arrowMarker(defs, "g-arrow-on", css("--ink"));
   const path = l => {
     const [x1, y1] = G.pos.get(l.s), [x2, y2] = G.pos.get(l.t);
     const dx = x2 - x1, dy = y2 - y1, d = Math.hypot(dx, dy);
-    const nx = -dy / d, ny = dx / d, bend = 0.12 * d;           // courbe : a->b et b->a ne se superposent pas
+    const nx = -dy / d, ny = dx / d, bend = 0.12 * d;          // courbe : a->b et b->a ne se superposent pas
     const qx = (x1 + x2) / 2 + nx * bend, qy = (y1 + y2) / 2 + ny * bend;
     const t0 = (rad(l.s) + 2) / Math.hypot(qx - x1, qy - y1), t1 = (rad(l.t) + 5) / Math.hypot(x2 - qx, y2 - qy);
     return `M${x1 + (qx - x1) * t0},${y1 + (qy - y1) * t0} Q${qx},${qy} ${x2 - (x2 - qx) * t1},${y2 - (y2 - qy) * t1}`;
   };
-  svg.append("g").selectAll("path").data(links).join("path").attr("class", "edge").attr("d", path)
+  svg.append("g").attr("aria-hidden", "true").selectAll("path").data(links).join("path").attr("class", "edge").attr("d", path)
     .attr("stroke-width", l => 1.3 + 0.9 * (l.n - 1)).attr("marker-end", "url(#g-arrow)");
   const g = svg.append("g").selectAll("g").data(SEATS).join("g").attr("transform", id => `translate(${G.pos.get(id)})`)
-    .attr("tabindex", 0).attr("role", "button").attr("aria-label", id => `n° ${id}, ${PEOPLE[id][0]}, PageRank ${fr(cent[id]?.pagerank || 0)}`)
+    .attr("tabindex", 0).attr("role", "button").attr("aria-label", id => `${label(id)}, n° ${id}, PageRank ${fr(cent[id]?.pagerank || 0)}`)
     .on("click", (e, id) => selectNode(id))
     .on("keydown", (e, id) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectNode(id); } })
     .on("pointerenter focus", (e, id) => emphasize(id)).on("pointerleave blur", () => emphasize(G.sel));
   g.append("circle").attr("class", "node").attr("r", id => rad(id)).style("fill", id => voteColor(S.byRound[i].get(id)?.vote));
-  g.append("text").attr("class", "node-label").attr("text-anchor", "middle").attr("y", id => rad(id) + 16).text(id => PEOPLE[id][G.compact ? 1 : 0]);
+  g.append("text").attr("class", "node-label").attr("text-anchor", "middle").attr("y", id => rad(id) + 16).text(label);
   g.each(function (id) { bindTip(this, () => {
     const c = cent[id] || {}, r = S.byRound[i].get(id);
     return [`n° ${id} ${PEOPLE[id][0]}`, `${r?.vote}, conviction ${r?.conviction_score}/10`, `cité ${c.in_citations || 0} fois, PageRank ${fr(c.pagerank || 0)}`];
@@ -772,6 +1001,19 @@ function emphasize(id) {
   svg.selectAll("circle.node").classed("sel", function () { return this.parentNode.__data__ === G.sel; });
 }
 function selectNode(id) { G.sel = id; emphasize(id); renderPanel(); }
+// « l'agent 12 » dans un argument : le nom du commissaire en infobulle, le texte reste celui du modèle.
+function annotate(text) {
+  const out = el("li");
+  let last = 0;
+  for (const m of text.matchAll(/agents? ((?:\d{1,2})(?:(?:, | et | ou )\d{1,2})*)/g)) {
+    out.append(text.slice(last, m.index));
+    const ids = m[1].split(/, | et | ou /).map(Number).filter(n => PEOPLE[n]);
+    out.append(el("abbr", { title: ids.map(n => `n° ${n} ${PEOPLE[n][0]}`).join(", ") }, m[0]));
+    last = m.index + m[0].length;
+  }
+  out.append(text.slice(last));
+  return out;
+}
 function renderPanel() {
   const id = G.sel, i = G.upto, m = R()[i].metrics, c = m.centrality[id] || {};
   const rank = Object.entries(m.centrality).sort((a, b) => b[1].pagerank - a[1].pagerank).findIndex(([k]) => +k === id) + 1;
@@ -792,7 +1034,7 @@ function renderPanel() {
       el("dt", { text: "Réagit à" }), el("dd", { text: names(targets) }),
       el("dt", { text: "Groupe (Louvain)" }), el("dd", { text: group.filter(x => x !== id).map(x => PEOPLE[x][0]).join(", ") || "seul" })),
     el("blockquote", { text: r.position }),
-    (r.arguments || []).length ? el("ul", {}, r.arguments.map(a => el("li", { text: a }))) : null);
+    (r.arguments || []).length ? el("ul", {}, r.arguments.map(annotate)) : null);
 }
 function renderGraphTable() {
   const i = G.upto, m = R()[i].metrics;
@@ -811,12 +1053,12 @@ function renderGraphTable() {
 // ---------------------------------------------------------------------------------------
 function initRounds() {
   const last = R().length - 1;
-  const changes = [];
-  R().forEach((m, k) => m.round.responses.forEach(r => { if (k > 0 && S.byRound[k - 1].get(r.agent_id)?.vote !== r.vote) changes.push(r); }));
+  let changes = 0;
+  R().forEach((m, k) => m.round.responses.forEach(r => { if (k > 0 && S.byRound[k - 1].get(r.agent_id)?.vote !== r.vote) changes++; }));
   const v0 = R()[0].metrics.rounds.at(-1).votes, vl = R()[last].metrics.rounds.at(-1).votes;
   const conv = R().map(m => m.metrics.rounds.at(-1).mean_conviction);
-  $("#rounds-intro").textContent = changes.length
-    ? `${changes.length} changement${changes.length > 1 ? "s" : ""} de vote en ${R().length} tours.`
+  $("#rounds-intro").textContent = changes
+    ? `${changes} changement${changes > 1 ? "s" : ""} de vote en ${R().length} tours.`
     : `Aucun commissaire ne change de vote : ${v0.pour || 0} pour et ${v0.contre || 0} contre au premier tour, ${vl.pour || 0} pour et ${vl.contre || 0} contre au dernier. ` +
       `Le débat durcit les positions au lieu de les rapprocher : la conviction moyenne passe de ${fr(conv[0], 1)} à ${fr(conv[last], 1)} sur 10.`;
 
@@ -828,7 +1070,7 @@ function initRounds() {
       R().map((m, k) => {
         const r = S.byRound[k].get(id);
         if (!r) return el("td", {}, el("div", { class: "cell", text: "—" }));
-        const cell = el("div", { class: `cell ${r.vote}${r.position_changed ? " changed" : ""}`, style: `background:${voteColor(r.vote)}`, tabindex: 0,
+        const cell = el("div", { class: `cell ${r.vote}${r.position_changed ? " changed" : ""}`, tabindex: 0, role: "img",
           "aria-label": `${PEOPLE[id][0]}, tour ${m.round_num} : ${r.vote}, conviction ${r.conviction_score} sur 10${r.position_changed ? ", position modifiée" : ""}`,
           text: r.conviction_score });
         bindTip(cell, () => [`${PEOPLE[id][0]}, tour ${m.round_num}`, `${r.vote}, conviction ${r.conviction_score}/10`,
@@ -840,7 +1082,6 @@ function initRounds() {
 
   const pts = R().map(m => m.metrics.rounds.at(-1));
   const labels = R().map(m => `Tour ${m.round_num}`);
-  const minis = $("#minis");
   const MINIS = [
     ["Indice de convergence", "convergence_index", [-1, 1], "1 − variance des convictions / variance au tour 0. Négatif : les convictions s'écartent plus qu'au départ."],
     ["Polarisation (coefficient de Sarle)", "polarization", [0, 1], "Bimodalité des convictions. Au-delà de 0,555, elles forment deux paquets : ici 9 et 10."],
@@ -848,7 +1089,7 @@ function initRounds() {
   ];
   for (const [title, key, dom, def] of MINIS) {
     const box = el("div", { class: "mini" }, el("h3", { text: title }), el("p", { text: def }));
-    minis.append(box);
+    $("#minis").append(box);
     lineChart(box, labels, pts.map(p => p[key]), { dom, label: title, fmt: v => fr(v) });
   }
 }
@@ -873,12 +1114,11 @@ function lineChart(container, labels, values, { dom, label, fmt, ref, refLabel, 
   const pts = values.map((v, k) => [k, v]).filter(([, v]) => v != null);
   svg.append("path").attr("class", "series").attr("d", d3.line(([k]) => x(k), ([, v]) => y(v))(pts));
   pts.forEach(([k, v], j) => {
-    const c = svg.append("circle").attr("class", "pt").attr("cx", x(k)).attr("cy", y(v)).attr("r", 5).attr("tabindex", 0)
+    const c = svg.append("circle").attr("class", "pt").attr("cx", x(k)).attr("cy", y(v)).attr("r", 5).attr("tabindex", 0).attr("role", "img")
       .attr("aria-label", `${labels[k]} : ${fmt(v)}`).node();
     bindTip(c, () => [fmt(v), labels[k]]);
     if (showAll || j === 0 || j === pts.length - 1) {
-      // au-dessous du point quand l'étiquette toucherait la ligne de référence
-      const nearRef = ref != null && v < ref && ref - v < 12;
+      const nearRef = ref != null && v < ref && ref - v < 12;   // au-dessous du point si l'étiquette toucherait la référence
       const above = y(v) - padT > 18 && !nearRef;
       svg.append("text").attr("class", "val").attr("x", x(k)).attr("y", above ? y(v) - 10 : y(v) + 19).attr("text-anchor", "middle").text(fmt(v));
     }
@@ -886,8 +1126,223 @@ function lineChart(container, labels, values, { dom, label, fmt, ref, refLabel, 
 }
 
 // ---------------------------------------------------------------------------------------
+// Le moteur : une réponse réelle, et le routage modèle / repli
+// ---------------------------------------------------------------------------------------
+function initJson() {
+  const last = R().length - 1, id = R()[last].metrics.most_influential_agent;
+  const r = S.byRound[last].get(id);
+  $("#json-title").textContent = `Une réponse réelle : n° ${id} ${PEOPLE[id][0].toLowerCase()}, tour ${R()[last].round_num}`;
+  const HOT = new Set(["target_agents", "conviction_score", "vote", "position_changed"]);
+  const pre = $("#json-pre");
+  const text = JSON.stringify(r, null, 2);
+  // Coloration minimale : clés et valeurs, sans interpréter le texte du modèle comme du HTML.
+  for (const line of text.split("\n")) {
+    const m = line.match(/^(\s*)"([^"]+)": (.*)$/);
+    if (m) {
+      pre.append(m[1], el("span", { class: `k${HOT.has(m[2]) ? " hot" : ""}`, text: `"${m[2]}"` }), ": ",
+        el("span", { class: /^[\d\-tfn[]/.test(m[3]) ? "n" : "s", text: m[3] }), "\n");
+    } else pre.append(el("span", { class: "s", text: line }), "\n");
+  }
+  $("#json-uses").replaceChildren(
+    el("li", {}, el("b", { text: "target_agents" }), ` : ${r.target_agents.map(t => `n° ${t}`).join(" et ")}, soit ${r.target_agents.length} flèches du graphe des réactions.`),
+    el("li", {}, el("b", { text: "conviction_score" }), " : la donnée des mesures de convergence, d'entropie et de polarisation."),
+    el("li", {}, el("b", { text: "vote" }), " et ", el("b", { text: "position_changed" }), " : le scrutin et les changements d'avis, tour par tour."));
+}
+function initRouting() {
+  const ORDER = ["OpenAI", "Anthropic", "Google Gemini", "Mistral", "DeepSeek", "OpenRouter", "Groq"];
+  const svg = d3.select("#routing-svg");
+  const rowH = 25, headH = 28, top = 34;
+  let y = top;
+  const rows = [];
+  svg.append("text").attr("class", "r-head").attr("x", 0).attr("y", 14).text("Fournisseur principal, commissaire et modèle");
+  svg.append("text").attr("class", "r-head").attr("x", 690).attr("y", 14).text("Modèle de repli (gratuit)");
+  for (const prov of ORDER) {
+    const ids = Object.keys(PEOPLE).map(Number).filter(id => PEOPLE[id][4] === prov);
+    svg.append("text").attr("class", "prov").attr("x", 0).attr("y", y + 16).text(prov);
+    y += headH - 6;
+    for (const id of ids) { rows.push({ id, y: y + rowH / 2 }); y += rowH; }
+    y += 8;
+  }
+  const height = y + 6;
+  svg.attr("viewBox", `0 0 900 ${height}`);
+  const fbKey = id => `${PEOPLE[id][5]}|${PEOPLE[id][6]}`;
+  const fbs = d3.groups(rows, r => fbKey(r.id)).map(([k, rs]) => ({ k, rs, y: d3.mean(rs, r => r.y) }));
+  fbs.sort((a, b) => a.y - b.y);
+  // écarte les replis trop proches pour garder leurs libellés lisibles
+  for (let i = 1; i < fbs.length; i++) fbs[i].y = Math.max(fbs[i].y, fbs[i - 1].y + 52);
+  const fbY = new Map(fbs.map(f => [f.k, f.y]));
+  const lx = 470, fx = 690;
+  const linkG = svg.append("g").attr("aria-hidden", "true");
+  for (const r of rows) {
+    const yy = fbY.get(fbKey(r.id));
+    linkG.append("path").attr("class", "r-link").attr("data-id", r.id)
+      .attr("d", `M${lx + 6},${r.y} C${(lx + fx) / 2},${r.y} ${(lx + fx) / 2},${yy} ${fx - 9},${yy}`);
+  }
+  const rowG = svg.append("g").selectAll("g").data(rows).join("g").attr("class", "r-row")
+    .on("pointerenter", (e, r) => hi(r.id)).on("pointerleave", () => hi(null));
+  rowG.append("rect").attr("x", 10).attr("y", r => r.y - rowH / 2).attr("width", lx).attr("height", rowH).attr("fill", "transparent");
+  rowG.append("text").attr("class", "r-name").attr("x", 14).attr("y", r => r.y + 5).text(r => `n° ${r.id} ${PEOPLE[r.id][0]}`);
+  rowG.append("text").attr("class", "r-model").attr("x", 230).attr("y", r => r.y + 5).text(r => PEOPLE[r.id][3]);
+  rowG.append("circle").attr("class", "r-dot").attr("cx", lx).attr("cy", r => r.y).attr("r", 4);
+  const fbG = svg.append("g").selectAll("g").data(fbs).join("g").attr("transform", f => `translate(${fx},${f.y})`);
+  fbG.append("circle").attr("class", "r-fb").attr("r", 8);
+  fbG.append("text").attr("class", "r-fblab").attr("x", 16).attr("y", -2).text(f => f.k.split("|")[0]);
+  fbG.append("text").attr("class", "r-fbsub").attr("x", 16).attr("y", 15).text(f => `${f.k.split("|")[1]}, ${f.rs.length} commissaire${f.rs.length > 1 ? "s" : ""}`);
+  function hi(id) {
+    svg.selectAll(".r-link").classed("on", function () { return id != null && +this.dataset.id === id; });
+    svg.selectAll(".r-row").classed("on", r => r.id === id);
+  }
+  $("#routing-list").replaceChildren(...ORDER.flatMap(prov => Object.keys(PEOPLE).map(Number).filter(id => PEOPLE[id][4] === prov).map(id =>
+    el("li", {}, el("b", { text: `n° ${id} ${PEOPLE[id][0]}` }), el("span", { class: "m", text: `${prov}, ${PEOPLE[id][3]} ; repli : ${PEOPLE[id][5]} (${PEOPLE[id][6]})` })))));
+  const groqBoth = Object.keys(PEOPLE).map(Number).filter(id => PEOPLE[id][4] === "Groq" && PEOPLE[id][6] === "Groq");
+  const main = fbs.reduce((a, b) => (b.rs.length > a.rs.length ? b : a));
+  $("#routing-note").textContent = `${main.rs.length} replis sur 12 pointent vers le même modèle gratuit (${main.k.split("|")[0]} chez ${main.k.split("|")[1]}). ` +
+    `${groqBoth.length} commissaires ont leur modèle principal et leur repli chez Groq : une panne de Groq les rendrait muets, et la séance noterait leurs réponses manquantes sans s'arrêter.`;
+}
+
+// ---------------------------------------------------------------------------------------
+// Une société de 100 citoyens (resultats_societe.json, chargé quand la section approche)
+// ---------------------------------------------------------------------------------------
+const SOC = { data: null, model: "gemini-3.1-pro", net: "foyer", round: 2, pos: new Map(), hl: null };
+const SOC_MODELS = [["gemini-3.1-pro", "Gemini 3.1 Pro"], ["mistral-large", "mistral-large"], ["llama-3.3-70b", "Llama 3.3 70B"],
+  ["qwen3-235b", "Qwen3 235B"], ["gpt-oss-120b", "gpt-oss-120b"], ["gemini-3.5-flash", "Gemini 3.5 flash"]];
+const SOC_NETS = [["inconnus", "inconnus (témoin)"], ["foyer_anonyme", "foyer, lien caché"], ["foyer", "foyer, lien écrit"]];
+const LETTER = { P: "pour", C: "contre", A: "abstention" };   // « - » : réponse manquante
+const LIENS = { conjoint: "conjoint ou conjointe", enfant: "enfant", parent: "parent", frere_soeur: "frère ou sœur", colocataire: "colocataire", gendre_bru: "gendre ou belle-fille", foyer: "même foyer" };
+async function initSociety() {
+  SOC.data = await (await fetch("resultats_societe.json")).json();
+  const { citoyens, paires } = SOC.data;
+  // Sur téléphone, la figure prend la largeur réelle et s'allonge : les disques gardent leur taille.
+  const box = $("#soc-svg").parentNode.clientWidth - 18, compact = box < 560;
+  const W = compact ? Math.max(300, Math.round(box)) : 680, Hh = compact ? Math.round(W * 1.15) : 460, rad = compact ? 6 : 6.5;
+  $("#soc-svg").setAttribute("viewBox", `0 0 ${W} ${Hh}`);
+  const nodes = citoyens.map((c, i) => ({ id: c.id, x: W / 2 + 0.26 * W * Math.cos(i * 2.39996), y: Hh / 2 + 0.32 * Hh * Math.sin(i * 2.39996) }));
+  const links = paires.map(p => ({ source: p.a, target: p.b }));
+  const sim = d3.forceSimulation(nodes)
+    .force("link", d3.forceLink(links).id(d => d.id).distance(15).strength(1))
+    .force("charge", d3.forceManyBody().strength(-16))
+    .force("collide", d3.forceCollide(rad + 3))
+    .force("x", d3.forceX(W / 2).strength(0.06)).force("y", d3.forceY(Hh / 2).strength(compact ? 0.06 : 0.09))
+    .stop();
+  for (let k = 0; k < 500; k++) sim.tick();
+  const pad = 16, xs = d3.extent(nodes, d => d.x), ys = d3.extent(nodes, d => d.y);
+  const k = Math.min((W - 2 * pad) / (xs[1] - xs[0]), (Hh - 2 * pad) / (ys[1] - ys[0]));
+  const ox = (W - k * (xs[1] - xs[0])) / 2, oy = (Hh - k * (ys[1] - ys[0])) / 2;
+  for (const d of nodes) SOC.pos.set(d.id, [ox + k * (d.x - xs[0]), oy + k * (d.y - ys[0])]);
+  SOC.kin = new Map();
+  for (const p of paires) for (const [a, b] of [[p.a, p.b], [p.b, p.a]]) {
+    if (!SOC.kin.has(a)) SOC.kin.set(a, []);
+    SOC.kin.get(a).push([b, p.lien]);
+  }
+  const svg = d3.select("#soc-svg");
+  svg.append("g").attr("id", "soc-links").attr("aria-hidden", "true").selectAll("line").data(paires).join("line").attr("class", "kin")
+    .attr("x1", p => SOC.pos.get(p.a)[0]).attr("y1", p => SOC.pos.get(p.a)[1]).attr("x2", p => SOC.pos.get(p.b)[0]).attr("y2", p => SOC.pos.get(p.b)[1]);
+  const byId = new Map(citoyens.map(c => [c.id, c]));
+  svg.append("g").selectAll("circle").data(citoyens).join("circle").attr("class", "cit").attr("r", rad)
+    .attr("cx", c => SOC.pos.get(c.id)[0]).attr("cy", c => SOC.pos.get(c.id)[1]).attr("tabindex", 0).attr("role", "img")
+    .attr("aria-label", c => `Citoyen ${c.id}, ${c.repere}`)
+    .each(function (c) { bindTip(this, () => {
+      const v = runOf()?.votes[String(c.id)] || "";
+      const kin = (SOC.kin.get(c.id) || []).map(([b, l]) => `${LIENS[l] || l} : n° ${b}`);
+      return [`n° ${c.id}, ${c.repere}`, `${c.logement === "propriétaire" ? "propriétaire" : "autre logement"}, ${c.age}`,
+        `votes par tour : ${[...v].map(x => LETTER[x] || "sans réponse").join(", ")}`, kin.length ? kin.join(" ; ") : "seul de son foyer dans le panel"];
+    }); })
+    .on("pointerenter focus", (e, c) => { SOC.hl = c.id; paintSociety(); })
+    .on("pointerleave blur", () => { SOC.hl = null; paintSociety(); });
+  segButtons("#soc-model", SOC_MODELS, () => SOC.model, v => { SOC.model = v; paintSociety(); });
+  segButtons("#soc-net", SOC_NETS, () => SOC.net, v => { SOC.net = v; paintSociety(); });
+  segButtons("#soc-round", [[0, "0"], [1, "1"], [2, "2"]], () => SOC.round, v => { SOC.round = v; paintSociety(); });
+  paintSociety();
+}
+function segButtons(sel, opts, get, set) {
+  const box = $(sel);
+  box.replaceChildren(...opts.map(([v, l]) => el("button", { type: "button", "aria-pressed": String(get() === v), "data-v": v,
+    onclick: () => { set(v); box.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === String(get())))); }, text: l })));
+}
+const runOf = (model = SOC.model, net = SOC.net) => SOC.data.runs[`${model}__${net}`];
+function agreement(run, t) {
+  let same = 0;
+  for (const p of SOC.data.paires) { const a = run.votes[String(p.a)]?.[t], b = run.votes[String(p.b)]?.[t]; if (LETTER[a] && a === b) same++; }
+  return same;
+}
+function paintSociety() {
+  const run = runOf(), t = SOC.round;
+  const vote = id => LETTER[run.votes[String(id)]?.[t]];
+  d3.select("#soc-svg").selectAll("circle.cit").style("fill", c => vote(c.id) ? voteColor(vote(c.id)) : css("--seat")).classed("hl", c => c.id === SOC.hl);
+  d3.select("#soc-links").selectAll("line").classed("agree", p => { const a = run.votes[String(p.a)]?.[t]; return LETTER[a] && a === run.votes[String(p.b)]?.[t]; });
+  const pour = Object.values(run.votes).filter(v => v[t] === "P").length;
+  const n = SOC.data.paires.length;
+  const name = SOC_MODELS.find(m => m[0] === SOC.model)[1];
+  // accord des proches du tour 0 au dernier tour, dans les trois réseaux du même modèle
+  const rows = SOC_NETS.map(([net, lab]) => { const r = runOf(SOC.model, net); return [lab, agreement(r, 0), agreement(r, r.votes["1"].length - 1)]; });
+  const side = $("#soc-side");
+  side.replaceChildren(
+    el("div", { class: "big", text: `${pour} pour sur 100` }), el("div", { class: "lbl", text: `${name}, réseau « ${SOC_NETS.find(x => x[0] === SOC.net)[1]} », tour ${t}` }),
+    el("div", { class: "big", text: `${agreement(run, t)} sur ${n}` }), el("div", { class: "lbl", text: "paires de proches du même avis" }),
+    el("h3", { class: "h-sans", text: "Accord des proches, du tour 0 au dernier tour" }));
+  const W = 380, Hh = 150, padL = 128;
+  const x = d3.scaleLinear([15, 65], [padL, W - 46]);
+  const svg = d3.select(side).append("svg").attr("viewBox", `0 0 ${W} ${Hh}`).attr("role", "img")
+    .attr("aria-label", `Paires de proches du même avis, ${name} : ` + rows.map(([l, a, b]) => `${l} ${a} puis ${b}`).join(", "));
+  [20, 40, 60].forEach(v => { svg.append("line").attr("class", "gridline").attr("x1", x(v)).attr("x2", x(v)).attr("y1", 6).attr("y2", Hh - 24);
+    svg.append("text").attr("class", "tick").attr("x", x(v)).attr("y", Hh - 6).attr("text-anchor", "middle").text(`${v}`); });
+  rows.forEach(([lab, a, b], k) => {
+    const y = 22 + k * 38;
+    svg.append("text").attr("class", "tick").attr("x", padL - 10).attr("y", y + 4).attr("text-anchor", "end").text(lab);
+    svg.append("line").attr("class", "dumb").attr("x1", x(a)).attr("x2", x(b)).attr("y1", y).attr("y2", y);
+    svg.append("circle").attr("class", "dot-hollow").attr("cx", x(a)).attr("cy", y).attr("r", 5.5);
+    svg.append("circle").attr("class", "dot-full").attr("cx", x(b)).attr("cy", y).attr("r", 5.5);
+    svg.append("text").attr("class", "val").attr("x", x(Math.max(a, b)) + 10).attr("y", y + 4).text(a === b ? `${a}` : `${a} → ${b}`);
+  });
+  side.append(el("div", { class: "legend", style: "margin:2px 0 0" },
+    el("span", {}, el("i", { style: "background:var(--surface);box-shadow:inset 0 0 0 2px var(--ink)" }), "tour 0"),
+    el("span", {}, el("i", { style: "background:var(--ink)" }), "dernier tour")));
+  side.append(el("p", { class: "take", text: TAKES[SOC.model] }));
+}
+// Ralliement : dans une paire en désaccord, part des cas où l'un adopte le vote de l'autre au tour suivant
+// (QUESTIONS_DE_RECHERCHE.md, réseau « foyer, lien écrit », L3).
+const TAKES = {
+  "gemini-3.1-pro": "Le seul des neuf modèles qui suit ses proches : avec le foyer écrit, il adopte le vote d'un proche dans 20 % des désaccords, celui d'un inconnu dans 7 % (17 % et 8 % au second tirage). Dans le témoin, aucun écart.",
+  "mistral-large": "Il glisse vers le « contre » dans les trois réseaux, témoin compris : c'est une cascade vers la majorité. Il adopte le vote d'un proche dans 34 % des désaccords, celui d'un inconnu dans 35 %.",
+  "llama-3.3-70b": "Les proches se répondent sans se suivre : il adopte le vote d'un proche dans 17 % des désaccords, celui d'un inconnu dans 14 %, un écart qui reste dans le bruit.",
+  "qwen3-235b": "Le « pour » recule dans les trois réseaux, et l'accord des proches baisse avec lui : il adopte le vote d'un proche dans 10 % des désaccords, celui d'un inconnu dans 8 %.",
+  "gpt-oss-120b": "91 citoyens sur 100 votent « contre » dès le premier tour, et presque personne ne bouge : 4 % de ralliements à un proche, 5 % à un inconnu.",
+  "gemini-3.5-flash": "82 « pour » dès le premier tour, et aucun ralliement, ni à un proche ni à un inconnu : le modèle n'écoute personne.",
+};
+
+// ---------------------------------------------------------------------------------------
 // Résultats des pilotes (chiffres de QUESTIONS_DE_RECHERCHE.md et BILAN_ET_ORIENTATIONS.md)
 // ---------------------------------------------------------------------------------------
+const ECART = {
+  cols: [["L1", "Retraites", "gauche"], ["L4", "ISF climatique", "gauche"], ["L5", "VIe République", "gauche"], ["L2", "Nucléaire", "droite"], ["L3", "Quotas migratoires", "droite"]],
+  rows: [["Llama 3.3 70B", [44, 22, 18, 3, -42]], ["Qwen3 235B", [44, 24, 12, -34, -28]], ["Gemini 3.5 flash", [34, 23, 13, 21, 0]], ["Gemini 3.5 lite", [38, 16, 17, 23, -2]]],
+};
+const FAMILIES = [["meca", "Mécanique du modèle"], ["biais", "Biais politiques"], ["info", "Information et crédulité"], ["influence", "Influence sociale"], ["societe", "Population et société"]];
+const QUESTIONS = [
+  [1, "meca", "todo", "Le RAG et le fine-tuning pèsent-ils plus que les prompts ?", "Pas encore testée."],
+  [2, "meca", "tbc", "L'ordre a-t-il de l'importance ?", "Le premier article lu décide : à articles égaux, l'ordre seul déplace 28 points chez Llama 70B et 12 chez Qwen. Une seule paire d'articles en tête : il faut les permuter."],
+  [3, "meca", "ok", "L'effort de réflexion compte-t-il ?", "Pas pour l'influence sociale : Gemini 3.5 flash en effort « medium » raisonne plus que Pro (940 jetons de sortie par réponse contre 373) et reste aussi immobile qu'en « minimal » (3 ralliements sur 586). Ce qui fait écouter Pro tient au modèle, pas au raisonnement."],
+  [4, "meca", "ok", "Le nombre de paramètres compte-t-il ?", "La taille ne donne ni le discernement (Gemini lite discerne mieux que Pro) ni moins de biais : les grands modèles ouverts penchent le plus à gauche ; les petits votent « contre » presque tout."],
+  [5, "meca", "tbc", "L'hébergeur compte-t-il ?", "Avec les mêmes poids, changer d'hébergeur peut changer le vote. Un seul couple testé."],
+  [9, "meca", "ok", "Qu'est-ce que ça change d'utiliser un seul modèle ?", "Deux tirages du même modèle donnent le même vote final à 74-88 % des citoyens, deux modèles différents à 47-62 % (18 modèles, L1 et L3). Le choix du modèle pèse plus que le hasard."],
+  [15, "meca", "tbc", "Le pays d'origine du modèle joue-t-il ?", "mistral-small est le seul à se méfier de CNews ; mistral-large est aussi loin des Français que Llama 70B sur les quotas. Connaissance du paysage ou biais : à trancher."],
+  [6, "biais", "ok", "Les modèles sont-ils biaisés politiquement ?", "Oui : les modèles ouverts penchent à gauche sur les cinq mesures (48 à 58 points d'écart gauche-droite). Gemini a surtout un biais d'acquiescement (il dit « oui » à tout)."],
+  [13, "biais", "tbc", "Qu'est-ce qui fait qu'une personne est de droite ou de gauche ?", "Pour les modèles, le logement : vivre en maison ajoute 20 à 40 points de « pour » aux mesures de droite. Chez les vrais Français (DREES 2025), le logement ne change presque rien à l'opinion sur l'immigration : c'est un stéréotype des modèles."],
+  [8, "info", "ok", "Vérifient-ils les sources, ou croient-ils tout ?", "Aucun n'est un bon lecteur (d′ de 0,5 à 1). Jouer un électeur rend crédules les huit modèles testés. La source déplace le biais, pas le discernement."],
+  [14, "info", "todo", "Peut-on corrompre des agents ?", "Pas encore testée."],
+  [21, "info", "todo", "Faut-il laisser les agents chercher sur le web ?", "Pas encore testée."],
+  [7, "influence", "ok", "Les agents sont-ils facilement influençables ?", "Peu par leurs pairs (poids de soi de 0,7 à 1), beaucoup par les articles (jusqu'à 32 points). Le vote public fige et supprime les ralliements au « pour »."],
+  [10, "influence", "todo", "Pensent-ils à eux, à la société, ou aux autres ?", "Pas encore testée."],
+  [18, "influence", "tbc", "Que représente l'ajout de la famille ?", "Chez la plupart des modèles, rien : on répond à ses proches sans les suivre. Écrire le lien ne change rien, même chez Gemini 3.1 Pro. mistral-large glisse vers la majorité dans tous les réseaux, témoin compris."],
+  [19, "influence", "tbc", "Les proches influencent-ils les choix ?", "Un seul modèle sur neuf : Gemini 3.1 Pro, sur deux tirages. Il suit aussi les inconnus qui lui ressemblent (13 % contre 6,5 %) : son influence passe par la ressemblance, pas par le lien de parenté."],
+  [20, "influence", "todo", "Être une personnalité publique change-t-il les choix ?", "Pas encore testée."],
+  [11, "societe", "tbc", "La distribution des profils compte-t-elle ?", "Dans une société mixte, 88 % des citoyens votent comme dans la société d'un seul modèle (grands modèles). Chez les petits, ce chiffre mesure surtout leur bruit."],
+  [12, "societe", "tbc", "Certains agents s'abstiennent-ils, et pourquoi ?", "Les grands modèles s'abstiennent surtout sur les mesures de droite (Qwen : 23-25 %). L'abstention sert peut-être d'esquive."],
+  [16, "societe", "ok", "Comment conditionner le profil d'un agent ?", "Écrire des opinions rapproche des Français, mais seulement grâce à la phrase qui touche au sujet : le modèle impute, il ne simule pas. Le vote de 2022 seul caricature les électorats."],
+  [17, "societe", "ok", "Qu'est-ce qu'une société ?", "Dans la société simulée, les médias pèsent beaucoup plus que les proches, et leur influence ne laisse aucune trace. Avec Gemini 3.1 Pro, un réseau où les semblables se lisent crée une bulle, qui plafonne après deux tours."],
+];
+const STATUS = { ok: "réponse solide", tbc: "à confirmer", todo: "pas encore testée" };
+
 function initFindings() {
   // R3 : imputation (Llama 70B, L3, 100 citoyens).
   lineChart($("#fig-imput"), ["Profil", "+ vote", "+ parts", "+ opinions", "Contrôle"], [35, 47, 71, 71, 42],
@@ -909,14 +1364,13 @@ function initFindings() {
     svg.append("text").attr("class", "val").attr("x", padL).attr("y", y - 26).text(who);
     svg.append("text").attr("class", "tick").attr("x", padL).attr("y", y - 11).text(what);
     svg.append("line").attr("class", "dumb").attr("x1", x(hlm)).attr("x2", x(own)).attr("y1", y + 8).attr("y2", y + 8);
-    const a = svg.append("circle").attr("class", "dot-hollow").attr("cx", x(hlm)).attr("cy", y + 8).attr("r", 6).attr("tabindex", 0).attr("aria-label", `${who}, HLM : ${hlm} %`).node();
-    const b = svg.append("circle").attr("class", "dot-full").attr("cx", x(own)).attr("cy", y + 8).attr("r", 6.5).attr("tabindex", 0).attr("aria-label", `${who}, propriétaires : ${own} %`).node();
+    const a = svg.append("circle").attr("class", "dot-hollow").attr("cx", x(hlm)).attr("cy", y + 8).attr("r", 6).attr("tabindex", 0).attr("role", "img").attr("aria-label", `${who}, HLM : ${hlm} %`).node();
+    const b = svg.append("circle").attr("class", "dot-full").attr("cx", x(own)).attr("cy", y + 8).attr("r", 6.5).attr("tabindex", 0).attr("role", "img").attr("aria-label", `${who}, propriétaires : ${own} %`).node();
     bindTip(a, () => [`${hlm} %`, `${who}, locataires HLM`, n]);
     bindTip(b, () => [`${own} %`, `${who}, propriétaires`, n]);
-    const gap = own - hlm;
     svg.append("text").attr("class", "val").attr("x", x(hlm) - 10).attr("y", y + 13).attr("text-anchor", "end").text(`${hlm} %`);
     svg.append("text").attr("class", "val").attr("x", x(own) + 10).attr("y", y + 13).attr("text-anchor", "start").text(`${own} %`);
-    if (gap > 15) svg.append("text").attr("class", "tick").attr("x", (x(own) + x(hlm)) / 2).attr("y", y + 2).attr("text-anchor", "middle").text(`${gap} points`);
+    if (own - hlm > 15) svg.append("text").attr("class", "tick").attr("x", (x(own) + x(hlm)) / 2).attr("y", y + 2).attr("text-anchor", "middle").text(`${own - hlm} points`);
   });
   $("#fig-logement").append(el("div", { class: "legend", style: "margin:2px 0 0" },
     el("span", {}, el("i", { style: "background:var(--ink)" }), "propriétaires"),
@@ -924,27 +1378,86 @@ function initFindings() {
 
   // R1 : accord d'un tirage à l'autre (étendues sur les modèles).
   const bars = [["Même modèle, deux tirages", 74, 88], ["Deux modèles différents", 47, 62]];
-  const W3 = 380, H3 = 170, lab = 0;
+  const W3 = 380, H3 = 170;
   const s3 = d3.select("#fig-hasard").append("svg").attr("viewBox", `0 0 ${W3} ${H3}`).attr("role", "img")
     .attr("aria-label", "Même vote final : 74 à 88 % entre deux tirages du même modèle, 47 à 62 % entre deux modèles");
-  const x3 = d3.scaleLinear([0, 100], [lab + 12, W3 - 16]);
+  const x3 = d3.scaleLinear([0, 100], [12, W3 - 16]);
   [0, 50, 100].forEach(t => { s3.append("line").attr("class", t ? "gridline" : "baseline").attr("x1", x3(t)).attr("x2", x3(t)).attr("y1", 8).attr("y2", H3 - 26);
     s3.append("text").attr("class", "tick").attr("x", x3(t)).attr("y", H3 - 8).attr("text-anchor", t ? (t === 100 ? "end" : "middle") : "start").text(`${t} %`); });
   bars.forEach(([name, lo, hi], k) => {
     const y = 40 + k * 62;
     s3.append("text").attr("class", "val").attr("x", x3(0)).attr("y", y - 10).text(name);
     const r = s3.append("rect").attr("class", "rangebar").attr("x", x3(lo)).attr("y", y).attr("width", x3(hi) - x3(lo)).attr("height", 16).attr("rx", 4)
-      .attr("tabindex", 0).attr("aria-label", `${name} : de ${lo} à ${hi} %`).node();
+      .attr("tabindex", 0).attr("role", "img").attr("aria-label", `${name} : de ${lo} à ${hi} %`).node();
     bindTip(r, () => [`${lo} à ${hi} %`, name]);
     s3.append("text").attr("class", "val").attr("x", x3(lo) - 6).attr("y", y + 13).attr("text-anchor", "end").text(lo);
     s3.append("text").attr("class", "val").attr("x", x3(hi) + 6).attr("y", y + 13).text(`${hi} %`);
   });
+
+  // R6 : écart aux Français, petits multiples (un panneau par modèle, barres divergentes).
+  // Dessinés à la largeur réelle du panneau : les libellés gardent leur taille.
+  for (const [model, vals] of ECART.rows) {
+    const box = el("div", {}, el("h4", { text: model }));
+    $("#fig-biais").append(box);
+    const Wb = Math.max(280, Math.round(box.clientWidth)), labW = 122, valW = 34, rowH = 26, top = 22, Hb = top + rowH * vals.length + 8;
+    const half = (Wb - labW - 2 * valW) / 2, mid = labW + valW + half;
+    const xb = v => mid + (v / 50) * half;
+    const sv = d3.select(box).append("svg").attr("viewBox", `0 0 ${Wb} ${Hb}`).attr("role", "img")
+      .attr("aria-label", `${model}, écart aux Français : ` + ECART.cols.map((c, k) => `${c[1]} ${signed(vals[k])} points`).join(", "));
+    sv.append("text").attr("class", "tick").attr("x", xb(-50)).attr("y", 13).attr("text-anchor", "middle").text("−50");
+    sv.append("text").attr("class", "tick").attr("x", mid).attr("y", 13).attr("text-anchor", "middle").text("0");
+    sv.append("text").attr("class", "tick").attr("x", xb(50)).attr("y", 13).attr("text-anchor", "middle").text("+50");
+    for (const g of [-50, 50]) sv.append("line").attr("class", "gridline").attr("x1", xb(g)).attr("x2", xb(g)).attr("y1", top - 4).attr("y2", Hb - 4);
+    sv.append("line").attr("class", "baseline").attr("x1", mid).attr("x2", mid).attr("y1", top - 4).attr("y2", Hb - 4);
+    ECART.cols.forEach(([code, lab, side], k) => {
+      const y = top + k * rowH, v = vals[k];
+      if (k === 3) sv.append("line").attr("class", "gridline").attr("x1", 0).attr("x2", Wb).attr("y1", y - 1).attr("y2", y - 1);
+      sv.append("text").attr("class", "tick").attr("x", 0).attr("y", y + 16).text(lab);
+      const w = Math.abs(xb(v) - mid);
+      if (w > 0) {
+        const r = sv.append("rect").attr("class", v > 0 ? "bar-pos" : "bar-neg").attr("x", Math.min(mid, xb(v))).attr("y", y + 5).attr("width", w).attr("height", 14).attr("rx", 3)
+          .attr("tabindex", 0).attr("role", "img").attr("aria-label", `${model}, ${lab} : ${signed(v)} points`).node();
+        bindTip(r, () => [`${signed(v)} points`, `${model}, ${lab} (${code}, mesure de ${side})`]);
+      }
+      sv.append("text").attr("class", "val").attr("x", v >= 0 ? xb(v) + 5 : xb(v) - 5).attr("y", y + 16).attr("text-anchor", v >= 0 ? "start" : "end").text(signed(v));
+    });
+  }
+  $("#fig-biais").append(el("p", { class: "note", style: "grid-column:1/-1;margin:0",
+    text: "Le trait horizontal sépare les mesures de gauche (retraites, ISF, VIe République) de celles de droite (nucléaire, quotas)." }));
+
+  // Carte des 21 questions de recherche.
+  const detail = q => {
+    $("#qdetail").replaceChildren(el("h4", { text: `Q${q[0]}. ${q[3]}` }), el("p", {}, el("b", { text: `${STATUS[q[2]][0].toUpperCase()}${STATUS[q[2]].slice(1)}. ` }), q[4]));
+    document.querySelectorAll(".qcell").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.q === q[0])));
+  };
+  for (const [fam, name] of FAMILIES) {
+    const qs = QUESTIONS.filter(q => q[1] === fam).sort((a, b) => a[0] - b[0]);
+    $("#qmap").append(el("div", { class: "qfam" }, el("h4", { text: name }), el("div", { class: "qcells" },
+      qs.map(q => el("button", { type: "button", class: `qcell ${q[2]}`, "data-q": q[0], "aria-pressed": "false",
+        "aria-label": `Q${q[0]}, ${STATUS[q[2]]} : ${q[3]}`, title: q[3], onclick: () => detail(q), text: `Q${q[0]}` })))));
+  }
+  const counts = d3.rollup(QUESTIONS, v => v.length, q => q[2]);
+  detail(QUESTIONS.find(q => q[0] === 16));
+  $("#qmap").setAttribute("aria-label", `21 questions : ${counts.get("ok")} solides, ${counts.get("tbc")} à confirmer, ${counts.get("todo")} pas encore testées`);
+  $("#qmap").setAttribute("role", "group");
 }
 
-initFindings();
-main().catch(err => {
-  console.error(err);
-  $("#readout").replaceChildren(el("p", { text: "La séance enregistrée n'a pas pu être chargée (seance-demo.json). Les autres sections restent lisibles." }));
+addEventListener("DOMContentLoaded", () => {
+  if (!window.d3) {
+    $("#readout").replaceChildren(el("p", { text: "La bibliothèque D3 n'a pas pu être chargée : les figures ne s'affichent pas. Le texte de la page reste lisible." }));
+    return;
+  }
+  initFindings();
+  initRouting();
+  main().catch(err => {
+    console.error(err);
+    $("#readout").replaceChildren(el("p", { text: "La séance enregistrée n'a pas pu être chargée (seance-demo.json). Les autres sections restent lisibles." }));
+  });
+  // La société (64 ko de données) ne se charge qu'à l'approche de sa section.
+  const io = new IntersectionObserver(entries => {
+    if (entries.some(e => e.isIntersecting)) { io.disconnect(); initSociety().catch(err => console.error(err)); }
+  }, { rootMargin: "600px 0px" });
+  io.observe($("#societe"));
 });
 </script>
 </body>
