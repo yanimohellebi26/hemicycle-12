@@ -280,10 +280,16 @@ class LiteLLMRouter:
         usage = getattr(response, "usage", None)
         input_tokens = int(getattr(usage, "prompt_tokens", 0) or 0)
         output_tokens = int(getattr(usage, "completion_tokens", 0) or 0)
-        try:
-            cost = float(litellm.completion_cost(completion_response=response) or 0.0)
-        except Exception:
-            cost = 0.0
+        # OpenRouter reports what it billed; its models are often missing from LiteLLM's
+        # price table, which would count them as free.
+        billed = getattr(usage, "cost", None)
+        if isinstance(billed, int | float):
+            cost = float(billed)
+        else:
+            try:
+                cost = float(litellm.completion_cost(completion_response=response) or 0.0)
+            except Exception:
+                cost = 0.0
         self._call_count += 1
         self._total_tokens += input_tokens + output_tokens
         self._total_cost_usd += cost

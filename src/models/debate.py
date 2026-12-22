@@ -7,6 +7,7 @@ one — this keeps the full history safe to persist and analyse.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from enum import StrEnum
 from typing import Literal
 
@@ -18,10 +19,20 @@ from src.models.agent_response import AgentResponse, Vote
 class Configuration(StrEnum):
     """Experimental configurations (spec §9.1)."""
 
-    A_HOMOGENEOUS = "A"  # same model (GPT-5), different prompts, no RAG
+    A_HOMOGENEOUS = "A"  # same model, different prompts, no RAG
     B_HETEROGENEOUS = "B"  # different models, no RAG
     C_HETERO_RAG = "C"  # heterogeneous + real-time RAG
     D_HETERO_RAG_FT = "D"  # C + fine-tuned agents 9 & 12
+
+
+def configuration_of(models: Iterable[str], *, rag: bool = False) -> Configuration:
+    """Configuration that a set of models really is: one model = A, several = B, or C
+    with documents. One model with documents is none of the four configurations."""
+    if len(set(models)) > 1:
+        return Configuration.C_HETERO_RAG if rag else Configuration.B_HETEROGENEOUS
+    if rag:
+        raise ValueError("Configuration C needs several models")
+    return Configuration.A_HOMOGENEOUS
 
 
 class DebateStatus(StrEnum):
@@ -59,7 +70,7 @@ class DebateConfig(BaseModel):
     vote_mode: VoteMode = VoteMode.SECRET
     temperature: float = 0.7
     max_tokens: int = 500
-    rag_top_k: int = 5
+    rag_top_k: int = 8
     seed: int = 42
     stop_on_convergence: bool = True
     max_concurrent_agents: int = Field(default=20, ge=1)

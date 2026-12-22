@@ -44,6 +44,9 @@ RESPONSE_FIELDS = (
     "n_targets",
     "n_citations",
     "position",
+    "served_model",
+    "served_host",
+    "used_fallback",
     "status",
     "failure_reason",
 )
@@ -101,6 +104,9 @@ def response_rows(state: DebateState) -> list[dict]:
             "n_targets": len(resp.target_agents),
             "n_citations": len(resp.rag_citations),
             "position": resp.position,
+            "served_model": resp.served.model if resp.served else None,
+            "served_host": resp.served.host if resp.served else None,
+            "used_fallback": resp.served.used_fallback if resp.served else None,
             "status": "observed",
             "failure_reason": "",
         }

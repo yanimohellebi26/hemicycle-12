@@ -15,7 +15,7 @@ import structlog
 from src.analytics import compute_metrics
 from src.api.schemas import DebateStatus
 from src.config_loader import build_debate_config
-from src.models.debate import Configuration, DebateState, SystemConfig
+from src.models.debate import Configuration, DebateState, SystemConfig, configuration_of
 from src.orchestrator import DebateOrchestrator
 from src.persistence import DebateRepository, DebateSummary, StoredDebate
 from src.rag import RagPipeline
@@ -98,7 +98,7 @@ class DebateService:
         self,
         *,
         topic_id: str,
-        configuration: Configuration = Configuration.B_HETEROGENEOUS,
+        configuration: Configuration | None = None,
         agent_ids: list[int] | None = None,
         max_rounds: int = 5,
         convergence_threshold: int | None = None,
@@ -113,6 +113,7 @@ class DebateService:
         if missing:
             raise KeyError(f"unknown agent ids: {missing}")
         agents = [self._agents[i] for i in ids]
+        configuration = configuration or configuration_of(a.model for a in agents)
 
         config = build_debate_config(
             topic_id,

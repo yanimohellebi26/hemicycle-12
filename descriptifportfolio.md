@@ -20,7 +20,7 @@ Un laboratoire computationnel de science politique et de dynamique d'opinion dan
 ## Fonctionnalités Clés
 - 12 archétypes politiques, sociaux et institutionnels français (LFI, PS, Écologistes, Bloc central, LR, RN, Souverainiste, Conseil constitutionnel, Cour des comptes, Intersyndicale, MEDEF, Citoyen périphérique)
 - 5 grands projets de loi présidentiels (Retraite à 60 ans, Souveraineté énergétique EPR2, Quotas migratoires, ISF climatique, RIC & abrogation du 49.3)
-- Corpus RAG institutionnel français (COR, Cour des comptes, RTE/HCC, Conseil constitutionnel, INSEE/OFCE, CEVIPOF)
+- Corpus RAG : 171 extraits exacts de 18 documents publics français (COR, Cour des comptes, Insee, RTE, CRE, Conseil constitutionnel, CEVIPOF, etc.), avec page et URL, vérifiés par script
 - Métriques temps réel : indice de convergence, polarisation entre camps, entropie de Shannon, coalitions de Louvain et centralité de PageRank
 - Campagnes expérimentales comparatives (Configs A homogène, B hétérogène, C hétérogène + RAG)
 

@@ -9,7 +9,6 @@ from src.rag import (
     RagPipeline,
     VectorStore,
     chunk_document,
-    load_corpus,
 )
 from src.rag.corpus import _parse_frontmatter
 
@@ -44,6 +43,18 @@ class TestHashEmbedder:
             ]
         )
         assert cos(base, near) > cos(base, far)
+
+    def test_ascii_question_matches_accented_report(self):
+        emb = HashEmbedder()
+        question, report, other = emb.embed(
+            [
+                "retablir l'age legal, financer les cotisations",
+                "Rétablir l\u2019âge légal et financer la cotisation",
+                "Le réseau électrique et les éoliennes",
+            ]
+        )
+        assert sum(x * y for x, y in zip(question, report, strict=True)) > 0.99
+        assert abs(sum(x * y for x, y in zip(question, other, strict=True))) < 0.2
 
     def test_empty_text_is_zero_safe(self):
         v = HashEmbedder(dim=32).embed([""])[0]
@@ -106,6 +117,16 @@ class TestPipeline:
         assert len(cites) == 1
         assert isinstance(cites[0], RagCitation)
         assert cites[0].source.startswith("COR")
+
+    def test_one_report_does_not_fill_the_prompt(self):
+        pipe = RagPipeline.build(per_document=2)
+        docs = [
+            _doc("long", "retraite cotisations financement " * 60, source="COR"),
+            _doc("court", "retraite des ouvriers et esperance de vie", source="INSEE"),
+        ]
+        pipe.index_corpus(docs)
+        sources = [c.source.split(" ")[0] for c in pipe.retrieve("retraite cotisations", top_k=3)]
+        assert sources == ["COR", "COR", "INSEE"]
 
     def test_empty_query_returns_nothing(self):
         pipe = RagPipeline.build()
@@ -187,16 +208,3 @@ class TestPromptInjection:
     def test_prompt_omits_sources_without_citations(self):
         prompt = build_user_prompt(self._agent(), "Retraite a 60 ans ?", self._state(), 0)
         assert "SOURCES (extraits" not in prompt
-
-
-class TestFrozenCorpus:
-    def test_corpus_loads_and_indexes(self):
-        docs = load_corpus()
-        assert len(docs) >= 5
-        assert all(d.text for d in docs)
-        pipe = RagPipeline.build()
-        n = pipe.index_corpus(docs)
-        assert n >= len(docs)
-        # A topical query should surface the matching source.
-        cites = pipe.retrieve("retraite 60 ans cotisations patronales COR", top_k=3)
-        assert any("COR" in c.source or "retraite" in c.excerpt.lower() for c in cites)

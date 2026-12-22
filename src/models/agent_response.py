@@ -35,6 +35,24 @@ class RagCitation(BaseModel):
 
     source: str = Field(..., min_length=1, description="Media/institution name, e.g. 'Cour des Comptes'.")
     excerpt: str = Field(..., min_length=1, description="Quoted snippet the agent relied on.")
+    # Filled in by the pipeline (src/rag/grounding.py), never taken from the model.
+    url: str | None = Field(default=None, description="Public document, opened at the cited page.")
+    verbatim: bool | None = Field(
+        default=None, description="Excerpt found word for word in a supplied passage; None = unchecked."
+    )
+
+
+class ServedCall(BaseModel):
+    """Which model really produced an answer, written by the orchestrator."""
+
+    model_config = ConfigDict(frozen=True)
+
+    model: str
+    host: str | None = Field(default=None, description="Upstream host, when the gateway reports it.")
+    used_fallback: bool = False
+    input_tokens: int = 0
+    output_tokens: int = 0
+    cost_usd: float = 0.0
 
 
 class AgentResponse(BaseModel):
@@ -62,6 +80,9 @@ class AgentResponse(BaseModel):
     vote: Vote
     position_changed: bool = False
     change_reason: str | None = None
+    # Not part of the model's contract: a value sent by a model is dropped at parsing.
+    # None in debates stored before December 2026.
+    served: ServedCall | None = None
 
     @field_validator("target_agents")
     @classmethod

@@ -7,7 +7,7 @@ installation : une séance réelle rejouée, le graphe de qui réagit à qui, le
 tour, le moteur agentique (routeur LiteLLM, repli, contrat JSON, RAG), la société de 100
 citoyens simulés et les résultats des pilotes du mémoire.
 
-Simulation multi-agents de délibération législative et présidentielle française : **12 commissaires IA** (propulsés par 7 providers LLM hétérogènes), chacun ancré par un corpus de rapports institutionnels et économiques français via RAG, débattent et votent (`pour` / `contre` / `abstention`) en tours structurés sur les projets de loi phares de la présidentielle.
+Simulation multi-agents de délibération législative et présidentielle française : **12 commissaires IA** (propulsés par 7 providers LLM hétérogènes) débattent et votent (`pour` / `contre` / `abstention`) en tours structurés sur les projets de loi phares de la présidentielle. En configuration C, chacun reçoit par RAG des extraits exacts de rapports publics français, qu'il cite avec leur page et leur URL.
 
 Les dynamiques d'opinion et de coalition sont mesurées à chaque tour : convergence et polarisation des opinions signées (le vote donne le camp, la conviction la distance au neutre), entropie de Shannon des convictions, et graphe des réactions (PageRank, communautés de Louvain).
 
@@ -188,8 +188,24 @@ docker compose up -d postgres      # facultatif : active les 8 tests de persista
 ```
 
 Sans PostgreSQL joignable, les 8 tests de `tests/test_persistence.py` sont ignorés
-(`skipped`) et les 204 autres doivent passer. Le corpus RAG de test (`data/corpus/`,
-6 fiches) est versionné ; les autres données (`data/insee`, médias) ne le sont pas.
+(`skipped`) et les 204 autres doivent passer. Le corpus RAG (`data/corpus/`) est
+versionné ; les autres données (`data/insee`, médias) ne le sont pas.
+
+### Corpus documentaire (RAG)
+
+`data/corpus/` contient 171 extraits recopiés mot pour mot de 18 documents publics (COR, Cour
+des comptes, HCFP, CPO, Insee, France Stratégie, CRE, RTE, Conseil constitutionnel, Assemblée
+nationale, CEVIPOF, Ipsos). Chaque fiche donne l'URL du PDF, la date de consultation et son
+empreinte SHA-256 ; chaque extrait donne sa page. Aucune phrase n'est ajoutée ; `[...]` marque
+une coupe. Le 22 décembre 2026, ces extraits ont remplacé six synthèses sans source.
+
+```bash
+uv run python -m scripts.verify_corpus    # retrouve chaque extrait à sa page dans le PDF (pdftotext requis)
+uv run python -m scripts.smoke_rag        # extraits proposés pour chaque projet de loi, avec leur URL
+```
+
+L'URL affichée vient toujours du corpus, jamais du modèle : une citation que l'on ne retrouve
+pas mot pour mot dans les extraits fournis est signalée comme telle (`src/rag/grounding.py`).
 
 ### Tableau de bord du projet
 
@@ -252,7 +268,7 @@ flowchart LR
         TP["topics.yaml<br/>5 projets de loi"]
         PN["panels.yaml<br/>modèles des pilotes"]
     end
-    CORPUS["data/corpus<br/>corpus RAG gelé"] --> RAG["src/rag<br/>index + rerank facultatif"]
+    CORPUS["data/corpus<br/>171 extraits sourcés"] --> RAG["src/rag<br/>index + rerank facultatif"]
     AG --> ORCH
     TP --> ORCH
     RAG --> ORCH["src/orchestrator<br/>tours, votes, interpellations"]
@@ -277,7 +293,7 @@ flowchart LR
 |---|---|---|
 | Schémas & Vote (`pour`/`contre`/`abstention`) | `src/models` | ✓ Opérationnel |
 | Routeur Multi-LLM (LiteLLM + fallbacks) | `src/router` | ✓ Opérationnel |
-| Pipeline RAG 3 couches + Corpus français (`data/corpus/`) | `src/rag` | ✓ Opérationnel |
+| Pipeline RAG 3 couches + 18 documents publics sourcés (`data/corpus/`) | `src/rag` | ✓ Opérationnel |
 | Orchestrateur de Commission | `src/orchestrator` | ✓ Opérationnel |
 | Constructeur de prompts parlementaires | `src/agents` | ✓ Opérationnel |
 | Moteur d'Analytics & Graphe de coalitions | `src/analytics` | ✓ Opérationnel |

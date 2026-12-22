@@ -14,7 +14,9 @@ __all__ = ["DebateStatus", "StartDebateRequest", "StartDebateResponse"]
 
 class StartDebateRequest(BaseModel):
     topic_id: str = "S1"
-    configuration: Configuration = Configuration.B_HETEROGENEOUS
+    configuration: Configuration | None = Field(
+        default=None, description="A, B, C or D; null = A or B, from the models seated."
+    )
     agent_ids: list[int] | None = Field(
         default=None, description="Subset of agents; null = all configured agents."
     )

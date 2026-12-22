@@ -1,14 +1,25 @@
-"""Frozen media corpus: load source documents and chunk them for indexing.
+"""Frozen corpus: load sourced excerpts and chunk them for indexing.
 
-Documents are Markdown files with a small YAML frontmatter block::
+One Markdown file per public report. The frontmatter says where the text comes
+from, the body holds verbatim excerpts, each under the PDF page it was copied from::
 
     ---
-    source: RAND Corporation
-    title: Escalation risks in the Middle East
-    date: 2025-11-12
-    topics: [S1, S2]
+    source: Conseil d'orientation des retraites (COR)
+    title: Rapport annuel, juin 2026
+    date: 2026-06-11
+    url: https://www.cor-retraites.fr/.../rapport.pdf
+    consulte_le: 2026-12-22
+    sha256: <empreinte du PDF consulte>
+    topics: [L1]
     ---
-    Body text...
+    ## p. 27
+
+    Verbatim text of the report. [...] marks a cut inside an excerpt.
+
+``p. N`` is the page of the PDF file (what ``url#page=N`` opens), not the printed
+folio. ``scripts/verify_corpus.py`` downloads each source and checks that every
+excerpt is on its page. A file without ``## p. N`` headings is still loaded as
+free text (tests, scraped media): its citations then carry no page.
 
 For Config C the corpus is *frozen* (committed under ``data/corpus/``); live
 scraping (Phase 1) can later write into the same directory.
@@ -16,12 +27,24 @@ scraping (Phase 1) can later write into the same directory.
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field
 
 CORPUS_DIR = Path(__file__).resolve().parents[2] / "data" / "corpus"
+
+_PAGE_HEADING = re.compile(r"^## p\. (\d+)[ \t]*$", re.MULTILINE)
+
+
+class Excerpt(BaseModel):
+    """A verbatim passage and the PDF page it comes from."""
+
+    model_config = ConfigDict(frozen=True)
+
+    page: int = Field(..., ge=1)
+    text: str = Field(..., min_length=1)
 
 
 class Document(BaseModel):
@@ -33,6 +56,10 @@ class Document(BaseModel):
     text: str = Field(..., min_length=1)
     date: str | None = None
     topics: tuple[str, ...] = Field(default_factory=tuple)
+    url: str | None = None
+    consulted_on: str | None = None
+    sha256: str | None = None
+    excerpts: tuple[Excerpt, ...] = Field(default_factory=tuple)
 
 
 class Chunk(BaseModel):
@@ -43,6 +70,20 @@ class Chunk(BaseModel):
     source: str
     title: str
     text: str
+    topics: tuple[str, ...] = Field(default_factory=tuple)
+    url: str | None = None
+    page: int | None = None
+
+
+def parse_excerpts(body: str) -> tuple[Excerpt, ...]:
+    """Split a body on its ``## p. N`` headings. No heading -> no excerpts."""
+    parts = _PAGE_HEADING.split(body)
+    # split() with one group: [before, page, text, page, text, ...]
+    return tuple(
+        Excerpt(page=int(page), text=" ".join(text.split()))
+        for page, text in zip(parts[1::2], parts[2::2], strict=True)
+        if text.strip()
+    )
 
 
 def _parse_frontmatter(raw: str) -> tuple[dict, str]:
@@ -73,19 +114,19 @@ def load_corpus(directory: Path | None = None) -> list[Document]:
                 text=body,
                 date=str(meta["date"]) if meta.get("date") else None,
                 topics=tuple(meta.get("topics", []) or ()),
+                url=meta.get("url"),
+                consulted_on=str(meta["consulte_le"]) if meta.get("consulte_le") else None,
+                sha256=meta.get("sha256"),
+                excerpts=parse_excerpts(body),
             )
         )
     return documents
 
 
-def chunk_document(doc: Document, *, max_chars: int = 480, overlap: int = 80) -> list[Chunk]:
-    """Split a document into overlapping character windows on paragraph/space breaks."""
-    if overlap >= max_chars:
-        raise ValueError("overlap must be smaller than max_chars")
-    text = doc.text
-    chunks: list[Chunk] = []
+def _windows(text: str, max_chars: int, overlap: int) -> list[str]:
+    """Overlapping character windows, cut on whitespace when possible."""
+    pieces: list[str] = []
     start = 0
-    index = 0
     while start < len(text):
         end = min(start + max_chars, len(text))
         # Prefer to break on whitespace so words aren't split mid-token.
@@ -95,20 +136,35 @@ def chunk_document(doc: Document, *, max_chars: int = 480, overlap: int = 80) ->
                 end = space
         piece = text[start:end].strip()
         if piece:
-            chunks.append(
-                Chunk(
-                    chunk_id=f"{doc.doc_id}:{index}",
-                    doc_id=doc.doc_id,
-                    source=doc.source,
-                    title=doc.title,
-                    text=piece,
-                )
-            )
-            index += 1
+            pieces.append(piece)
         if end >= len(text):
             break
         start = max(end - overlap, start + 1)
-    return chunks
+    return pieces
+
+
+def chunk_document(doc: Document, *, max_chars: int = 480, overlap: int = 80) -> list[Chunk]:
+    """Chunks of a document: one per excerpt (split if longer than ``max_chars``), so that
+    a chunk never mixes two pages; overlapping windows for a document without excerpts."""
+    if overlap >= max_chars:
+        raise ValueError("overlap must be smaller than max_chars")
+    passages = [(e.page, e.text) for e in doc.excerpts] or [(None, doc.text)]
+    pieces = [
+        (page, piece) for page, text in passages for piece in _windows(text, max_chars, overlap)
+    ]
+    return [
+        Chunk(
+            chunk_id=f"{doc.doc_id}:{index}",
+            doc_id=doc.doc_id,
+            source=doc.source,
+            title=doc.title,
+            text=piece,
+            topics=doc.topics,
+            url=doc.url,
+            page=page,
+        )
+        for index, (page, piece) in enumerate(pieces)
+    ]
 
 
 def chunk_corpus(docs: list[Document], **kwargs) -> list[Chunk]:

@@ -22,6 +22,9 @@ class SearchHit:
     source: str
     title: str
     text: str
+    doc_id: str = ""
+    url: str | None = None
+    page: int | None = None
 
 
 def _point_id(chunk_id: str) -> str:
@@ -72,6 +75,9 @@ class VectorStore:
                     "source": chunk.source,
                     "title": chunk.title,
                     "text": chunk.text,
+                    "topics": list(chunk.topics),
+                    "url": chunk.url,
+                    "page": chunk.page,
                 },
             )
             for chunk, vector in zip(chunks, vectors, strict=True)
@@ -80,16 +86,35 @@ class VectorStore:
             self._client.upsert(collection_name=self._collection, points=points)
         return len(points)
 
-    def search(self, query_vector: list[float], *, top_k: int = 5) -> list[SearchHit]:
-        results = self._client.query_points(
-            collection_name=self._collection, query=query_vector, limit=top_k, with_payload=True
+    def search(
+        self, query_vector: list[float], *, top_k: int = 5, topic: str | None = None
+    ) -> list[SearchHit]:
+        """Nearest chunks. ``topic`` keeps the chunks filed under it, plus unfiled ones."""
+        only_topic = None
+        if topic:
+            only_topic = models.Filter(
+                should=[
+                    models.FieldCondition(key="topics", match=models.MatchValue(value=topic)),
+                    models.IsEmptyCondition(is_empty=models.PayloadField(key="topics")),
+                ]
+            )
+        points = self._client.query_points(
+            collection_name=self._collection,
+            query=query_vector,
+            query_filter=only_topic,
+            limit=top_k,
+            with_payload=True,
         ).points
         return [
             SearchHit(
                 score=float(point.score),
-                source=str((point.payload or {}).get("source", "")),
-                title=str((point.payload or {}).get("title", "")),
-                text=str((point.payload or {}).get("text", "")),
+                source=str(payload.get("source", "")),
+                title=str(payload.get("title", "")),
+                text=str(payload.get("text", "")),
+                doc_id=str(payload.get("doc_id", "")),
+                url=payload.get("url"),
+                page=payload.get("page"),
             )
-            for point in results
+            for point in points
+            for payload in [point.payload or {}]
         ]

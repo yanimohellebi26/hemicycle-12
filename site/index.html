@@ -514,7 +514,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 18px; }
     <p class="note" id="routing-note" style="margin-top:10px"></p>
 
     <dl class="facts-2">
-      <div><dt>Ancrage documentaire (RAG)</dt><dd>Corpus gelé de six fiches tirées de rapports publics (COR, Cour des comptes, INSEE et OFCE, RTE et HCC, Conseil constitutionnel, CEVIPOF), découpé et indexé dans Qdrant. Plongements lexicaux par défaut ou <code>multilingual-e5-small</code>, reclassement Cohere facultatif. Les extraits arrivent numérotés dans le prompt et l'agent les cite dans <code>rag_citations</code>.</dd></div>
+      <div><dt>Ancrage documentaire (RAG)</dt><dd>171 extraits recopiés mot pour mot de 18 documents publics (COR, Cour des comptes, Insee, RTE, CRE, Conseil constitutionnel, CEVIPOF, etc.), chacun avec sa page et son URL ; un script les retrouve dans les PDF d'origine. Ils sont indexés dans Qdrant. Plongements lexicaux par défaut ou <code>multilingual-e5-small</code>, reclassement Cohere facultatif. Les extraits arrivent numérotés dans le prompt et l'agent les cite dans <code>rag_citations</code> ; chaque citation est comparée aux extraits fournis, et son URL vient du corpus, jamais du modèle.</dd></div>
       <div><dt>Quatre configurations</dt><dd>A : un seul modèle, douze personas. B : modèles hétérogènes. C : B avec le RAG. D : C avec deux agents affinés. La séance publiée est en B, sans RAG : son champ <code>rag_citations</code> reste vide.</dd></div>
       <div><dt>Traçabilité</dt><dd>Chaque passe écrit un manifeste : empreintes du code et de la population, modèle, hébergeur qui a réellement servi l'appel, jetons et coût. Les réponses manquantes sont gardées à part des bulletins valides.</dd></div>
     </dl>

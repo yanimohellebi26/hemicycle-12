@@ -50,7 +50,6 @@ class Settings(BaseSettings):
     # --- Experiment controls (spec §2.2) ---
     debate_temperature: float = 0.7
     debate_max_tokens: int = 500
-    rag_top_k: int = 5
     # Opt-in 3rd RAG layer (Cohere rerank). Off by default so Config C never
     # spends Cohere credit unless explicitly enabled and a key is present.
     rag_rerank: bool = False
