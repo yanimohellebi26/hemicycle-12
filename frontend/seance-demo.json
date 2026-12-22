@@ -273,13 +273,14 @@
       "round_num": 0,
       "convergence_index": 0.0,
       "shannon_entropy": 0.8166890883150209,
-      "polarization": 0.16666666666666674,
+      "polarization": 0.9722222222222222,
       "votes": {
        "pour": 7,
        "contre": 5,
        "abstention": 0
       },
       "mean_conviction": 9.0,
+      "consensus": 0.5833333333333334,
       "missing_responses": 0,
       "observed_responses": 12,
       "convergence_sample_size": 12
@@ -630,28 +631,30 @@
       "round_num": 0,
       "convergence_index": 0.0,
       "shannon_entropy": 0.8166890883150209,
-      "polarization": 0.16666666666666674,
+      "polarization": 0.9722222222222222,
       "votes": {
        "pour": 7,
        "contre": 5,
        "abstention": 0
       },
       "mean_conviction": 9.0,
+      "consensus": 0.5833333333333334,
       "missing_responses": 0,
       "observed_responses": 12,
       "convergence_sample_size": 12
      },
      {
       "round_num": 1,
-      "convergence_index": -0.4583333333333335,
+      "convergence_index": -0.09494896163322775,
       "shannon_entropy": 0.9798687566511528,
-      "polarization": 1.0000000000000009,
+      "polarization": 0.9722222222222222,
       "votes": {
        "pour": 7,
        "contre": 5,
        "abstention": 0
       },
       "mean_conviction": 9.416666666666666,
+      "consensus": 0.5833333333333334,
       "missing_responses": 0,
       "observed_responses": 12,
       "convergence_sample_size": 12
@@ -1006,43 +1009,46 @@
       "round_num": 0,
       "convergence_index": 0.0,
       "shannon_entropy": 0.8166890883150209,
-      "polarization": 0.16666666666666674,
+      "polarization": 0.9722222222222222,
       "votes": {
        "pour": 7,
        "contre": 5,
        "abstention": 0
       },
       "mean_conviction": 9.0,
+      "consensus": 0.5833333333333334,
       "missing_responses": 0,
       "observed_responses": 12,
       "convergence_sample_size": 12
      },
      {
       "round_num": 1,
-      "convergence_index": -0.4583333333333335,
+      "convergence_index": -0.09494896163322775,
       "shannon_entropy": 0.9798687566511528,
-      "polarization": 1.0000000000000009,
+      "polarization": 0.9722222222222222,
       "votes": {
        "pour": 7,
        "contre": 5,
        "abstention": 0
       },
       "mean_conviction": 9.416666666666666,
+      "consensus": 0.5833333333333334,
       "missing_responses": 0,
       "observed_responses": 12,
       "convergence_sample_size": 12
      },
      {
       "round_num": 2,
-      "convergence_index": -0.5,
+      "convergence_index": -0.11158042942625834,
       "shannon_entropy": 1.0,
-      "polarization": 1.0,
+      "polarization": 0.9722222222222222,
       "votes": {
        "pour": 7,
        "contre": 5,
        "abstention": 0
       },
       "mean_conviction": 9.5,
+      "consensus": 0.5833333333333334,
       "missing_responses": 0,
       "observed_responses": 12,
       "convergence_sample_size": 12

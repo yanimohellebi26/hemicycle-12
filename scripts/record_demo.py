@@ -10,6 +10,11 @@ ou quand aucune API ne répond.
         --hebergeur deepinfra            # L1, 3 tours, 12 commissaires : 36 appels payants
 
 Sans ``--modele``, chaque commissaire garde le modèle de ``config/agents.yaml``.
+
+    uv run python -m scripts.record_demo --recalculer   # aucun appel de modèle
+
+``--recalculer`` relit une séance enregistrée et refait ses mesures avec le code actuel de
+``src/analytics`` ; votes, textes et temps ne changent pas.
 """
 
 from __future__ import annotations
@@ -21,8 +26,10 @@ import time
 from datetime import UTC, datetime
 from pathlib import Path
 
+from src.analytics import compute_metrics
 from src.api.service import DebateService
 from src.config_loader import load_topics
+from src.models.debate import DebateConfig, DebateState, RoundState
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "frontend" / "seance-demo.json"
@@ -60,6 +67,27 @@ async def record(
     }
 
 
+def recompute(data: dict) -> dict:
+    """La même séance, mesures refaites à partir des réponses enregistrées."""
+    state = DebateState(
+        debate_id=data["messages"][0]["debate_id"],
+        config=DebateConfig(topic_id=data["sujet"], question=data["question"]),
+    )
+    messages = []
+    for message in data["messages"]:
+        if message["type"] == "round":
+            state = state.with_round(
+                RoundState.model_validate(message["round"]), converged=message["converged"]
+            )
+            message = message | {"metrics": compute_metrics(state).model_dump(mode="json")}
+        messages.append(message)
+    return data | {"messages": messages}
+
+
+def _write(path: Path, data: dict) -> None:
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n")
+
+
 def build_service(model: str | None, hosts: tuple[str, ...]) -> DebateService:
     from src.config_loader import load_agents, with_model
     from src.router import LiteLLMRouter
@@ -80,12 +108,19 @@ def main() -> None:
     ap.add_argument("--attente-max", type=float, default=300,
                     help="secondes au plus entre deux tours")
     ap.add_argument("--sortie", type=Path, default=OUT)
+    ap.add_argument("--recalculer", action="store_true",
+                    help="refaire les mesures de --sortie, sans appel de modèle")
     args = ap.parse_args()
+
+    if args.recalculer:
+        _write(args.sortie, recompute(json.loads(args.sortie.read_text())))
+        print(f"mesures refaites -> {args.sortie}")
+        return
 
     service = build_service(args.modele, tuple(args.hebergeur))
     data = asyncio.run(record(service, args.sujet, args.tours, timeout_s=args.attente_max))
     data = {"modele": args.modele, "hebergeurs": args.hebergeur, **data}
-    args.sortie.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n")
+    _write(args.sortie, data)
     rounds = [m for m in data["messages"] if m["type"] == "round"]
     valid = sum(len(m["round"]["responses"]) for m in rounds)
     print(f"{len(rounds)} tours, {valid} réponses valides, {data['duree_s']} s -> {args.sortie}")

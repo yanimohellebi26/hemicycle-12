@@ -25,6 +25,7 @@ from itertools import combinations
 
 import numpy as np
 
+from src.analytics.metrics import signed_score
 from src.models.agent_response import AgentResponse, Vote
 from src.models.debate import DebateState
 
@@ -39,12 +40,6 @@ __all__ = [
     "summarize_condition",
     "vote_flows",
 ]
-
-
-def signed_score(response: AgentResponse) -> float:
-    """Score de -1 (contre, conviction 10) à +1 (pour, conviction 10) ; abstention = 0."""
-    sign = {Vote.POUR: 1, Vote.CONTRE: -1, Vote.ABSTENTION: 0}[response.vote]
-    return sign * response.conviction_score / 10
 
 
 def _by_agent(state: DebateState, round_index: int) -> dict[int, AgentResponse]:

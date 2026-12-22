@@ -412,9 +412,9 @@
       const fmt = (v, d = 2) => v == null ? "non calculable" : v.toFixed(d).replace(".", ",");
       const rows = [
         ["Indice de convergence", "convergence_index", fmt(m.convergence_index),
-         "1 − variance des convictions / variance au tour 0 ; négatif : elles s'écartent."],
-        ["Polarisation (Sarle)", "polarization", fmt(m.polarization),
-         "Coefficient de bimodalité des convictions ; au-delà de 0,555, deux paquets."],
+         "1 − variance des opinions (vote et conviction) / variance au tour 0 ; 1 : tous du même avis."],
+        ["Polarisation", "polarization", fmt(m.polarization),
+         "1 : deux camps égaux et convaincus ; 0 : un seul camp."],
         ["Entropie de Shannon", "shannon_entropy", fmt(m.shannon_entropy),
          "Dispersion des convictions (1 à 10), en bits ; 0 si toutes égales."],
         ["Conviction moyenne", "mean_conviction", fmt(m.mean_conviction, 1), "Sur 10."],

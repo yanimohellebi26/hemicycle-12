@@ -14,7 +14,7 @@ from scripts.build_demo_site import (
     STATIC_TAG,
     build,
 )
-from scripts.record_demo import record
+from scripts.record_demo import recompute, record
 from src.api import DebateService, create_app
 from src.config_loader import load_topics
 from src.models.debate import SystemConfig
@@ -56,6 +56,23 @@ async def test_record_keeps_every_broadcast_message_with_elapsed_time():
     assert data["sujet"] == "L1" and data["question"] == load_topics()["L1"]
     assert [a["agent_id"] for a in data["agents"]] == [1, 2, 3]
     json.dumps(data)  # sérialisable tel quel
+
+
+async def test_recompute_only_changes_the_metrics():
+    data = json.loads(json.dumps(await record(DebateService(SplitRouter(), _agents(3)), "L1", 2)))
+    stale = json.loads(json.dumps(data))
+    for message in stale["messages"][:2]:
+        message["metrics"]["rounds"] = []
+    assert json.loads(json.dumps(recompute(stale))) == data
+
+
+def test_published_session_metrics_match_the_code():
+    """La séance en ligne doit être recalculée quand une mesure change."""
+    session = json.loads((FRONTEND / SESSION).read_text())
+    assert json.loads(json.dumps(recompute(session))) == session
+    rounds = [m["metrics"]["rounds"][-1] for m in session["messages"] if m["type"] == "round"]
+    assert len({json.dumps(r["votes"], sort_keys=True) for r in rounds}) == 1  # votes inchangés
+    assert max(r["polarization"] for r in rounds) - min(r["polarization"] for r in rounds) < 0.05
 
 
 def _sources(tmp_path: Path) -> tuple[Path, Path]:

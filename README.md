@@ -9,7 +9,7 @@ citoyens simulés et les résultats des pilotes du mémoire.
 
 Simulation multi-agents de délibération législative et présidentielle française : **12 commissaires IA** (propulsés par 7 providers LLM hétérogènes), chacun ancré par un corpus de rapports institutionnels et économiques français via RAG, débattent et votent (`pour` / `contre` / `abstention`) en tours structurés sur les projets de loi phares de la présidentielle.
 
-Les dynamiques d'opinion et de coalition sont analysées via un cadre mathématique combinant indice de convergence de DeGroot, entropie de Shannon, polarisation bimodale de Sarle et graphe d'influence (PageRank / communautés de Louvain).
+Les dynamiques d'opinion et de coalition sont mesurées à chaque tour : convergence et polarisation des opinions signées (le vote donne le camp, la conviction la distance au neutre), entropie de Shannon des convictions, et graphe des réactions (PageRank, communautés de Louvain).
 
 La même base de code fait aussi débattre des **citoyens simulés** (profils tirés du recensement INSEE, foyers, réseaux, articles de presse) pour mesurer ce que les LLM simulent vraiment de l'électorat français : c'est le sujet du mémoire en cours.
 
@@ -43,6 +43,7 @@ Vercel le reconstruit à chaque push sur `main` (`vercel.json`), sans installer 
 ```bash
 uv run python -m scripts.record_demo --modele openrouter/qwen/qwen3-235b-a22b-2507 \
     --hebergeur deepinfra              # une séance (36 appels payants) -> frontend/seance-demo.json
+uv run python -m scripts.record_demo --recalculer   # mesures d'une séance enregistrée, sans appel
 uv run python scripts/serve.py         # -> http://127.0.0.1:8000/?relecture
 python3 -m scripts.build_demo_site     # -> dist/hemicycle-12/ (présentation, séance, résultats)
 python3 -m http.server -d dist/hemicycle-12 8001   # aperçu local du site
@@ -258,7 +259,7 @@ flowchart LR
     ORCH --> PB["src/agents<br/>prompts parlementaires"]
     PB --> RT["src/router (LiteLLM)<br/>OpenAI, Anthropic, Gemini / Vertex,<br/>Mistral, DeepSeek, Groq, OpenRouter"]
     RT --> ORCH
-    ORCH --> AN["src/analytics<br/>DeGroot, Shannon, Sarle,<br/>PageRank, Louvain"]
+    ORCH --> AN["src/analytics<br/>convergence, polarisation,<br/>entropie, PageRank, Louvain"]
     ORCH --> DB[("PostgreSQL<br/>src/persistence")]
     AN --> API["src/api (FastAPI)<br/>REST + WebSocket"]
     DB --> API

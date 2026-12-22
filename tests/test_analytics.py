@@ -1,7 +1,6 @@
 """Tests for the analytics engine (spec §8): influence graph, polarization, flips."""
 
 from src.analytics import (
-    bimodality_coefficient,
     build_influence_graph,
     compute_metrics,
     flip_rate_by_agent,
@@ -21,20 +20,6 @@ def _r(agent_id, conviction, vote, targets=(), *, round_num=0):
         target_agents=list(targets),
         vote=vote,
     )
-
-
-class TestBimodality:
-    def test_consensus_is_low(self):
-        # All convictions equal -> no spread -> 0.
-        assert bimodality_coefficient([7] * 12) == 0.0
-
-    def test_two_camps_is_high(self):
-        # Clear two-camp split (low vs high) -> bimodal -> BC above the 0.555 line.
-        values = [1, 1, 1, 1, 1, 1, 10, 10, 10, 10, 10, 10]
-        assert bimodality_coefficient(values) > 0.555
-
-    def test_too_few_points(self):
-        assert bimodality_coefficient([1, 10]) == 0.0
 
 
 class TestInfluenceGraph:
@@ -94,6 +79,47 @@ class TestFlipRate:
         flips = flip_rate_by_agent(state)
         assert flips[1] == 1.0  # changed on both transitions
         assert flips[2] == 0.0  # never changed
+
+
+def _debate(*rounds):
+    """State from rounds given as [(vote, conviction), ...], agents numbered from 1."""
+    state = DebateState(debate_id="d", config=DebateConfig(topic_id="L1", question="q"))
+    for n, answers in enumerate(rounds):
+        responses = tuple(_r(i, c, v, round_num=n) for i, (v, c) in enumerate(answers, start=1))
+        state = state.with_round(RoundState(round_num=n, responses=responses))
+    return state
+
+
+class TestSignedOpinions:
+    """Convergence and polarization follow the votes, not the convictions alone."""
+
+    def test_even_split_at_equal_conviction_is_fully_polarized(self):
+        metrics = compute_metrics(_debate([(Vote.POUR, 9)] * 6 + [(Vote.CONTRE, 9)] * 6)).rounds[0]
+        assert metrics.polarization == 1.0
+        assert metrics.consensus == 0.5
+
+    def test_identical_votes_are_a_consensus_without_polarization(self):
+        same = [(Vote.CONTRE, 9)] * 12
+        metrics = compute_metrics(_debate(same, same)).rounds[-1]
+        assert metrics.polarization == 0.0
+        assert metrics.consensus == 1.0
+        assert metrics.convergence_index == 1.0
+
+    def test_measures_stay_put_when_votes_do(self):
+        # Published session: 7 for and 5 against at every round, convictions going from
+        # 9 to a mix of 9 and 10. On convictions alone, polarization went from 0.17 to 1.
+        start = [(Vote.POUR, 9)] * 7 + [(Vote.CONTRE, 9)] * 5
+        end = [(Vote.POUR, 9)] * 4 + [(Vote.POUR, 10)] * 3 + [(Vote.CONTRE, 10)] * 5
+        first, last = compute_metrics(_debate(start, end)).rounds
+        assert last.polarization == first.polarization
+        assert abs(last.convergence_index) < 0.2
+
+    def test_joining_the_other_camp_converges(self):
+        start = [(Vote.POUR, 9)] * 6 + [(Vote.CONTRE, 9)] * 6
+        end = [(Vote.POUR, 9)] * 11 + [(Vote.CONTRE, 9)]
+        first, last = compute_metrics(_debate(start, end)).rounds
+        assert last.convergence_index > 0.5
+        assert last.polarization < first.polarization
 
 
 class TestComputeMetrics:

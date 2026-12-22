@@ -622,7 +622,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 18px; }
           <li><a class="box" href="https://github.com/yanimohellebi26/hemicycle-12/tree/main/config"><b>Configuration</b><span>12 commissaires et 5 projets de loi en YAML</span><span class="path">config/</span></a></li>
           <li><a class="box" href="https://github.com/yanimohellebi26/hemicycle-12/blob/main/src/orchestrator/debate.py"><b>Orchestrateur</b><span>tours, votes, réactions ; contrat validé, une relance</span><span class="path">src/orchestrator/</span></a></li>
           <li><a class="box" href="https://github.com/yanimohellebi26/hemicycle-12/blob/main/src/router/litellm_router.py"><b>Routeur LiteLLM</b><span>7 fournisseurs, essais et repli par commissaire</span><span class="path">src/router/</span></a></li>
-          <li><a class="box" href="https://github.com/yanimohellebi26/hemicycle-12/tree/main/src/analytics"><b>Analyse</b><span>DeGroot, Shannon, Sarle, PageRank, Louvain</span><span class="path">src/analytics/</span></a></li>
+          <li><a class="box" href="https://github.com/yanimohellebi26/hemicycle-12/tree/main/src/analytics"><b>Analyse</b><span>convergence, polarisation, entropie, PageRank, Louvain</span><span class="path">src/analytics/</span></a></li>
           <li><a class="box" href="https://github.com/yanimohellebi26/hemicycle-12/tree/main/src/api"><b>API FastAPI</b><span>REST, WebSocket tour par tour, PostgreSQL</span><span class="path">src/api/</span></a></li>
           <li><a class="box" href="https://github.com/yanimohellebi26/hemicycle-12/tree/main/frontend"><b>Pages D3</b><span>séance en direct, tableau de bord</span><span class="path">frontend/</span></a></li>
         </ol>
@@ -1083,9 +1083,9 @@ function initRounds() {
   const pts = R().map(m => m.metrics.rounds.at(-1));
   const labels = R().map(m => `Tour ${m.round_num}`);
   const MINIS = [
-    ["Indice de convergence", "convergence_index", [-1, 1], "1 − variance des convictions / variance au tour 0. Négatif : les convictions s'écartent plus qu'au départ."],
-    ["Polarisation (coefficient de Sarle)", "polarization", [0, 1], "Bimodalité des convictions. Au-delà de 0,555, elles forment deux paquets : ici 9 et 10."],
-    ["Entropie de Shannon", "shannon_entropy", [0, 2], "Dispersion des convictions, en bits. 0 si tous déclarent la même."],
+    ["Indice de convergence", "convergence_index", [-1, 1], "1 − variance des opinions / variance au tour 0, l'opinion allant de −1 (contre, 10/10) à +1 (pour, 10/10). 0 : autant d'écart qu'au départ ; 1 : tous du même avis."],
+    ["Polarisation", "polarization", [0, 1], "4 × part des pour × part des contre × écart entre les deux camps. 1 : deux camps égaux et convaincus ; 0 : un seul camp."],
+    ["Entropie de Shannon", "shannon_entropy", [0, 2], "Dispersion des convictions de 1 à 10, quel que soit le vote, en bits. 0 si tous déclarent la même."],
   ];
   for (const [title, key, dom, def] of MINIS) {
     const box = el("div", { class: "mini" }, el("h3", { text: title }), el("p", { text: def }));
@@ -1145,7 +1145,7 @@ function initJson() {
   }
   $("#json-uses").replaceChildren(
     el("li", {}, el("b", { text: "target_agents" }), ` : ${r.target_agents.map(t => `n° ${t}`).join(" et ")}, soit ${r.target_agents.length} flèches du graphe des réactions.`),
-    el("li", {}, el("b", { text: "conviction_score" }), " : la donnée des mesures de convergence, d'entropie et de polarisation."),
+    el("li", {}, el("b", { text: "conviction_score" }), " : avec le vote, l'opinion signée des mesures de convergence et de polarisation ; seule, la donnée de l'entropie."),
     el("li", {}, el("b", { text: "vote" }), " et ", el("b", { text: "position_changed" }), " : le scrutin et les changements d'avis, tour par tour."));
 }
 function initRouting() {

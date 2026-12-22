@@ -17,7 +17,12 @@ from src.analytics.influence import (
     influence_centrality,
     most_influential,
 )
-from src.analytics.metrics import bimodality_coefficient, convergence_index, shannon_entropy
+from src.analytics.metrics import (
+    convergence_index,
+    polarization_index,
+    shannon_entropy,
+    signed_score,
+)
 from src.models.agent_response import Vote
 from src.models.debate import DebateState
 
@@ -31,6 +36,9 @@ class RoundMetrics(BaseModel):
     polarization: float
     votes: dict[str, int]
     mean_conviction: float
+    # Share of the answers held by the larger of the two sides: 1.0 = consensus.
+    # None in metrics stored before December 2026.
+    consensus: float | None = None
     missing_responses: int = 0
     observed_responses: int = 0
     convergence_sample_size: int = 0
@@ -68,13 +76,13 @@ def flip_rate_by_agent(state: DebateState) -> dict[int, float | None]:
 
 def compute_metrics(state: DebateState) -> DebateMetrics:
     """Full metric bundle for one debate."""
-    baseline = {r.agent_id: r.conviction_score for r in state.rounds[0].responses} if state.rounds else {}
+    baseline = {r.agent_id: signed_score(r) for r in state.rounds[0].responses} if state.rounds else {}
 
     round_metrics: list[RoundMetrics] = []
     for rs in state.rounds:
         vt = rs.conviction_vector()
         tally = rs.vote_tally()
-        current = {r.agent_id: r.conviction_score for r in rs.responses}
+        current = {r.agent_id: signed_score(r) for r in rs.responses}
         matched = sorted(baseline.keys() & current.keys())
         round_metrics.append(
             RoundMetrics(
@@ -83,9 +91,10 @@ def compute_metrics(state: DebateState) -> DebateMetrics:
                     [baseline[i] for i in matched], [current[i] for i in matched]
                 ) if len(matched) >= 2 else None,
                 shannon_entropy=shannon_entropy(vt),
-                polarization=bimodality_coefficient(vt),
+                polarization=polarization_index(list(current.values())),
                 votes={v.value: c for v, c in tally.items()},
                 mean_conviction=(sum(vt) / len(vt)) if vt else 0.0,
+                consensus=max(tally[Vote.POUR], tally[Vote.CONTRE]) / len(vt) if vt else None,
                 missing_responses=len(rs.failures),
                 observed_responses=len(rs.responses),
                 convergence_sample_size=len(matched),
