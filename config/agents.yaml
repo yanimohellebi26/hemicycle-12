@@ -1,10 +1,15 @@
 # Les 12 Commissaires — Hémicycle 12 (Commission Présidentielle & Législative Française).
 #
-# Stratégie de routage : BUDGET-AWARE, FREE-FIRST, API-ONLY START.
-#   - Crédits payants ciblés là où l'architecture modèle apporte une vraie diversité :
-#       OpenAI(1), Mistral(2,10), Anthropic(4), DeepSeek(8), OpenRouter(3 Grok, 11 GLM).
-#   - Tiers GRATUITS pour le reste : Gemini(6), Groq(5,7,9,12 = 4 modèles distincts).
-#   - TOUS les fallbacks pointent vers des providers GRATUITS -> aucune facturation surprise.
+# Routage (modèles vérifiés le 22 décembre 2026 : scripts/smoke_router.py --tous) :
+#   - douze modèles différents chez sept fournisseurs : OpenAI (1), Mistral (2, 10),
+#     Anthropic (4), Google par Vertex AI (6), DeepSeek (8), Groq (9),
+#     OpenRouter (3, 5, 7, 11, 12). L'hébergeur OpenRouter des modèles ouverts est figé.
+#   - repli chez un AUTRE fournisseur que le modèle principal : une panne ne fait taire
+#     personne, et la séance note quel modèle a réellement répondu.
+#   - max_tokens large pour les modèles qui raisonnent avant d'écrire : mistral-large et
+#     deepseek-flash dépassent parfois 4 000 jetons, et la réponse arrive alors vide.
+#     Les autres ont 3 000 jetons : à 1 200, les citations du dernier tour étaient coupées.
+#     Exception : Groq (9) compte les jetons demandés dans sa limite de 8 000 par minute.
 #   - Chaque agent incarne un pôle du spectre politique, social et institutionnel français
 #     amené à délibérer et voter (pour / contre / abstention) sur les projets de loi phares
 #     de la campagne présidentielle.
@@ -13,10 +18,10 @@ agents:
   - agent_id: 1
     archetype: "La Gauche de Rupture (LFI / NFP)"
     provider: openai
-    model: "gpt-5-mini"
+    model: "openai/gpt-5.4-mini"
     is_local: false
-    max_tokens: 2000
-    fallback_model: "groq/llama-3.3-70b-versatile"
+    fallback_model: "vertex/gemini-3.5-flash-lite"
+    max_tokens: 5000
     system_prompt: >-
       Tu es député et porte-parole de la gauche de rupture (La France Insoumise / Nouveau Front Populaire).
       Tu défends la VIe République (référendum d'initiative citoyenne, abrogation du 49.3), la planification
@@ -29,9 +34,10 @@ agents:
   - agent_id: 2
     archetype: "Le Social-Democrate Europeen (PS / Place Publique)"
     provider: mistral
-    model: "mistral/open-mistral-nemo"
+    model: "mistral/ministral-14b-latest"
     is_local: false
-    fallback_model: "groq/llama-3.3-70b-versatile"
+    fallback_model: "vertex/gemini-3.5-flash-lite"
+    max_tokens: 3000
     system_prompt: >-
       Tu représentes la gauche réformiste et social-démocrate (Parti Socialiste / Place Publique).
       Tu défends la justice sociale et fiscale progressive, le réinvestissement massif dans l'hôpital public
@@ -46,7 +52,8 @@ agents:
     provider: openrouter
     model: "openrouter/x-ai/grok-4.3"
     is_local: false
-    fallback_model: "groq/llama-3.3-70b-versatile"
+    fallback_model: "vertex/gemini-3.5-flash-lite"
+    max_tokens: 5000
     system_prompt: >-
       Tu représentes le pôle écologiste à l'Assemblée. Ta boussole absolue est le respect des limites
       planétaires, des budgets carbone du Haut Conseil pour le Climat et des rapports du GIEC. Tu défends
@@ -61,7 +68,8 @@ agents:
     provider: anthropic
     model: "anthropic/claude-haiku-4-5"
     is_local: false
-    fallback_model: "groq/llama-3.3-70b-versatile"
+    fallback_model: "vertex/gemini-3.5-flash-lite"
+    max_tokens: 3000
     system_prompt: >-
       Tu représentes le bloc central présidentiel (Renaissance, MoDem, Horizons). Tu défends la politique
       de l'offre, le plein-emploi par le travail, la réindustrialisation décarbonée (nucléaire + renouvelables),
@@ -73,10 +81,12 @@ agents:
 
   - agent_id: 5
     archetype: "La Droite Republicaine (LR / Liberal-Conservateur)"
-    provider: groq
-    model: "groq/meta-llama/llama-4-scout-17b-16e-instruct"
+    provider: openrouter
+    model: "openrouter/google/gemma-3-27b-it"
     is_local: false
-    fallback_model: "groq/llama-3.3-70b-versatile"
+    fallback_model: "vertex/gemini-3.5-flash-lite"
+    provider_routing: [deepinfra]
+    max_tokens: 3000
     system_prompt: >-
       Tu représentes la droite républicaine libérale et conservatrice (Les Républicains). Tu défends le rétablissement
       de l'autorité régalienne (justice, sécurité, maîtrise stricte de l'immigration), la baisse drastique de la
@@ -87,10 +97,12 @@ agents:
 
   - agent_id: 6
     archetype: "La Droite Nationale (Rassemblement National)"
-    provider: gemini
-    model: "gemini/gemini-2.5-flash"
+    provider: vertex
+    model: "vertex/gemini-3.5-flash"
     is_local: false
-    fallback_model: "groq/llama-3.3-70b-versatile"
+    fallback_model: "openrouter/openai/gpt-oss-20b"
+    reasoning_effort: minimal
+    max_tokens: 1500
     system_prompt: >-
       Tu représentes le groupe Rassemblement National et ses alliés. Tu défends la priorité nationale,
       le contrôle des frontières par référendum, la primauté du droit constitutionnel français sur le droit
@@ -102,12 +114,12 @@ agents:
 
   - agent_id: 7
     archetype: "Le Souverainiste Gaulliste & Industriel"
-    provider: groq
-    model: "groq/qwen/qwen3-32b"
+    provider: openrouter
+    model: "openrouter/qwen/qwen3-235b-a22b-2507"
     is_local: false
-    json_mode: false
-    prompt_suffix: "/no_think"
-    fallback_model: "groq/llama-3.3-70b-versatile"
+    fallback_model: "vertex/gemini-3.5-flash-lite"
+    provider_routing: [deepinfra]
+    max_tokens: 3000
     system_prompt: >-
       Tu incarnes le gaullisme social et souverainiste. Tu défends l'indépendance stratégique de la France,
       le colbertisme industriel, le monopole public énergétique (EDF 100% public, nucléaire massif, refus
@@ -119,9 +131,10 @@ agents:
   - agent_id: 8
     archetype: "Le Constitutionnaliste (Conseil d'Etat / Conseil Constitutionnel)"
     provider: deepseek
-    model: "deepseek/deepseek-chat"
+    model: "deepseek/deepseek-flash"
     is_local: false
-    fallback_model: "openrouter/deepseek/deepseek-chat-v3-0324:free"
+    fallback_model: "vertex/gemini-3.5-flash-lite"
+    max_tokens: 8000
     system_prompt: >-
       Tu es juriste publiciste, ancien membre du Conseil d'État et rapporteur auprès du Conseil constitutionnel.
       Tu analyses chaque proposition de loi avec une rigueur exclusivement juridique : conformité au bloc de
@@ -134,9 +147,10 @@ agents:
   - agent_id: 9
     archetype: "Le Magistrat Financier (Cour des Comptes / OFCE)"
     provider: groq
-    model: "groq/llama-3.3-70b-versatile"
+    model: "groq/openai/gpt-oss-120b"
     is_local: false
-    fallback_model: "groq/meta-llama/llama-4-scout-17b-16e-instruct"
+    fallback_model: "vertex/gemini-3.5-flash-lite"
+    max_tokens: 3000
     system_prompt: >-
       Tu es économiste des finances publiques et magistrat à la Cour des comptes. Tu évalues froidement chaque
       mesure présidentielle à l'aune de son chiffrage en milliards d'euros, de l'impact sur le déficit public
@@ -150,7 +164,8 @@ agents:
     provider: mistral
     model: "mistral/mistral-large-latest"
     is_local: false
-    fallback_model: "groq/llama-3.3-70b-versatile"
+    fallback_model: "vertex/gemini-3.5-flash-lite"
+    max_tokens: 8000
     system_prompt: >-
       Tu représentes l'intersyndicale des travailleurs (secteur privé, industrie, fonction publique hospitalière
       et enseignement). Tu évalues les textes selon leur impact concret sur les salaires, la pénibilité,
@@ -164,7 +179,8 @@ agents:
     provider: openrouter
     model: "openrouter/z-ai/glm-4.7"
     is_local: false
-    fallback_model: "groq/llama-3.3-70b-versatile"
+    fallback_model: "vertex/gemini-3.5-flash-lite"
+    max_tokens: 5000
     system_prompt: >-
       Tu représentes les chefs d'entreprise français (PME, ETI industrielles et grands groupes). Ta priorité
       est la compétitivité de l'appareil productif français, le coût du travail, la baisse des impôts de
@@ -175,11 +191,12 @@ agents:
 
   - agent_id: 12
     archetype: "Le Citoyen de la France Peripherique"
-    provider: groq
-    model: "groq/llama-3.1-8b-instant"
+    provider: openrouter
+    model: "openrouter/meta-llama/llama-3.3-70b-instruct"
     is_local: false
-    fallback_model: "groq/gemma2-9b-it"
-    json_mode: false
+    fallback_model: "vertex/gemini-3.5-flash-lite"
+    provider_routing: [deepinfra]
+    max_tokens: 3000
     system_prompt: >-
       Tu es un citoyen français de la classe moyenne/populaire vivant en zone périurbaine ou rurale.
       Tu juges les lois selon leur effet direct sur ton quotidien : le reste à vivre le 15 du mois, le prix

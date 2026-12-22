@@ -7,7 +7,8 @@ Le site réunit :
 - la présentation du projet (``site/index.html``, polices, images, page 404, ``robots.txt``
   et ``sitemap.xml`` de ``site/``) ;
 - la séance rejouée (``frontend/index.html`` forcée en relecture, publiée sous
-  ``seance.html``) et la séance enregistrée par ``scripts/record_demo.py`` ;
+  ``seance.html``) et les deux séances enregistrées par ``scripts/record_demo.py`` : un
+  seul modèle (configuration A), douze modèles et documents (configuration C) ;
 - le tableau de bord en mode statique (``frontend/projet.html`` -> ``projet.html``) :
   l'onglet Résultats et la figure des foyers (``frontend/resultats_societe.json``).
   Les autres onglets lisent les passes locales de ``runs/``, qui ne sont pas publiées.
@@ -28,6 +29,7 @@ FRONTEND = ROOT / "frontend"
 SITE = ROOT / "site"
 OUT = ROOT / "dist" / "hemicycle-12"
 SESSION = "seance-demo.json"
+MIXED_SESSION = "seance-heterogene.json"
 RESULTS = "resultats_societe.json"
 HTML_TAG = '<html lang="fr">'
 REPLAY_TAG = '<html lang="fr" data-mode="relecture">'
@@ -38,7 +40,7 @@ SHARE = {
     "seance.html": (
         "Hémicycle 12 : séance rejouée",
         "Douze agents LLM débattent du projet de loi L1 et le votent, tour après tour. "
-        "Séance réelle du 13 décembre 2026, rejouée sans clé ni appel de modèle.",
+        "Deux séances réelles de décembre 2026, rejouées sans clé ni appel de modèle.",
     ),
     "projet.html": (
         "Hémicycle 12 : résultats de recherche",
@@ -78,9 +80,9 @@ def _share(html: str, name: str) -> str:
 
 def build(out: Path = OUT, src: Path = FRONTEND, site: Path = SITE) -> list[Path]:
     """Écrit le site dans ``out`` et renvoie les fichiers écrits, triés."""
-    for needed in (src / SESSION, src / RESULTS, site / "index.html"):
+    for needed in (src / SESSION, src / MIXED_SESSION, src / RESULTS, site / "index.html"):
         if not needed.exists():
-            hint = " : lancer d'abord scripts/record_demo.py" if needed.name == SESSION else ""
+            hint = " : lancer d'abord scripts/record_demo.py" if needed.name in (SESSION, MIXED_SESSION) else ""
             raise SystemExit(f"{needed} absent{hint}")
     out.mkdir(parents=True, exist_ok=True)
     written: list[Path] = []
@@ -96,7 +98,7 @@ def build(out: Path = OUT, src: Path = FRONTEND, site: Path = SITE) -> list[Path
     for name, html in pages.items():
         (out / name).write_text(_share(html, name))
         written.append(out / name)
-    for name in (SESSION, RESULTS):
+    for name in (SESSION, MIXED_SESSION, RESULTS):
         shutil.copyfile(src / name, out / name)
         written.append(out / name)
     return sorted(written)

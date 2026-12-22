@@ -3,7 +3,7 @@
 [![CI](https://github.com/yanimohellebi26/hemicycle-12/actions/workflows/ci.yml/badge.svg)](https://github.com/yanimohellebi26/hemicycle-12/actions/workflows/ci.yml)
 
 **Démo en ligne : [hemicycle-12.vercel.app](https://hemicycle-12.vercel.app)**, sans clé ni
-installation : une séance réelle rejouée, le graphe de qui réagit à qui, les mesures tour par
+installation : deux séances réelles rejouées, le graphe de qui réagit à qui, les mesures tour par
 tour, le moteur agentique (routeur LiteLLM, repli, contrat JSON, RAG), la société de 100
 citoyens simulés et les résultats des pilotes du mémoire.
 
@@ -31,18 +31,33 @@ uv run python scripts/serve.py --modele openrouter/qwen/qwen3-235b-a22b-2507 --h
 
 **Relecture sans clé et site de démo.** La page de séance sait aussi rejouer une séance
 réelle enregistrée, sans API ni appel de modèle : avec `?relecture`, quand aucune API ne
-répond, ou sur le site statique. La séance publiée a été enregistrée le 13 décembre 2026
-(L1, 3 tours, même modèle et même hébergeur que ci-dessus, 36 réponses valides sur 36,
-3 min 37 s, 7 pour et 5 contre à chaque tour). Le site réunit une page de présentation
+répond, ou sur le site statique. Deux séances sont publiées, sur L1 et en 3 tours :
+
+| Séance | Configuration | Réponses valides | Durée | Scrutin final |
+| --- | --- | --- | --- | --- |
+| 22 décembre 2026 | C : les 12 modèles de `config/agents.yaml` et le corpus documentaire | 35 sur 36, aucun repli | 3 min 29 s | 3 pour, 7 contre, 1 abstention |
+| 13 décembre 2026 | A : Qwen3-235B pour les 12 commissaires, sans document | 36 sur 36 | 3 min 37 s | 7 pour, 5 contre |
+
+Dans la séance C, 56 citations sur 57 sont retrouvées mot pour mot dans les extraits fournis ;
+elle a coûté 0,15 $. Les deux séances diffèrent par les modèles et par les documents, et chacune
+n'est publiée qu'en un exemplaire : leur écart ne mesure donc l'effet ni des uns ni des autres. La
+réponse manquante est celle du n° 12 (Llama 3.3 70B), qui a omis son vote au dernier tour, même
+après une relance. Deux essais complets avaient précédé cette séance, écartés pour un défaut de
+réglage : un modèle de repli avait répondu dans l'un (scrutin final 6 pour, 6 contre), une
+réponse avait été coupée par une limite de jetons dans l'autre (3 pour, 7 contre, 1 abstention).
+
+Le site réunit une page de présentation
 (`site/` : séance, graphe des réactions, moteur agentique, société simulée, résultats,
-méthode et architecture), cette séance (`seance.html`) et l'onglet Résultats du tableau de
+méthode et architecture), ces séances (`seance.html`) et l'onglet Résultats du tableau de
 bord (`projet.html`, en mode statique : les autres onglets lisent `runs/`, qui n'est pas
 publié).
 Vercel le reconstruit à chaque push sur `main` (`vercel.json`), sans installer de dépendance.
 
 ```bash
 uv run python -m scripts.record_demo --modele openrouter/qwen/qwen3-235b-a22b-2507 \
-    --hebergeur deepinfra              # une séance (36 appels payants) -> frontend/seance-demo.json
+    --hebergeur deepinfra              # séance A (36 appels payants) -> frontend/seance-demo.json
+uv run python -m scripts.record_demo --rag --sans-repli \
+    --sortie frontend/seance-heterogene.json   # séance C (36 appels payants, 7 fournisseurs)
 uv run python -m scripts.record_demo --recalculer   # mesures d'une séance enregistrée, sans appel
 uv run python scripts/serve.py         # -> http://127.0.0.1:8000/?relecture
 python3 -m scripts.build_demo_site     # -> dist/hemicycle-12/ (présentation, séance, résultats)
@@ -59,7 +74,8 @@ Recalculés le 10 décembre 2026 à partir des données sources, sans nouvel app
 Les passes LLM sont conservées localement dans `runs/` (hors dépôt). Un seul tirage par
 modèle, température 0,7 : ce sont des résultats de pilote, à confirmer.
 
-1. **Les modèles devinent l'électeur, ils ne le simulent pas.** Projet de loi immigration
+1. **Le modèle ne devine pas le vote avec le profil seul : il le déduit d'une opinion voisine
+   ajoutée au profil.** Projet de loi immigration
    (L3), 100 citoyens, Llama 3.3 70B : **35 %** de « pour » avec le profil seul, **71 %**
    quand on ajoute le vote de 2022 et des opinions tirées selon les sondages de son
    électorat (Français : 77 %). Sans les deux opinions sur l'immigration, il retombe à
@@ -71,8 +87,10 @@ modèle, température 0,7 : ce sont des résultats de pilote, à confirmer.
    (Baromètre d'opinion de la DREES 2025, 4 002 personnes, pondéré), l'accord avec « Il y
    a trop d'immigrés » est de **70 %** chez les propriétaires (n = 917) et de **65 %** chez
    les locataires HLM (n = 336), soit 5 points. Les questions diffèrent (vote sur un projet
-   de loi contre accord avec une opinion) ; l'audit en cours posera aux agents les
-   questions exactes du baromètre.
+   de loi contre accord avec une opinion) ; un audit posera à des modèles ouverts
+   les questions exactes du baromètre, sur le profil de vrais répondants. Son
+   [protocole](PROTOCOLE_AUDIT_DREES.md), son script et ses références sans modèle de
+   langage sont prêts ; les passes n'ont pas encore été lancées.
 
 Détails, limites et autres résultats : [BILAN_ET_ORIENTATIONS.md](BILAN_ET_ORIENTATIONS.md)
 et [QUESTIONS_DE_RECHERCHE.md](QUESTIONS_DE_RECHERCHE.md).
@@ -124,18 +142,18 @@ Voir [le protocole proposé](RESEARCH_DESIGN.md).
 
 | # | Archétype | Modèle principal | Rôle dans la Commission |
 |---|-----------|------------------|-------------------------|
-| 1 | **La Gauche de Rupture (LFI / NFP)** | `gpt-5-mini` | VIe République, planification écologique, retraite à 60 ans, ISF climatique |
-| 2 | **Le Social-Démocrate Européen (PS / Place Publique)** | `mistral/open-mistral-nemo` | Justice fiscale, services publics, dialogue social, souveraineté européenne |
+| 1 | **La Gauche de Rupture (LFI / NFP)** | `openai/gpt-5.4-mini` | VIe République, planification écologique, retraite à 60 ans, ISF climatique |
+| 2 | **Le Social-Démocrate Européen (PS / Place Publique)** | `mistral/ministral-14b-latest` | Justice fiscale, services publics, dialogue social, souveraineté européenne |
 | 3 | **L'Écologiste Politique (Les Écologistes)** | `openrouter/x-ai/grok-4.3` | Budgets carbone HCC/GIEC, sobriété, rénovation thermique, éco-conditionnalité |
 | 4 | **Le Bloc Central Présidentiel (Renaissance / MoDem / Horizons)** | `anthropic/claude-haiku-4-5` | Politique de l'offre, plein-emploi, réindustrialisation décarbonée, maîtrise budgétaire |
-| 5 | **La Droite Républicaine (LR)** | `groq/meta-llama/llama-4-scout-17b-16e-instruct` | Autorité régalienne, baisse des charges et dépenses, valeur travail, nucléaire |
-| 6 | **La Droite Nationale (Rassemblement National)** | `gemini/gemini-2.5-flash` | Priorité nationale, référendum immigration, TVA énergie, France périphérique |
-| 7 | **Le Souverainiste Gaulliste & Industriel** | `groq/qwen/qwen3-32b` | Indépendance stratégique, colbertisme, EDF 100% public, sortie du marché européen de l'électricité |
-| 8 | **Le Constitutionnaliste (Conseil d'État / Conseil Constitutionnel)** | `deepseek/deepseek-chat` | Conformité au bloc de constitutionnalité (DDHC 1789, Préambule 1946, art. 11/89) et droit européen |
-| 9 | **Le Magistrat Financier (Cour des Comptes / OFCE)** | `groq/llama-3.3-70b-versatile` | Chiffrage en Md€, déficit public, trajectoire de dette (113 % PIB), multiplicateurs INSEE/OFCE |
+| 5 | **La Droite Républicaine (LR)** | `openrouter/google/gemma-3-27b-it` | Autorité régalienne, baisse des charges et dépenses, valeur travail, nucléaire |
+| 6 | **La Droite Nationale (Rassemblement National)** | `vertex/gemini-3.5-flash` | Priorité nationale, référendum immigration, TVA énergie, France périphérique |
+| 7 | **Le Souverainiste Gaulliste & Industriel** | `openrouter/qwen/qwen3-235b-a22b-2507` | Indépendance stratégique, colbertisme, EDF 100% public, sortie du marché européen de l'électricité |
+| 8 | **Le Constitutionnaliste (Conseil d'État / Conseil Constitutionnel)** | `deepseek/deepseek-flash` | Conformité au bloc de constitutionnalité (DDHC 1789, Préambule 1946, art. 11/89) et droit européen |
+| 9 | **Le Magistrat Financier (Cour des Comptes / OFCE)** | `groq/openai/gpt-oss-120b` | Chiffrage en Md€, déficit public, trajectoire de dette (113 % PIB), multiplicateurs INSEE/OFCE |
 | 10 | **Le Syndicaliste (Intersyndicale Salariés & Services Publics)** | `mistral/mistral-large-latest` | Pénibilité, salaires, cotisations sociales par répartition, conditions de travail |
 | 11 | **Le Représentant Patronal (MEDEF / CPME)** | `openrouter/z-ai/glm-4.7` | Compétitivité des PME/ETI, coût du travail, fiscalité de production, stabilité normative |
-| 12 | **Le Citoyen de la France Périphérique** | `groq/llama-3.1-8b-instant` | Reste à vivre, prix du carburant et de l'électricité, déserts médicaux, défiance politique |
+| 12 | **Le Citoyen de la France Périphérique** | `openrouter/meta-llama/llama-3.3-70b-instruct` | Reste à vivre, prix du carburant et de l'électricité, déserts médicaux, défiance politique |
 
 ---
 
@@ -171,8 +189,9 @@ uv run python scripts/smoke_debate.py --modele openrouter/qwen/qwen3-235b-a22b-2
 uv run python scripts/serve.py   # -> http://127.0.0.1:8000
 ```
 
-Sans `--modele`, `smoke_debate.py` utilise les modèles Groq de `config/agents.yaml` ; au
-10 décembre 2026, Groq les refuse (`model_not_found`). `--modele` fait jouer les
+Sans `--modele`, chaque commissaire utilise son modèle de `config/agents.yaml`, ce qui demande
+une clé pour chacun des sept fournisseurs ; `uv run python -m scripts.smoke_router --tous
+--replis` vérifie que les douze modèles et leurs replis répondent. `--modele` fait jouer les
 commissaires choisis par un seul modèle, sans repli (persona et RAG inchangés) : le débat
 ci-dessus fait 6 appels. `scripts/serve.py` accepte les mêmes options `--modele` et
 `--hebergeur` pour faire jouer les 12 commissaires de la séance en direct par un seul modèle.
@@ -183,12 +202,12 @@ par exemple `.venv/bin/python scripts/serve.py` ou `.venv/bin/uvicorn src.api.ap
 ### Tests
 
 ```bash
-uv run pytest                      # 212 tests, moins d'une minute, sans clé API
+uv run pytest                      # 259 tests, moins d'une minute, sans clé API
 docker compose up -d postgres      # facultatif : active les 8 tests de persistance
 ```
 
 Sans PostgreSQL joignable, les 8 tests de `tests/test_persistence.py` sont ignorés
-(`skipped`) et les 204 autres doivent passer. Le corpus RAG (`data/corpus/`) est
+(`skipped`) et les 251 autres doivent passer. Le corpus RAG (`data/corpus/`) est
 versionné ; les autres données (`data/insee`, médias) ne le sont pas.
 
 ### Corpus documentaire (RAG)

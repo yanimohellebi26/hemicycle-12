@@ -2,10 +2,10 @@
 
 Runs many real debates back-to-back, writing one JSON per run plus an aggregate
 ``summary.csv`` (one row per run) ready for statistical analysis. This is
-network-bound and spends real LLM credit, so it defaults to the FREE Groq agents
-(5, 7, 9). Widen ``--agents`` only when you mean to spend.
+network-bound and spends real LLM credit, so it defaults to three cheap open models
+(agents 5, 7, 9). Widen ``--agents`` only when you mean to spend.
 
-    # 3 free agents, all topics, config B, 1 run each -> results/<stamp>/
+    # 3 cheap agents, all topics, config B, 1 run each -> results/<stamp>/
     uv run python scripts/run_experiment.py
 
     # The real protocol: configs A & B, topics L1 L2, 10 reps each
@@ -30,7 +30,7 @@ from src.analytics.export import (
     rows_to_csv,
     summary_row,
 )
-from src.config_loader import build_debate_config, load_agents, load_topics
+from src.config_loader import build_debate_config, load_agents, load_topics, with_model
 from src.models.debate import Configuration, DebateStatus, SystemConfig
 from src.orchestrator import DebateOrchestrator
 from src.persistence import (
@@ -43,35 +43,23 @@ from src.persistence import (
 )
 from src.router import LiteLLMRouter
 
-DEFAULT_FREE_AGENTS = [5, 7, 9]
+DEFAULT_AGENTS = [5, 7, 9]
 DEFAULT_OUT = Path("results")
-# Config A = same model, different prompts (spec §9.1). GPT-5 mini per the spec.
-HOMOGENEOUS_MODEL = "openai/gpt-5-mini"
-HOMOGENEOUS_PROVIDER = "openai"
-HOMOGENEOUS_FALLBACK = "groq/llama-3.3-70b-versatile"
+# Config A = same model, different prompts (spec §9.1). The spec's GPT-5 mini is retired.
+HOMOGENEOUS_MODEL = "openai/gpt-5.4-mini"
 
 
-def _homogenize(agents: list[SystemConfig], *, model: str, provider: str, fallback: str) -> list[SystemConfig]:
-    """Config A: keep each agent's persona/prompt but route all to one model."""
-    return [
-        a.model_copy(
-            update={
-                "provider": provider,
-                "model": model,
-                "fallback_model": fallback,
-                "is_local": False,
-                "json_mode": True,
-                "max_tokens": 2000,  # reasoning headroom for gpt-5-mini
-            }
-        )
-        for a in agents
-    ]
+def _homogenize(agents: list[SystemConfig], *, model: str) -> list[SystemConfig]:
+    """Config A: keep each agent's persona/prompt but route all to one model. No fallback:
+    another model answering would break the configuration without a trace."""
+    # 3000 tokens: headroom for models that reason before answering.
+    return [with_model(a, model).model_copy(update={"max_tokens": 3000}) for a in agents]
 
 
 def _parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Batch debate experiment runner (spec §9.1).")
-    p.add_argument("--agents", type=int, nargs="+", default=DEFAULT_FREE_AGENTS,
-                   help="Agent ids to seat (default: free Groq 5 7 9).")
+    p.add_argument("--agents", type=int, nargs="+", default=DEFAULT_AGENTS,
+                   help="Agent ids to seat (default: 5 7 9).")
     p.add_argument("--configs", nargs="+", default=["B"],
                    choices=[c.value for c in Configuration],
                    help="Configurations to sweep (default: B).")
@@ -144,8 +132,6 @@ async def main() -> None:
     homogeneous_agents = _homogenize(
         agents,
         model=args.homogeneous_model,
-        provider=args.homogeneous_model.split("/", 1)[0],
-        fallback=HOMOGENEOUS_FALLBACK,
     )
 
     def _agents_for(cfg: Configuration) -> list[SystemConfig]:

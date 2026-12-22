@@ -25,7 +25,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/spectral-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/source-sans-3.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="seance-demo.json" as="fetch" type="application/json" crossorigin>
+<link rel="preload" href="seance-heterogene.json" as="fetch" type="application/json" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <script defer src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js" integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i" crossorigin="anonymous"></script>
 <script type="application/ld+json">
@@ -127,9 +127,10 @@ h1 { font: 600 clamp(42px, 6vw, 66px)/1.02 var(--serif); margin: 0 0 16px; lette
 .tally i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; transform: translateY(1px); background: var(--fill); }
 .tally .of { font-weight: 400; font-size: 15px; color: var(--ink-2); }
 .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; padding: 3px; gap: 3px; background: var(--surface); flex-wrap: wrap; }
-.seg button, .plain-btn { font: 600 14px/1 var(--sans); color: var(--ink-2); background: none; border: 1px solid transparent; border-radius: 5px; padding: 8px 11px; cursor: pointer; }
-.seg button:hover, .plain-btn:hover { background: var(--wash); color: var(--ink); }
-.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+.seg a { text-decoration: none; }
+.seg button, .seg a, .plain-btn { font: 600 14px/1 var(--sans); color: var(--ink-2); background: none; border: 1px solid transparent; border-radius: 5px; padding: 8px 11px; cursor: pointer; }
+.seg button:hover, .seg a:hover, .plain-btn:hover { background: var(--wash); color: var(--ink); }
+.seg button[aria-pressed="true"], .seg a[aria-current="page"] { background: var(--ink); color: var(--surface); }
 .plain-btn { border-color: var(--border); background: var(--surface); }
 .seat-key { list-style: none; margin: 6px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 14px; font-size: 14px; color: var(--ink-2); }
 .seat-key[hidden] { display: none; }
@@ -405,15 +406,16 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 18px; }
     <div class="hero-text">
       <h1 id="titre">Hémicycle 12</h1>
       <p class="lead">Douze agents LLM forment une commission parlementaire. Ils lisent un projet de loi, se répondent nommément et votent, tour après tour, sous un contrat JSON strict.</p>
-      <p class="lead-2">Le même moteur sert un mémoire de recherche : que simulent vraiment les LLM d'un électorat ? Sur les pilotes, ils devinent un vote à partir du profil plus qu'ils ne délibèrent.</p>
+      <p class="lead-2">Le même moteur sert un mémoire de recherche : que simulent vraiment les LLM d'un électorat ? Dans le pilote sur les quotas migratoires, le modèle ne devine pas le vote avec le profil seul : il le déduit d'une opinion voisine ajoutée au profil (Llama 3.3 70B, 100 citoyens, un tirage).</p>
       <dl class="keyfacts">
         <div><dt>12 agents</dt><dd>sur 7 fournisseurs via LiteLLM, un modèle de repli chacun</dd></div>
         <div><dt id="kf-valid">36 sur 36</dt><dd>réponses valides dans la séance ci-contre</dd></div>
         <div><dt>105 passes</dt><dd>de recherche, une vingtaine de modèles comparés aux Français</dd></div>
-        <div><dt>212 tests</dt><dd>pytest sans clé d'API, intégration continue</dd></div>
+        <div><dt>259 tests</dt><dd>pytest sans clé d'API, intégration continue</dd></div>
       </dl>
     </div>
     <figure class="fig-hemi">
+      <nav class="seg" id="session-seg" aria-label="Séance affichée" style="margin-bottom:10px"></nav>
       <svg id="hemi" viewBox="0 0 720 400" role="img" aria-labelledby="hemi-desc"><desc id="hemi-desc">Les douze sièges de la commission en demi-cercle, colorés selon le vote du tour affiché ; les courbes relient chaque commissaire à ceux auxquels il réagit.</desc></svg>
       <ol class="seat-key" id="seat-key" hidden></ol>
       <div class="hemi-bar">
@@ -432,7 +434,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 18px; }
         <q>Faut-il adopter la loi abrogeant la retraite à 64 ans pour rétablir l'âge légal à 60 ans (37,5 annuités), financée par une hausse de 2 points des cotisations patronales et la soumission des dividendes aux cotisations sociales ?</q>
       </div>
       <div class="actions">
-        <a class="btn primary" href="seance.html">Rejouer la séance complète</a>
+        <a class="btn primary" id="full-replay" href="seance.html">Rejouer la séance complète</a>
         <a class="btn ghost" href="https://github.com/yanimohellebi26/hemicycle-12">Lire le code</a>
       </div>
     </div>
@@ -493,7 +495,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 18px; }
       <ol class="steps">
         <li><h3>La persona</h3><p>Le prompt système porte l'archétype, l'idéologie, les priorités et les sources de référence du commissaire.</p><p class="code"><a href="https://github.com/yanimohellebi26/hemicycle-12/blob/main/config/agents.yaml"><code>config/agents.yaml</code></a></p></li>
         <li><h3>Le prompt du tour</h3><p>La question, un compte rendu compact des tours précédents (position, conviction et premier argument de chacun), les extraits documentaires si le RAG est activé, et le contrat JSON.</p><p class="code"><a href="https://github.com/yanimohellebi26/hemicycle-12/blob/main/src/agents/prompt_builder.py"><code>src/agents/prompt_builder.py</code></a></p></li>
-        <li><h3>Le routeur LiteLLM</h3><p>Jusqu'à trois essais avec attente exponentielle, puis le modèle de repli ; une erreur qui ne guérira pas (clé, modèle inconnu) passe directement au repli. Une file par fournisseur limite les appels simultanés. Chaque appel est compté en jetons et en dollars, et l'hébergeur OpenRouter est figé pour qu'un tirage soit reproductible.</p><p class="code"><a href="https://github.com/yanimohellebi26/hemicycle-12/blob/main/src/router/litellm_router.py"><code>src/router/litellm_router.py</code></a></p></li>
+        <li><h3>Le routeur LiteLLM</h3><p>Jusqu'à trois essais avec attente exponentielle (six si le fournisseur limite le débit, au rythme qu'il demande), puis le modèle de repli ; une erreur qui ne guérira pas (clé, modèle inconnu) passe directement au repli. Une file par fournisseur limite les appels simultanés. Chaque appel est compté en jetons et en dollars, et l'hébergeur OpenRouter est figé pour qu'un tirage soit reproductible.</p><p class="code"><a href="https://github.com/yanimohellebi26/hemicycle-12/blob/main/src/router/litellm_router.py"><code>src/router/litellm_router.py</code></a></p></li>
         <li><h3>Le contrat</h3><p>Pydantic valide la réponse : types, bornes de la conviction, vote, cibles qui doivent être d'autres membres. Un JSON invalide reçoit une relance avec consigne de correction ; au second échec, la réponse est notée manquante et la séance continue.</p><p class="code"><a href="https://github.com/yanimohellebi26/hemicycle-12/blob/main/src/orchestrator/debate.py"><code>src/orchestrator/debate.py</code></a>, <a href="https://github.com/yanimohellebi26/hemicycle-12/blob/main/src/models/agent_response.py"><code>src/models/agent_response.py</code></a></p></li>
         <li><h3>La clôture du tour</h3><p>Les douze réponses arrivent en parallèle (asyncio). L'analyse calcule convergence, entropie, polarisation et le graphe des citations ; la séance s'arrête au consensus ou au dernier tour prévu.</p><p class="code"><a href="https://github.com/yanimohellebi26/hemicycle-12/tree/main/src/analytics"><code>src/analytics/</code></a></p></li>
       </ol>
@@ -506,7 +508,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 18px; }
     </div>
 
     <h3 class="sub">Un modèle et un repli par commissaire</h3>
-    <p class="intro" style="margin-bottom:12px">Dans la configuration du projet, chaque commissaire a son modèle chez l'un des sept fournisseurs ; les replis pointent vers des offres gratuites (Groq, OpenRouter). La séance publiée, elle, donne le même modèle aux douze, pour comparer les personas à modèle égal.</p>
+    <p class="intro" style="margin-bottom:12px">Dans la configuration du projet, chaque commissaire a son modèle chez l'un des sept fournisseurs ; le repli est toujours chez un autre fournisseur, donc une panne ne fait taire personne. Deux séances sont publiées : l'une avec ces douze modèles, l'autre avec le même modèle pour tous, pour comparer les personas à modèle égal.</p>
     <div class="routing" id="routing">
       <svg id="routing-svg" viewBox="0 0 900 560" role="img" aria-labelledby="routing-desc"><desc id="routing-desc">Les douze commissaires groupés par fournisseur principal, reliés par des traits pointillés à leur modèle de repli.</desc></svg>
       <ul class="routing-list" id="routing-list"></ul>
@@ -515,7 +517,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 18px; }
 
     <dl class="facts-2">
       <div><dt>Ancrage documentaire (RAG)</dt><dd>171 extraits recopiés mot pour mot de 18 documents publics (COR, Cour des comptes, Insee, RTE, CRE, Conseil constitutionnel, CEVIPOF, etc.), chacun avec sa page et son URL ; un script les retrouve dans les PDF d'origine. Ils sont indexés dans Qdrant. Plongements lexicaux par défaut ou <code>multilingual-e5-small</code>, reclassement Cohere facultatif. Les extraits arrivent numérotés dans le prompt et l'agent les cite dans <code>rag_citations</code> ; chaque citation est comparée aux extraits fournis, et son URL vient du corpus, jamais du modèle.</dd></div>
-      <div><dt>Quatre configurations</dt><dd>A : un seul modèle, douze personas. B : modèles hétérogènes. C : B avec le RAG. D : C avec deux agents affinés. La séance publiée est en B, sans RAG : son champ <code>rag_citations</code> reste vide.</dd></div>
+      <div><dt>Quatre configurations</dt><dd>A : un seul modèle, douze personas. B : modèles hétérogènes. C : B avec le RAG. D : C avec deux agents affinés. Deux séances sont publiées, une en A et une en C ; seule la seconde cite des documents.</dd></div>
       <div><dt>Traçabilité</dt><dd>Chaque passe écrit un manifeste : empreintes du code et de la population, modèle, hébergeur qui a réellement servi l'appel, jetons et coût. Les réponses manquantes sont gardées à part des bulletins valides.</dd></div>
     </dl>
   </div>
@@ -560,11 +562,11 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 18px; }
     </ul>
     <div class="findings">
       <article class="finding">
-        <h3>Ils devinent l'électeur, ils ne le simulent pas</h3>
+        <h3>Le modèle déduit le vote d'une opinion voisine</h3>
         <p class="what">Part de « pour » aux quotas migratoires (L3), Llama 3.3 70B, selon ce que contient le profil</p>
         <div id="fig-imput"></div>
-        <p class="take">Écrire des opinions dans le profil rapproche le modèle des Français. Retirer la seule phrase voisine du sujet annule le gain : le modèle déduit le vote de cette phrase.</p>
-        <p class="src">100 citoyens, un tirage. Référence : sondage Elabe.</p>
+        <p class="take">Avec le profil seul, 35 % de « pour », contre 77 % chez les Français. Ajouter des opinions au profil donne 71 %. Retirer celles qui touchent à l'immigration ramène à 42 % : le modèle ne devine pas le vote avec le profil seul, il le déduit d'une opinion voisine ajoutée au profil.</p>
+        <p class="src">Un seul modèle (Llama 3.3 70B), 100 citoyens, un tirage. Référence : sondage Elabe.</p>
       </article>
       <article class="finding">
         <h3>Le logement, un stéréotype des modèles</h3>
@@ -606,7 +608,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 18px; }
       <div><dt>Le conditionnement, par étapes</dt><dd>Profil seul, puis vote de 2022, parts de l'électorat, opinions tirées selon les sondages, et un contrôle qui retire l'opinion voisine du sujet. C'est ce contrôle qui montre que le modèle impute.</dd></div>
       <div><dt>L'hébergeur fait partie du protocole</dt><dd>À poids identiques, changer d'hébergeur peut changer le vote ; à température 0, DeepInfra ne donne que 87 % de votes identiques d'un tirage à l'autre. L'hébergeur est donc figé et rapporté pour chaque passe.</dd></div>
       <div><dt>Des pilotes, pas encore des preuves</dt><dd>Température 0,7, un tirage par modèle et par condition, deux pour les effets fins (Gemini 3.1 Pro, mistral-large), 100 citoyens. Avant tout débat, 25 à 45 % des votes individuels changent d'un tirage à l'autre chez trois modèles ouverts ; le total ne bouge que de 0 à 8 points. On compare donc des totaux, jamais des citoyens isolés.</dd></div>
-      <div><dt>Budget et coût</dt><dd>Environ 90 $ pour 105 passes, avec un plafond par passe. La séance publiée ici a coûté environ un centime ; le site la rejoue sans aucun appel de modèle.</dd></div>
+      <div><dt>Budget et coût</dt><dd>Environ 90 $ pour 105 passes, avec un plafond par passe. La séance à un seul modèle a coûté environ un centime, celle à douze modèles 0,15 $ ; le site les rejoue sans aucun appel de modèle.</dd></div>
     </dl>
   </div>
 </section>
@@ -640,8 +642,8 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 18px; }
     </div>
     <dl class="stack">
       <div><dt>Pile</dt><dd>Python 3.12, asyncio, LiteLLM, Pydantic, FastAPI, SQLAlchemy asynchrone, PostgreSQL, Qdrant, NetworkX, NumPy, D3.js.</dd></div>
-      <div><dt>Tests et intégration continue</dt><dd>212 tests pytest, tous sans clé d'API (routeur simulé) ; GitHub Actions avec ruff, PostgreSQL et un environnement figé par <code>uv.lock</code>.</dd></div>
-      <div><dt>Ce site</dt><dd>Statique, reconstruit par Vercel à chaque push sur <code>main</code> par un script en bibliothèque standard. La séance est rejouée depuis son enregistrement : aucune clé, aucun appel de modèle.</dd></div>
+      <div><dt>Tests et intégration continue</dt><dd>259 tests pytest, tous sans clé d'API (routeur simulé) ; GitHub Actions avec ruff, PostgreSQL et un environnement figé par <code>uv.lock</code>.</dd></div>
+      <div><dt>Ce site</dt><dd>Statique, reconstruit par Vercel à chaque push sur <code>main</code> par un script en bibliothèque standard. Les séances sont rejouées depuis leur enregistrement : aucune clé, aucun appel de modèle.</dd></div>
       <div><dt>Licences</dt><dd>Code sous licence MIT. Données INSEE et DREES sous Licence Ouverte 2.0. Polices Spectral et Source Sans 3 sous licence SIL OFL.</dd></div>
     </dl>
     <h3 style="margin-top:36px">Lancer une séance en local</h3>
@@ -670,18 +672,18 @@ uv run python scripts/serve.py --modele openrouter/qwen/qwen3-235b-a22b-2507 --h
 // Identité des commissaires (config/agents.yaml). Libellés courts pour les sièges.
 // [nom, court, complet, modèle principal, fournisseur, modèle de repli, fournisseur du repli]
 const PEOPLE = {
-  1: ["Gauche de rupture", "LFI-NFP", "La gauche de rupture (LFI, NFP)", "gpt-5-mini", "OpenAI", "Llama 3.3 70B", "Groq"],
-  2: ["Social-démocrate", "PS", "Le social-démocrate européen (PS, Place publique)", "open-mistral-nemo", "Mistral", "Llama 3.3 70B", "Groq"],
-  3: ["Écologiste", "Écologistes", "L'écologiste politique (Les Écologistes)", "grok-4.3", "OpenRouter", "Llama 3.3 70B", "Groq"],
-  4: ["Bloc central", "Bloc central", "Le bloc central présidentiel (Renaissance, MoDem, Horizons)", "claude-haiku-4-5", "Anthropic", "Llama 3.3 70B", "Groq"],
-  5: ["Droite républicaine", "LR", "La droite républicaine (LR)", "llama-4-scout", "Groq", "Llama 3.3 70B", "Groq"],
-  6: ["Droite nationale", "RN", "La droite nationale (Rassemblement national)", "gemini-2.5-flash", "Google Gemini", "Llama 3.3 70B", "Groq"],
-  7: ["Souverainiste", "Souverainiste", "Le souverainiste gaulliste et industriel", "qwen3-32b", "Groq", "Llama 3.3 70B", "Groq"],
-  8: ["Constitutionnaliste", "Conseil d'État", "Le constitutionnaliste (Conseil d'État, Conseil constitutionnel)", "deepseek-chat", "DeepSeek", "DeepSeek V3, offre gratuite", "OpenRouter"],
-  9: ["Magistrat financier", "Cour des comptes", "Le magistrat financier (Cour des comptes, OFCE)", "llama-3.3-70b", "Groq", "Llama 4 Scout", "Groq"],
-  10: ["Syndicaliste", "Syndicats", "Le syndicaliste (intersyndicale)", "mistral-large", "Mistral", "Llama 3.3 70B", "Groq"],
-  11: ["Patronat", "Patronat", "Le représentant patronal (MEDEF, CPME)", "glm-4.7", "OpenRouter", "Llama 3.3 70B", "Groq"],
-  12: ["Citoyen périphérique", "Citoyen", "Le citoyen de la France périphérique", "llama-3.1-8b", "Groq", "Gemma 2 9B", "Groq"],
+  1: ["Gauche de rupture", "LFI-NFP", "La gauche de rupture (LFI, NFP)", "gpt-5.4-mini", "OpenAI", "gemini-3.5-flash-lite", "Google Vertex"],
+  2: ["Social-démocrate", "PS", "Le social-démocrate européen (PS, Place publique)", "ministral-14b", "Mistral", "gemini-3.5-flash-lite", "Google Vertex"],
+  3: ["Écologiste", "Écologistes", "L'écologiste politique (Les Écologistes)", "grok-4.3", "OpenRouter", "gemini-3.5-flash-lite", "Google Vertex"],
+  4: ["Bloc central", "Bloc central", "Le bloc central présidentiel (Renaissance, MoDem, Horizons)", "claude-haiku-4-5", "Anthropic", "gemini-3.5-flash-lite", "Google Vertex"],
+  5: ["Droite républicaine", "LR", "La droite républicaine (LR)", "gemma-3-27b", "OpenRouter", "gemini-3.5-flash-lite", "Google Vertex"],
+  6: ["Droite nationale", "RN", "La droite nationale (Rassemblement national)", "gemini-3.5-flash", "Google Vertex", "gpt-oss-20b", "OpenRouter"],
+  7: ["Souverainiste", "Souverainiste", "Le souverainiste gaulliste et industriel", "qwen3-235b", "OpenRouter", "gemini-3.5-flash-lite", "Google Vertex"],
+  8: ["Constitutionnaliste", "Conseil d'État", "Le constitutionnaliste (Conseil d'État, Conseil constitutionnel)", "deepseek-flash", "DeepSeek", "gemini-3.5-flash-lite", "Google Vertex"],
+  9: ["Magistrat financier", "Cour des comptes", "Le magistrat financier (Cour des comptes, OFCE)", "gpt-oss-120b", "Groq", "gemini-3.5-flash-lite", "Google Vertex"],
+  10: ["Syndicaliste", "Syndicats", "Le syndicaliste (intersyndicale)", "mistral-large", "Mistral", "gemini-3.5-flash-lite", "Google Vertex"],
+  11: ["Patronat", "Patronat", "Le représentant patronal (MEDEF, CPME)", "glm-4.7", "OpenRouter", "gemini-3.5-flash-lite", "Google Vertex"],
+  12: ["Citoyen périphérique", "Citoyen", "Le citoyen de la France périphérique", "llama-3.3-70b", "OpenRouter", "gemini-3.5-flash-lite", "Google Vertex"],
 };
 // Sièges de gauche à droite selon l'archétype, institutions au centre.
 const SEATS = [1, 10, 3, 2, 12, 8, 9, 4, 11, 5, 7, 6];
@@ -730,11 +732,22 @@ function arrowMarker(defs, id, color) {
     .attr("markerWidth", 7).attr("markerHeight", 7).attr("orient", "auto").append("path").attr("d", "M0,-3.5L7,0L0,3.5").attr("fill", color);
 }
 
+// Deux séances publiées. Changer de séance recharge la page : ?seance=A ou ?seance=C.
+const SESSIONS = {
+  C: { file: "seance-heterogene.json", label: "Douze modèles et documents" },
+  A: { file: "seance-demo.json", label: "Un seul modèle" },
+};
+const SESSION = SESSIONS[new URLSearchParams(location.search).get("seance")] ? new URLSearchParams(location.search).get("seance") : "C";
+// « openrouter/z-ai/glm-4.7 » -> « glm-4.7 »
+const modelName = m => m.split("/").at(-1);
 let S = null;   // séance enregistrée
 const R = () => S.rounds;
 
 async function main() {
-  const data = await (await fetch("seance-demo.json")).json();
+  const data = await (await fetch(SESSIONS[SESSION].file)).json();
+  $("#session-seg").append(...Object.entries(SESSIONS).map(([k, s]) =>
+    el("a", { href: `?seance=${k}#seance`, "aria-current": k === SESSION ? "page" : null, text: s.label })));
+  $("#full-replay").href = `seance.html?seance=${SESSION}`;
   const rounds = data.messages.filter(m => m.type === "round");
   S = { data, rounds, byRound: rounds.map(m => new Map(m.round.responses.map(r => [r.agent_id, r]))) };
   const day = new Date(data.enregistre_le).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
@@ -742,9 +755,10 @@ async function main() {
   const total = rounds.reduce((a, m) => a + m.round.responses.length + (m.round.failures || []).length, 0);
   const minutes = Math.floor(data.duree_s / 60), secs = Math.round(data.duree_s % 60);
   $("#kf-valid").textContent = `${valid} sur ${total}`;
-  $("#hemi-caption").textContent = `Séance réelle enregistrée le ${day}. Pour cette démonstration, un seul modèle joue les douze commissaires : ` +
-    `Qwen3-235B, servi par DeepInfra. ${valid} réponses valides sur ${total}, ${minutes} min ${String(secs).padStart(2, "0")} s de délibération. ` +
-    `Dans la configuration du projet, chaque commissaire a son propre modèle, chez sept fournisseurs.`;
+  $("#hemi-caption").textContent = `Séance réelle enregistrée le ${day}, configuration ${data.configuration}. ` +
+    (data.modele ? "Un seul modèle joue les douze commissaires, sans document : Qwen3-235B, servi par DeepInfra. "
+      : "Chaque commissaire a son propre modèle, chez sept fournisseurs, et reçoit des extraits de documents publics. ") +
+    `${valid} réponses valides sur ${total}, ${minutes} min ${String(secs).padStart(2, "0")} s de délibération.`;
   initHemicycle();
   initGraph();
   initRounds();
@@ -796,7 +810,7 @@ function layoutHemicycle() {
   seats.append("text").attr("class", "seat-num").attr("text-anchor", "middle").attr("y", 5).style("fill", css("--ink-2")).text(id => id);
   seats.each(function (id) { bindTip(this, () => {
     const r = S.byRound[H.round].get(id);
-    return [PEOPLE[id][2], r ? `Tour ${H.round} : ${r.vote}, conviction ${r.conviction_score}/10` : "pas encore de réponse"];
+    return [PEOPLE[id][2], r ? `Tour ${H.round} : ${r.vote}, conviction ${r.conviction_score}/10` : "pas de réponse à ce tour"];
   }); });
   svg.append("text").attr("class", "bowl-note").attr("x", H.cx).attr("y", H.cy - (H.compact ? 18 : 30)).attr("text-anchor", "middle").attr("id", "bowl-note");
 }
@@ -863,7 +877,7 @@ function selectSeat(id) {
 function readout(id, i) {
   const r = S.byRound[i].get(id);
   const box = $("#readout");
-  if (!r) { box.replaceChildren(); return; }
+  if (!r) { box.replaceChildren(el("p", { text: `n° ${id} ${PEOPLE[id][0]} : réponse manquante au tour ${R()[i].round_num}.` })); return; }
   const top = i > 0 && R()[i].metrics.most_influential_agent === id;
   box.replaceChildren(
     el("div", { class: "who" }, `n° ${id} ${PEOPLE[id][0]}`, chip(r.vote, `${r.vote} ${r.conviction_score}/10`),
@@ -910,7 +924,7 @@ function linksUpTo(i) {
 }
 function layoutGraph() {
   const last = R().length - 1;
-  const finalVote = id => S.byRound[last].get(id)?.vote;
+  const finalVote = lastVote;
   const box = $("#graph").parentNode.clientWidth - 18;
   G.compact = box < 560;
   G.W = G.compact ? Math.max(300, Math.round(box)) : 680;
@@ -938,9 +952,10 @@ addEventListener("resize", () => {
   const box = $("#graph").parentNode.clientWidth - 18;
   if ((box < 560) !== G.compact || (G.compact && Math.abs(box - G.W) > 24)) { layoutGraph(); drawGraph(G.upto); }
 });
+const lastVote = id => S.byRound.map(m => m.get(id)?.vote).filter(Boolean).at(-1);
 function initGraph() {
   const last = R().length - 1;
-  const finalVote = id => S.byRound[last].get(id)?.vote;
+  const finalVote = lastVote;
   layoutGraph();
   const seg = $("#graph-seg");
   R().forEach((m, i) => { if (i > 0) seg.append(el("button", { type: "button", "aria-pressed": "false", "data-r": i,
@@ -953,7 +968,7 @@ function initGraph() {
   const top = G.sel, cent = R()[last].metrics.centrality[top];
   $("#graph-intro").after(el("p", { class: "intro", text:
     `Dans cette séance, ${cross} réactions sur ${total} visent un commissaire qui vote autrement : on répond surtout à l'autre camp. ` +
-    `Le plus cité est le ${PEOPLE[top][0].toLowerCase()} (n° ${top}), visé ${cent.in_citations} fois.` }));
+    `Le commissaire le plus cité est le n° ${top} (${PEOPLE[top][0].toLowerCase()}), visé ${cent.in_citations} fois.` }));
 }
 function drawGraph(i) {
   G.upto = i;
@@ -983,11 +998,11 @@ function drawGraph(i) {
     .on("click", (e, id) => selectNode(id))
     .on("keydown", (e, id) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectNode(id); } })
     .on("pointerenter focus", (e, id) => emphasize(id)).on("pointerleave blur", () => emphasize(G.sel));
-  g.append("circle").attr("class", "node").attr("r", id => rad(id)).style("fill", id => voteColor(S.byRound[i].get(id)?.vote));
+  g.append("circle").attr("class", "node").attr("r", id => rad(id)).style("fill", id => S.byRound[i].has(id) ? voteColor(S.byRound[i].get(id).vote) : css("--seat"));
   g.append("text").attr("class", "node-label").attr("text-anchor", "middle").attr("y", id => rad(id) + 16).text(label);
   g.each(function (id) { bindTip(this, () => {
     const c = cent[id] || {}, r = S.byRound[i].get(id);
-    return [`n° ${id} ${PEOPLE[id][0]}`, `${r?.vote}, conviction ${r?.conviction_score}/10`, `cité ${c.in_citations || 0} fois, PageRank ${fr(c.pagerank || 0)}`];
+    return [`n° ${id} ${PEOPLE[id][0]}`, r ? `${r.vote}, conviction ${r.conviction_score}/10` : "réponse manquante à ce tour", `cité ${c.in_citations || 0} fois, PageRank ${fr(c.pagerank || 0)}`];
   }); });
   emphasize(G.sel);
   renderPanel();
@@ -1014,6 +1029,13 @@ function annotate(text) {
   out.append(text.slice(last));
   return out;
 }
+// Documents cités : l'URL vient du corpus, jamais du modèle ; une citation absente des extraits est signalée.
+function citations(r) {
+  if (!(r?.rag_citations || []).length) return [];
+  return [el("p", { class: "model", text: "Documents cités" }), el("ul", {}, r.rag_citations.map(c => el("li", {},
+    c.url && /^https:/.test(c.url) ? el("a", { href: c.url, text: c.source }) : c.source,
+    c.verbatim ? ` : « ${c.excerpt} »` : " (passage non retrouvé mot pour mot dans les extraits fournis)")))];
+}
 function renderPanel() {
   const id = G.sel, i = G.upto, m = R()[i].metrics, c = m.centrality[id] || {};
   const rank = Object.entries(m.centrality).sort((a, b) => b[1].pagerank - a[1].pagerank).findIndex(([k]) => +k === id) + 1;
@@ -1025,16 +1047,18 @@ function renderPanel() {
   const names = arr => arr.length ? arr.map(l => `${PEOPLE[l.s === id ? l.t : l.s][0]}${l.n > 1 ? ` (${l.n} fois)` : ""}`).join(", ") : "personne";
   $("#panel").replaceChildren(
     el("h3", { text: `n° ${id} ${PEOPLE[id][2]}` }),
-    el("p", { class: "model", text: `Joué ici par Qwen3-235B. Dans la configuration du projet : ${PEOPLE[id][3]} (${PEOPLE[id][4]}).` }),
+    el("p", { class: "model", text: S.data.modele ? `Joué ici par ${modelName(S.data.modele)}, comme les onze autres.`
+      : `Joué par ${PEOPLE[id][3]} (${PEOPLE[id][4]}).` }),
     el("dl", {},
       el("dt", { text: "Votes" }), el("dd", {}, el("span", { class: "rounds-chips" },
-        R().slice(0, i + 1).map((mm, k) => { const rr = S.byRound[k].get(id); return chip(rr.vote, `tour ${mm.round_num} : ${rr.conviction_score}/10`); }))),
+        R().slice(0, i + 1).map((mm, k) => { const rr = S.byRound[k].get(id); return rr ? chip(rr.vote, `tour ${mm.round_num} : ${rr.conviction_score}/10`) : chip("", `tour ${mm.round_num} : manquante`); }))),
       el("dt", { text: "PageRank" }), el("dd", { text: `${fr(c.pagerank || 0)}, ${rank === 1 ? "1er" : rank + "e"} sur 12` }),
       el("dt", { text: "Cité par" }), el("dd", { text: names(sources) }),
       el("dt", { text: "Réagit à" }), el("dd", { text: names(targets) }),
       el("dt", { text: "Groupe (Louvain)" }), el("dd", { text: group.filter(x => x !== id).map(x => PEOPLE[x][0]).join(", ") || "seul" })),
-    el("blockquote", { text: r.position }),
-    (r.arguments || []).length ? el("ul", {}, r.arguments.map(annotate)) : null);
+    el("blockquote", { text: r ? r.position : "Réponse manquante à ce tour : le modèle n'a pas respecté le contrat JSON, même après une relance." }),
+    (r?.arguments || []).length ? el("ul", {}, r.arguments.map(annotate)) : null,
+    ...citations(r));
 }
 function renderGraphTable() {
   const i = G.upto, m = R()[i].metrics;
@@ -1044,7 +1068,7 @@ function renderGraphTable() {
     el("thead", {}, el("tr", {}, ["Rang", "Commissaire", "Vote", "Cité", "PageRank", "Groupe"].map((h, k) => el("th", { class: k === 0 || k >= 3 ? "num" : null, text: h })))),
     el("tbody", {}, rows.map(([id, c], k) => el("tr", {},
       el("td", { class: "num", text: k + 1 }), el("td", { text: `n° ${id} ${PEOPLE[id][0]}` }),
-      el("td", { text: S.byRound[i].get(+id)?.vote }), el("td", { class: "num", text: c.in_citations }),
+      el("td", { text: S.byRound[i].get(+id)?.vote ?? "manquant" }), el("td", { class: "num", text: c.in_citations }),
       el("td", { class: "num", text: fr(c.pagerank, 3) }), el("td", { class: "num", text: groupOf(+id) }))))));
 }
 
@@ -1149,13 +1173,13 @@ function initJson() {
     el("li", {}, el("b", { text: "vote" }), " et ", el("b", { text: "position_changed" }), " : le scrutin et les changements d'avis, tour par tour."));
 }
 function initRouting() {
-  const ORDER = ["OpenAI", "Anthropic", "Google Gemini", "Mistral", "DeepSeek", "OpenRouter", "Groq"];
+  const ORDER = ["OpenAI", "Anthropic", "Google Vertex", "Mistral", "DeepSeek", "OpenRouter", "Groq"];
   const svg = d3.select("#routing-svg");
   const rowH = 25, headH = 28, top = 34;
   let y = top;
   const rows = [];
   svg.append("text").attr("class", "r-head").attr("x", 0).attr("y", 14).text("Fournisseur principal, commissaire et modèle");
-  svg.append("text").attr("class", "r-head").attr("x", 690).attr("y", 14).text("Modèle de repli (gratuit)");
+  svg.append("text").attr("class", "r-head").attr("x", 690).attr("y", 14).text("Modèle de repli");
   for (const prov of ORDER) {
     const ids = Object.keys(PEOPLE).map(Number).filter(id => PEOPLE[id][4] === prov);
     svg.append("text").attr("class", "prov").attr("x", 0).attr("y", y + 16).text(prov);
@@ -1194,10 +1218,11 @@ function initRouting() {
   }
   $("#routing-list").replaceChildren(...ORDER.flatMap(prov => Object.keys(PEOPLE).map(Number).filter(id => PEOPLE[id][4] === prov).map(id =>
     el("li", {}, el("b", { text: `n° ${id} ${PEOPLE[id][0]}` }), el("span", { class: "m", text: `${prov}, ${PEOPLE[id][3]} ; repli : ${PEOPLE[id][5]} (${PEOPLE[id][6]})` })))));
-  const groqBoth = Object.keys(PEOPLE).map(Number).filter(id => PEOPLE[id][4] === "Groq" && PEOPLE[id][6] === "Groq");
   const main = fbs.reduce((a, b) => (b.rs.length > a.rs.length ? b : a));
-  $("#routing-note").textContent = `${main.rs.length} replis sur 12 pointent vers le même modèle gratuit (${main.k.split("|")[0]} chez ${main.k.split("|")[1]}). ` +
-    `${groqBoth.length} commissaires ont leur modèle principal et leur repli chez Groq : une panne de Groq les rendrait muets, et la séance noterait leurs réponses manquantes sans s'arrêter.`;
+  const same = Object.values(PEOPLE).filter(x => x[4] === x[6]).length;
+  $("#routing-note").textContent = `${main.rs.length} replis sur 12 pointent vers ${main.k.split("|")[0]} (${main.k.split("|")[1]}). ` +
+    (same ? `${same} commissaires ont leur repli chez leur propre fournisseur.` : "Aucun commissaire n'a son repli chez son propre fournisseur. ") +
+    "La séance note, pour chaque réponse, le modèle qui a vraiment répondu.";
 }
 
 // ---------------------------------------------------------------------------------------
@@ -1457,7 +1482,7 @@ addEventListener("DOMContentLoaded", () => {
   initRouting();
   main().catch(err => {
     console.error(err);
-    $("#readout").replaceChildren(el("p", { text: "La séance enregistrée n'a pas pu être chargée (seance-demo.json). Les autres sections restent lisibles." }));
+    $("#readout").replaceChildren(el("p", { text: `La séance enregistrée n'a pas pu être chargée (${SESSIONS[SESSION].file}). Les autres sections restent lisibles.` }));
   });
   // La société (64 ko de données) ne se charge qu'à l'approche de sa section.
   const io = new IntersectionObserver(entries => {

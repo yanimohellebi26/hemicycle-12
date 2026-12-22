@@ -75,6 +75,7 @@
     .turn { border-left:2px solid var(--grid); padding:4px 0 6px 10px; margin-bottom:8px; }
     .turn .who { font-weight:600; font-size:14px; }
     .turn .pos { font-size:14px; color:var(--ink-2); margin-top:2px; }
+    .turn .by { font-size:12px; color:var(--muted); }
     .turn details { font-size:13px; color:var(--ink-2); margin-top:4px; }
     .turn summary { cursor:pointer; color:var(--muted); }
     .turn ul { margin:4px 0 0; padding-left:18px; }
@@ -106,6 +107,7 @@
     <div class="grow"><label for="topic">Projet de loi</label><select id="topic"></select><p id="replay-question" hidden></p></div>
     <div class="live-only"><label for="rounds">Tours au plus</label><input id="rounds" type="number" value="3" min="1" max="20" style="width:76px"></div>
     <div class="live-only"><label for="agents">Commissaires</label><select id="agents" multiple size="1" style="min-width:220px;height:38px"></select></div>
+    <div id="session-choice" hidden></div>
     <button id="start">Ouvrir la séance</button>
   </div>
 
@@ -147,7 +149,14 @@
 
     // Relecture : sans API (site statique) ou avec ?relecture, la page rejoue une séance
     // réelle enregistrée par scripts/record_demo.py, sans appeler aucun modèle.
-    const REPLAY_FILE = "seance-demo.json";
+    // Deux séances publiées : ?seance=A (un seul modèle) ou ?seance=C (douze modèles, documents).
+    const SESSIONS = {
+      C: ["seance-heterogene.json", "Douze modèles et documents"],
+      A: ["seance-demo.json", "Un seul modèle"],
+    };
+    const asked = new URLSearchParams(location.search).get("seance");
+    const SESSION = asked in SESSIONS ? asked : "C";
+    const REPLAY_FILE = SESSIONS[SESSION][0];
     const REPLAY_MAX_WAIT_S = 3;   // attente maximale entre deux tours rejoués
     const STATIC_SITE = document.documentElement.dataset.mode === "relecture";
     let replay = null;             // séance enregistrée, en mode relecture
@@ -214,6 +223,17 @@
       }
       if (!STATIC_SITE) document.getElementById("project-link").hidden = true;
       start.textContent = "Rejouer la séance";
+      const choice = document.getElementById("session-choice");
+      choice.hidden = false;
+      choice.innerHTML = `<label for="session">Séance</label><select id="session">` +
+        Object.entries(SESSIONS).map(([k, [, label]]) =>
+          `<option value="${k}"${k === SESSION ? " selected" : ""}>${label}</option>`).join("") + `</select>`;
+      document.getElementById("session").onchange = e => {
+        const q = new URLSearchParams(location.search);
+        q.set("seance", e.target.value);
+        if (!STATIC_SITE) q.set("relecture", "");
+        location.search = q;
+      };
       setStatus(replayIntro());
       if (STATIC_SITE) startReplay();   // sur le site, la séance se rejoue dès l'ouverture
     }
@@ -225,7 +245,7 @@
       const who = replay.modele
         ? ` joués par <b>${esc(replay.modele)}</b>` +
           (replay.hebergeurs?.length ? ` (${esc(replay.hebergeurs.join(", "))})` : "")
-        : "";
+        : ", chacun avec son modèle et des extraits de documents publics";
       return `<span><b>Relecture</b> d'une séance réelle enregistrée le ${day} : ` +
         `${esc(replay.sujet)}, ${rounds} tour${rounds > 1 ? "s" : ""}, ` +
         `${replay.agents.length} commissaires${who}. Durée réelle ${fmtSeconds(replay.duree_s)} ; ` +
@@ -324,7 +344,7 @@
           `<span>consensus : <b>${msg.converged ? "oui" : "non"}</b></span><span>le plus cité : <b>n° ${esc(infl)} ${esc(shortName(infl))}</b></span>`);
         renderTable(msg.round.responses, infl);
         renderScalars(m, msg.metrics);
-        renderTranscript(msg.round_num, msg.round.responses);
+        renderTranscript(msg.round_num, msg.round.responses, msg.round.failures);
       } else if (msg.type === "complete") {
         setStatus(document.getElementById("status").innerHTML + "<span><b>scrutin clos</b></span>");
       } else if (msg.type === "error") {
@@ -430,7 +450,7 @@
         `<div class="metric-row wide"><span>Groupes de Louvain</span><span class="v">${esc(groups)}</span></div>`;
     }
 
-    function renderTranscript(round_num, responses) {
+    function renderTranscript(round_num, responses, failures) {
       const box = document.getElementById("transcript");
       const head = document.createElement("div");
       head.className = "round-head";
@@ -441,9 +461,24 @@
         const args = (r.arguments || []).length
           ? `<details><summary>Arguments (${r.arguments.length})</summary><ul>` +
             r.arguments.map(a => `<li>${esc(a)}</li>`).join("") + `</ul></details>` : "";
+        // Une URL vient toujours du corpus, jamais du modèle (src/rag/grounding.py).
+        const cites = (r.rag_citations || []).length
+          ? `<details><summary>Documents cités (${r.rag_citations.length})</summary><ul>` +
+            r.rag_citations.map(c => `<li>` + (/^https:/.test(c.url || "")
+              ? `<a href="${esc(c.url)}">${esc(c.source)}</a>` : esc(c.source)) +
+              (c.verbatim ? ` : « ${esc(c.excerpt)} »` : " (passage non retrouvé mot pour mot dans les extraits fournis)") +
+              `</li>`).join("") + `</ul></details>` : "";
+        const model = r.served ? `<div class="by">${esc(r.served.model)}` +
+          (r.served.used_fallback ? " (modèle de repli)" : "") + `</div>` : "";
         el.innerHTML = `<div class="who">n° ${esc(r.agent_id)} ${esc(fullName(r.agent_id))}` +
           `<span class="vote-tag ${esc(r.vote)}" style="background:${voteColor(r.vote)}">${esc(r.vote)} ${esc(r.conviction_score)}/10</span></div>` +
-          `<div class="pos">${esc(r.position)}</div>` + args;
+          model + `<div class="pos">${esc(r.position)}</div>` + args + cites;
+        box.appendChild(el);
+      });
+      (failures || []).forEach(f => {
+        const el = document.createElement("div"); el.className = "turn";
+        el.innerHTML = `<div class="who">n° ${esc(f.agent_id)} ${esc(fullName(f.agent_id))}</div>` +
+          `<div class="pos">Réponse manquante à ce tour.</div>`;
         box.appendChild(el);
       });
       box.scrollTop = box.scrollHeight;

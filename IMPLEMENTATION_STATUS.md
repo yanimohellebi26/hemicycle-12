@@ -71,22 +71,14 @@ Vérifié par un appel minimal à chaque fournisseur (coût négligeable).
 | HuggingFace | Compte gratuit, jeton « read » | Crédits gratuits très faibles |
 | Cerebras | **Sans crédit** (HTTP 402) | Inutilisable sans recharge |
 
-### Modèles de `config/agents.yaml` qui n'existent plus
+### Modèles de `config/agents.yaml`
 
-À remplacer avant tout run réel :
+Les modèles retirés par leurs fournisseurs ont été remplacés le 22 décembre 2026. Chaque
+commissaire a un repli chez un autre fournisseur. `scripts/smoke_router.py --tous --replis`
+interroge les douze modèles et leurs replis.
 
-| Modèle actuel | Remplacement proposé |
-|---|---|
-| `groq/llama-3.1-8b-instant` | `groq/openai/gpt-oss-20b` |
-| `groq/llama-3.3-70b-versatile` | `groq/openai/gpt-oss-120b` |
-| `groq/meta-llama/llama-4-scout-17b-16e-instruct` | `groq/qwen/qwen3.8-27b` |
-| `groq/qwen/qwen3-32b` | à choisir hors Cerebras (sans crédit) |
-| `groq/gemma2-9b-it` | `gemini/gemma-4-31b-it` |
-| `mistral/open-mistral-nemo` | `mistral/ministral-14b-latest` |
-| `deepseek/deepseek-chat`, `openrouter/deepseek/deepseek-chat-v3-0324:free` | `deepseek/deepseek-flash` |
-
-Vu les limites de Groq, ses agents devraient plutôt passer sur Mistral,
-DeepSeek ou OpenAI.
+Groq compte les jetons demandés dans sa limite de 8 000 par minute : un seul commissaire (le
+n° 9) y est servi, avec 3 000 jetons au plus, et le routeur attend le délai que Groq indique.
 
 ### Crédits Google Cloud : Gemini par Vertex AI (17 novembre 2026)
 

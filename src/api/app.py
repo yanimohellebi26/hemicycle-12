@@ -9,7 +9,7 @@ import contextlib
 from pathlib import Path
 
 import structlog
-from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse, PlainTextResponse, Response
 
 from src.analytics.export import debate_to_csv, debate_to_json
@@ -31,7 +31,10 @@ logger = structlog.get_logger(__name__)
 
 _FRONTEND = Path(__file__).resolve().parents[2] / "frontend" / "index.html"
 _PROJECT_PAGE = _FRONTEND.with_name("projet.html")
-_RECORDED_SESSION = _FRONTEND.with_name("seance-demo.json")
+# Un seul modèle (configuration A) ; douze modèles et documents (configuration C).
+_RECORDED_SESSIONS = tuple(
+    _FRONTEND.with_name(n) for n in ("seance-demo.json", "seance-heterogene.json")
+)
 
 
 async def _resolve_state(service: DebateService, debate_id: str) -> DebateState:
@@ -100,11 +103,13 @@ def create_app(service: DebateService) -> FastAPI:
         return FileResponse(_PROJECT_PAGE)
 
     @app.get("/seance-demo.json", include_in_schema=False)
-    async def recorded_session():
-        """Séance enregistrée (scripts/record_demo.py), rejouée par `/?relecture`."""
-        if not _RECORDED_SESSION.exists():
+    @app.get("/seance-heterogene.json", include_in_schema=False)
+    async def recorded_session(request: Request):
+        """Séances enregistrées (scripts/record_demo.py), rejouées par `/?relecture`."""
+        path = next(p for p in _RECORDED_SESSIONS if p.name == request.url.path.lstrip("/"))
+        if not path.exists():
             raise HTTPException(status_code=404, detail="no recorded session")
-        return FileResponse(_RECORDED_SESSION, media_type="application/json")
+        return FileResponse(path, media_type="application/json")
 
     app.include_router(build_project_router())
 

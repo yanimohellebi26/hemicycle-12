@@ -8,6 +8,7 @@ import src.api.app as app_module
 from fastapi.testclient import TestClient
 from scripts.build_demo_site import (
     HTML_TAG,
+    MIXED_SESSION,
     REPLAY_TAG,
     RESULTS,
     SESSION,
@@ -66,10 +67,30 @@ async def test_recompute_only_changes_the_metrics():
     assert json.loads(json.dumps(recompute(stale))) == data
 
 
-def test_published_session_metrics_match_the_code():
-    """La séance en ligne doit être recalculée quand une mesure change."""
-    session = json.loads((FRONTEND / SESSION).read_text())
+@pytest.mark.parametrize("name", [SESSION, MIXED_SESSION])
+def test_published_session_metrics_match_the_code(name):
+    """Les séances en ligne doivent être recalculées quand une mesure change."""
+    session = json.loads((FRONTEND / name).read_text())
     assert json.loads(json.dumps(recompute(session))) == session
+
+
+def test_published_sessions_are_labelled_by_what_was_played():
+    single = json.loads((FRONTEND / SESSION).read_text())
+    assert single["configuration"] == "A" and single["modele"]
+
+    mixed = json.loads((FRONTEND / MIXED_SESSION).read_text())
+    rounds = [m["round"] for m in mixed["messages"] if m["type"] == "round"]
+    responses = [r for rs in rounds for r in rs["responses"]]
+    assert mixed["configuration"] == "C" and mixed["modele"] is None
+    assert len(responses) + sum(len(rs["failures"]) for rs in rounds) == 12 * len(rounds)
+    assert not any(r["served"]["used_fallback"] for r in responses)
+    assert len({r["served"]["model"] for r in responses}) == 12
+    cites = [c for r in responses for c in r["rag_citations"]]
+    assert cites and all(c["url"].startswith("https://") for c in cites if c["verbatim"])
+
+
+def test_single_model_session_keeps_its_votes():
+    session = json.loads((FRONTEND / SESSION).read_text())
     rounds = [m["metrics"]["rounds"][-1] for m in session["messages"] if m["type"] == "round"]
     assert len({json.dumps(r["votes"], sort_keys=True) for r in rounds}) == 1  # votes inchangés
     assert max(r["polarization"] for r in rounds) - min(r["polarization"] for r in rounds) < 0.05
@@ -82,6 +103,7 @@ def _sources(tmp_path: Path) -> tuple[Path, Path]:
     for page in ("index.html", "projet.html"):
         (src / page).write_text(f"<!DOCTYPE html>\n{HTML_TAG}\n<head></head><body>{page}</body></html>\n")
     (src / SESSION).write_text('{"messages": []}')
+    (src / MIXED_SESSION).write_text('{"messages": [1]}')
     (src / RESULTS).write_text('{"runs": {}}')
     (site / "index.html").write_text("<!DOCTYPE html>\n<html lang=\"fr\"><body>vitrine</body></html>\n")
     (site / "fonts" / "police.woff2").write_bytes(b"woff2")
@@ -95,7 +117,7 @@ def test_build_assembles_showcase_replay_and_static_dashboard(tmp_path):
 
     out = tmp_path / "dist"
     assert [f.relative_to(out).as_posix() for f in files] == [
-        "fonts/police.woff2", "index.html", "projet.html", RESULTS, SESSION, "seance.html"]
+        "fonts/police.woff2", "index.html", "projet.html", RESULTS, SESSION, MIXED_SESSION, "seance.html"]
     assert "vitrine" in (out / "index.html").read_text()
     assert REPLAY_TAG in (out / "seance.html").read_text()
     assert STATIC_TAG in (out / "projet.html").read_text()
@@ -104,12 +126,14 @@ def test_build_assembles_showcase_replay_and_static_dashboard(tmp_path):
         assert f'<meta property="og:url" content="https://hemicycle-12.vercel.app/{page}">' in html
         assert html.count('name="description"') == 1
     assert (out / SESSION).read_text() == '{"messages": []}'
+    assert (out / MIXED_SESSION).read_text() == '{"messages": [1]}'
     assert (out / RESULTS).read_text() == '{"runs": {}}'
 
 
-def test_build_refuses_without_recorded_session(tmp_path):
+@pytest.mark.parametrize("name", [SESSION, MIXED_SESSION])
+def test_build_refuses_without_recorded_session(tmp_path, name):
     src, site = _sources(tmp_path)
-    (src / SESSION).unlink()
+    (src / name).unlink()
     with pytest.raises(SystemExit, match="record_demo"):
         build(tmp_path / "dist", src, site)
 
@@ -119,7 +143,7 @@ def test_live_page_can_be_switched_to_replay():
     assert html.count(HTML_TAG) == 1  # sinon build_demo_site refuse de construire
     assert html.count("</head>") == 1
     assert 'dataset.mode === "relecture"' in html
-    assert f'"{SESSION}"' in html
+    assert f'"{SESSION}"' in html and f'"{MIXED_SESSION}"' in html
 
 
 def test_dashboard_can_be_switched_to_static():
@@ -135,16 +159,18 @@ def test_published_site_sources_exist():
     for name in ("index.html", "404.html", "robots.txt", "sitemap.xml", "og.png", "favicon.svg"):
         assert (root / "site" / name).exists(), name
     assert (FRONTEND / SESSION).exists() and (FRONTEND / RESULTS).exists()
-    session = json.loads((FRONTEND / SESSION).read_text())
-    assert [m["type"] for m in session["messages"]][-1] == "complete"
+    for name in (SESSION, MIXED_SESSION):
+        session = json.loads((FRONTEND / name).read_text())
+        assert [m["type"] for m in session["messages"]][-1] == "complete"
 
 
-def test_recorded_session_route(tmp_path, monkeypatch):
+@pytest.mark.parametrize("name", [SESSION, MIXED_SESSION])
+def test_recorded_session_route(tmp_path, monkeypatch, name):
     client = TestClient(create_app(DebateService(SplitRouter(), _agents(2))))
-    monkeypatch.setattr(app_module, "_RECORDED_SESSION", tmp_path / SESSION)
-    assert client.get(f"/{SESSION}").status_code == 404
+    monkeypatch.setattr(app_module, "_RECORDED_SESSIONS", (tmp_path / SESSION, tmp_path / MIXED_SESSION))
+    assert client.get(f"/{name}").status_code == 404
 
-    (tmp_path / SESSION).write_text('{"sujet": "L1"}')
-    response = client.get(f"/{SESSION}")
+    (tmp_path / name).write_text('{"sujet": "L1"}')
+    response = client.get(f"/{name}")
     assert response.status_code == 200
     assert response.json() == {"sujet": "L1"}

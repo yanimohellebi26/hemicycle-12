@@ -17,6 +17,7 @@ from __future__ import annotations
 import asyncio
 import os
 import random
+import re
 
 import litellm
 import structlog
@@ -24,6 +25,7 @@ from litellm.exceptions import (
     AuthenticationError,
     BadRequestError,
     NotFoundError,
+    RateLimitError,
 )
 
 from src.models.debate import SystemConfig
@@ -45,6 +47,11 @@ MAX_BACKOFF_S = 60.0
 # get a longer retry ladder than the router default.
 VERTEX_PREFIX = "vertex/"
 VERTEX_MIN_ATTEMPTS = 6
+
+# Any other provider's 429 also clears with time (Groq counts tokens per minute and says
+# how long to wait), so it gets the same longer ladder instead of the fallback model.
+RATE_LIMIT_ATTEMPTS = 6
+_RETRY_HINT = re.compile(r"try again in ([\d.]+)s\b")
 
 
 class ConfigurationError(RuntimeError):
@@ -135,6 +142,12 @@ class LiteLLMRouter:
         wait = self._base_delay * (2**attempt) + random.uniform(0, self._base_delay)
         return min(wait, MAX_BACKOFF_S)
 
+    def _wait(self, attempt: int, exc: Exception) -> float:
+        """Backoff, stretched to the delay a rate-limited provider asks for."""
+        wait = self._backoff(attempt)
+        hint = _RETRY_HINT.search(str(exc)) if isinstance(exc, RateLimitError) else None
+        return min(max(wait, float(hint[1]) + 0.5), MAX_BACKOFF_S) if hint else wait
+
     def _attempts(self, model: str) -> int:
         if model.startswith(VERTEX_PREFIX):
             return max(self._max_retries, VERTEX_MIN_ATTEMPTS)
@@ -187,7 +200,8 @@ class LiteLLMRouter:
         async with self._semaphore(agent.provider):
             for model, is_fallback in candidates:
                 attempts = self._attempts(model)
-                for attempt in range(attempts):
+                attempt = 0
+                while attempt < attempts:
                     try:
                         response = await self._call(
                             model,
@@ -217,6 +231,8 @@ class LiteLLMRouter:
                         break  # won't self-heal; try the fallback model
                     except Exception as exc:
                         last_exc = exc
+                        if isinstance(exc, RateLimitError):
+                            attempts = max(attempts, RATE_LIMIT_ATTEMPTS)
                         logger.warning(
                             "model_call_failed_retrying",
                             agent_id=agent.agent_id,
@@ -228,7 +244,8 @@ class LiteLLMRouter:
                         )
                         if attempt < attempts - 1:
                             total_retries += 1
-                            await asyncio.sleep(self._backoff(attempt))
+                            await asyncio.sleep(self._wait(attempt, exc))
+                        attempt += 1
 
         raise RouterError(
             f"all models failed for agent {agent.agent_id} "
