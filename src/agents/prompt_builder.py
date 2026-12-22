@@ -30,6 +30,14 @@ aucune balise <think>, aucun bloc markdown. Schema exact:
 }"""
 
 
+# With sources, the contract shows the expected citation instead of an empty list.
+_EMPTY_CITATIONS = '"rag_citations": [],'
+_CITATION_CONTRACT = (
+    '"rag_citations": [{"source": "<nom de la source, tel qu\'il est ecrit dans SOURCES>", '
+    '"excerpt": "<passage recopie mot pour mot>"}],'
+)
+
+
 def build_transcript(state: DebateState, peer_labels: Mapping[int, str] | None = None) -> str:
     """Compact text of prior rounds for context injection.
 
@@ -60,7 +68,7 @@ def build_sources_block(citations: Sequence[RagCitation]) -> str:
     """Format retrieved RAG citations as a numbered SOURCES block (Config C)."""
     if not citations:
         return ""
-    lines = ["SOURCES (extraits de rapports institutionnels et medias a citer si pertinents):"]
+    lines = ["SOURCES (extraits exacts de rapports publics, a citer si pertinents):"]
     for i, c in enumerate(citations, start=1):
         lines.append(f"[{i}] {c.source}: \"{c.excerpt}\"")
     return "\n".join(lines)
@@ -133,13 +141,14 @@ def build_user_prompt(
         parts += [
             "",
             build_sources_block(citations),
-            "Appuie tes arguments sur ces sources et reporte celles que tu utilises "
-            "dans rag_citations (avec source et excerpt).",
+            "Appuie tes arguments sur ces sources quand elles sont pertinentes, sans leur "
+            "attribuer de chiffre qu'elles ne donnent pas. Reporte dans rag_citations une ou deux "
+            "de celles que tu utilises, en recopiant le passage mot pour mot (liste vide si aucune).",
         ]
     parts += [
         "",
         f"Utilise agent_id={agent.agent_id} et round={round_num}.",
-        _JSON_CONTRACT,
+        _JSON_CONTRACT.replace(_EMPTY_CITATIONS, _CITATION_CONTRACT) if citations else _JSON_CONTRACT,
     ]
     if agent.prompt_suffix:
         parts.append(agent.prompt_suffix)

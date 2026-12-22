@@ -17,10 +17,10 @@ import structlog
 from pydantic import ValidationError
 
 from src.agents.prompt_builder import build_user_prompt
-from src.models.agent_response import AgentResponse, RagCitation, Vote
+from src.models.agent_response import AgentResponse, RagCitation, ServedCall, Vote
 from src.models.debate import AgentFailure, DebateConfig, DebateState, RoundState, SystemConfig
 from src.orchestrator.json_extract import parse_agent_response
-from src.rag import RagPipeline
+from src.rag import RagPipeline, ground_citations
 from src.router import LLMRouter, RouterError
 
 logger = structlog.get_logger(__name__)
@@ -97,7 +97,11 @@ class DebateOrchestrator:
         )
         if self._rag is not None and self._config.use_rag:
             self._citations = tuple(
-                self._rag.retrieve(self._config.question, top_k=self._config.rag_top_k)
+                self._rag.retrieve(
+                    self._config.question,
+                    top_k=self._config.rag_top_k,
+                    topic=self._config.topic_id,
+                )
             )
             logger.info(
                 "rag_context_loaded", debate_id=self._debate_id, citations=len(self._citations)
@@ -179,7 +183,17 @@ class DebateOrchestrator:
                 )
                 if any(i not in self._agent_ids or i == agent.agent_id for i in response.target_agents):
                     raise ValueError("Targets must be other members of this population")
-                return response
+                return response.model_copy(update={
+                    "rag_citations": ground_citations(response.rag_citations, self._citations),
+                    "served": ServedCall(
+                        model=result.model,
+                        host=result.served_by,
+                        used_fallback=result.used_fallback,
+                        input_tokens=result.input_tokens,
+                        output_tokens=result.output_tokens,
+                        cost_usd=result.cost_usd,
+                    ),
+                })
             except (ValueError, ValidationError) as exc:
                 logger.warning(
                     "agent_parse_failed",

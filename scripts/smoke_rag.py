@@ -38,12 +38,13 @@ def main() -> None:
     rr = " + Cohere rerank" if reranker else ""
     print(f"Indexed {n} chunks ({'Qdrant ' + url if url else 'in-memory'}){rr}.\n")
 
-    queries = [args.query] if args.query else list(load_topics().values())
-    for query in queries:
-        print(f"QUERY: {query}")
-        for i, cite in enumerate(pipeline.retrieve(query, top_k=args.top_k), start=1):
+    queries = [(None, args.query)] if args.query else list(load_topics().items())
+    for topic, query in queries:
+        print(f"QUERY {topic or ''}: {query}")
+        for i, cite in enumerate(pipeline.retrieve(query, top_k=args.top_k, topic=topic), start=1):
             print(f"  [{i}] {cite.source}")
             print(f"      {cite.excerpt[:140]}...")
+            print(f"      {cite.url or 'sans URL'}")
         print()
 
 

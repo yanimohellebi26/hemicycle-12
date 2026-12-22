@@ -60,12 +60,26 @@ def extract_json_object(raw: str) -> dict:
     return data
 
 
+def _well_formed_citations(value: object) -> list[dict]:
+    """Citations with a source and an excerpt. A malformed one is dropped: it must not
+    cost the commissioner's vote. ``url`` and ``verbatim`` never come from the model."""
+    if not isinstance(value, list):
+        return []
+    return [
+        {"source": item["source"], "excerpt": item["excerpt"]}
+        for item in value
+        if isinstance(item, dict)
+        and all(isinstance(item.get(k), str) and item[k].strip() for k in ("source", "excerpt"))
+    ]
+
+
 def parse_agent_response(raw: str, *, agent_id: int, round_num: int) -> AgentResponse:
     """Extract + validate. Forces agent_id/round; drops unknown keys.
 
     Raises ValueError (bad/empty/no-object) or pydantic ValidationError (schema).
     """
     data = {k: v for k, v in extract_json_object(raw).items() if k in _ALLOWED_KEYS}
+    data["rag_citations"] = _well_formed_citations(data.get("rag_citations"))
     data["agent_id"] = agent_id
     data["round"] = round_num
     return AgentResponse(**data)

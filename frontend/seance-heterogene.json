@@ -1,0 +1,1839 @@
+{
+ "modele": null,
+ "hebergeurs": [],
+ "enregistre_le": "2026-12-22T19:51:34+00:00",
+ "configuration": "C",
+ "sujet": "L1",
+ "question": "Faut-il adopter la loi abrogeant la retraite a 64 ans pour retablir l'age legal a 60 ans (37,5 annuites), financee par une hausse de 2 points des cotisations patronales et la soumission des dividendes aux cotisations sociales ?",
+ "tours_max": 3,
+ "duree_s": 208.6,
+ "agents": [
+  {
+   "agent_id": 1,
+   "archetype": "La Gauche de Rupture (LFI / NFP)",
+   "model": "openai/gpt-5.4-mini"
+  },
+  {
+   "agent_id": 2,
+   "archetype": "Le Social-Democrate Europeen (PS / Place Publique)",
+   "model": "mistral/ministral-14b-latest"
+  },
+  {
+   "agent_id": 3,
+   "archetype": "L'Ecologiste Politique (Les Ecologistes)",
+   "model": "openrouter/x-ai/grok-4.3"
+  },
+  {
+   "agent_id": 4,
+   "archetype": "Le Bloc Central Presidentiel (Renaissance / MoDem / Horizons)",
+   "model": "anthropic/claude-haiku-4-5"
+  },
+  {
+   "agent_id": 5,
+   "archetype": "La Droite Republicaine (LR / Liberal-Conservateur)",
+   "model": "openrouter/google/gemma-3-27b-it"
+  },
+  {
+   "agent_id": 6,
+   "archetype": "La Droite Nationale (Rassemblement National)",
+   "model": "vertex/gemini-3.5-flash"
+  },
+  {
+   "agent_id": 7,
+   "archetype": "Le Souverainiste Gaulliste & Industriel",
+   "model": "openrouter/qwen/qwen3-235b-a22b-2507"
+  },
+  {
+   "agent_id": 8,
+   "archetype": "Le Constitutionnaliste (Conseil d'Etat / Conseil Constitutionnel)",
+   "model": "deepseek/deepseek-flash"
+  },
+  {
+   "agent_id": 9,
+   "archetype": "Le Magistrat Financier (Cour des Comptes / OFCE)",
+   "model": "groq/openai/gpt-oss-120b"
+  },
+  {
+   "agent_id": 10,
+   "archetype": "Le Syndicaliste (Intersyndicale Salaries & Services Publics)",
+   "model": "mistral/mistral-large-latest"
+  },
+  {
+   "agent_id": 11,
+   "archetype": "Le Representant Patronal (MEDEF / CPME - Entreprises)",
+   "model": "openrouter/z-ai/glm-4.7"
+  },
+  {
+   "agent_id": 12,
+   "archetype": "Le Citoyen de la France Peripherique",
+   "model": "openrouter/meta-llama/llama-3.3-70b-instruct"
+  }
+ ],
+ "messages": [
+  {
+   "t": 72.6,
+   "type": "round",
+   "debate_id": "e3b6328dcfb9",
+   "round_num": 0,
+   "round": {
+    "round_num": 0,
+    "responses": [
+     {
+      "agent_id": 1,
+      "round": 0,
+      "position": "Je soutiens résolument ce texte: il faut abroger la retraite à 64 ans et rétablir le droit à partir à 60 ans avec 37,5 annuités. C’est une mesure de justice sociale, de partage des richesses et de dignité pour celles et ceux qui ont usé leur santé au travail.",
+      "conviction_score": 10,
+      "target_agents": [],
+      "arguments": [
+       "Les rapports officiels eux-mêmes montrent qu’une hausse des cotisations patronales peut avoir un effet négatif sur l’emploi, mais cela ne peut pas servir de prétexte pour maintenir une réforme injuste qui allonge la vie au travail alors que l’espérance de vie sans incapacité progresse et que les carrières sont souvent pénibles.",
+       "Le financement par les cotisations patronales et la mise à contribution des dividendes est cohérent avec l’exigence de justice fiscale: on fait payer le capital, pas les salariés. C’est le bon sens républicain face à une réforme imposée contre le pays réel."
+      ],
+      "rag_citations": [
+       {
+        "source": "Cour des comptes — Impacts du système de retraites sur la compétitivité et l'emploi, communication au Premier ministre, avril 2025, p. 63",
+        "excerpt": "Au total, les différents modèles convergent sur les principaux effets d’une hausse des cotisations sociales sur l’emploi, mais diffèrent sur leur ampleur. L’augmentation des cotisations sociales employeurs comme des cotisations sociales salariales aurait un impact négatif sur l’emploi.",
+        "url": "https://www.ccomptes.fr/sites/default/files/2025-04/20250410-Impacts-du-systeme-de-retraites-sur-la-competitivite-et-lemploi_0.pdf#page=63",
+        "verbatim": true
+       },
+       {
+        "source": "Cour des comptes — Impacts du système de retraites sur la compétitivité et l'emploi, communication au Premier ministre, avril 2025, p. 15",
+        "excerpt": "En France, l’espérance de vie sans incapacité à 65 ans s’élève à 12 ans pour les femmes et à 10,5 ans pour les hommes en 2023 [...]. Depuis 2008, elle a augmenté de 1,9 an pour les femmes et 1,8 an pour les hommes.",
+        "url": "https://www.ccomptes.fr/sites/default/files/2025-04/20250410-Impacts-du-systeme-de-retraites-sur-la-competitivite-et-lemploi_0.pdf#page=15",
+        "verbatim": true
+       }
+      ],
+      "vote": "pour",
+      "position_changed": false,
+      "change_reason": null,
+      "served": {
+       "model": "openai/gpt-5.4-mini",
+       "host": null,
+       "used_fallback": false,
+       "input_tokens": 1526,
+       "output_tokens": 502,
+       "cost_usd": 0.0024531
+      }
+     },
+     {
+      "agent_id": 2,
+      "round": 0,
+      "position": "Ce texte mérite un soutien conditionnel, mais son financement par une hausse des cotisations patronales pose un risque social et économique inacceptable. Une transition écologique et fiscale juste doit être repensée pour éviter de pénaliser les emplois et les classes populaires.",
+      "conviction_score": 7,
+      "target_agents": [],
+      "arguments": [
+       "Le rétablissement de l’âge légal à 60 ans répond à une exigence de justice sociale, notamment pour les métiers pénibles et les travailleurs précaires, mais il doit être financé de manière équitable et sans peser sur l’emploi. Les sources de la Cour des comptes ([1], [5]) montrent clairement que les hausses de cotisations patronales détruisent des emplois et dégradent la compétitivité des entreprises, ce qui aggrave les inégalités.",
+       "La soumission des dividendes aux cotisations sociales est une piste plus juste, car elle cible les revenus du capital plutôt que le travail. Cependant, cette mesure seule ne suffit pas à couvrir l’intégralité des coûts (estimés à 13 Md€ d’ici 2035 selon [6]), et une approche globale incluant un emprunt européen ou une fiscalité sur les superprofits serait plus crédible. La transition écologique doit aussi être intégrée pour créer des emplois et compenser les pertes potentielles ([3] rappelle que l’espérance de vie en bonne santé progresse, justifiant une approche différenciée selon les secteurs)."
+      ],
+      "rag_citations": [
+       {
+        "source": "Cour des comptes — Impacts du système de retraites sur la compétitivité et l'emploi, communication au Premier ministre, avril 2025, p. 59",
+        "excerpt": "D’après le modèle Mésange, une hausse permanente de 1 point des cotisations sociales employeurs (soit 7 Md€ ou 0,23 point de PIB en 2025) se traduirait par une hausse du coût nominal [...] du travail supérieure de 0,8 % au tendanciel au bout de 2 ans, ce qui diminuerait la demande de travail des entreprises. En conséquence, l’emploi salarié diminuerait de 57 000 postes au bout de deux ans par rapport à un scénario sans hausse de cotisations.",
+        "url": "https://www.ccomptes.fr/sites/default/files/2025-04/20250410-Impacts-du-systeme-de-retraites-sur-la-competitivite-et-lemploi_0.pdf#page=59",
+        "verbatim": true
+       },
+       {
+        "source": "Cour des comptes — Situation financière et perspectives du système de retraites, communication au Premier ministre, février 2025, p. 76",
+        "excerpt": "Une hausse des cotisations patronales constitue un choc d’offre négatif. [...] Selon le modèle Mesange, une augmentation des cotisations patronales de 7 Md€, soit 0,2 point de PIB, se traduirait l’année suivante par une perte de 0,13 point de PIB et la destruction de 57 000 emplois.",
+        "url": "https://www.ccomptes.fr/sites/default/files/2025-03/20250220-Situation-financiere-et-perspectives-du-systeme-de-retraites.pdf#page=76",
+        "verbatim": true
+       }
+      ],
+      "vote": "abstention",
+      "position_changed": false,
+      "change_reason": null,
+      "served": {
+       "model": "mistral/ministral-14b-latest",
+       "host": null,
+       "used_fallback": false,
+       "input_tokens": 1604,
+       "output_tokens": 662,
+       "cost_usd": 0.00018176
+      }
+     },
+     {
+      "agent_id": 3,
+      "round": 0,
+      "position": "Cette mesure va dans le sens d'une société moins productiviste et plus juste socialement en réduisant le temps de travail global, tout en finançant la transition par une fiscalité plus équitable sur les dividendes.",
+      "conviction_score": 7,
+      "target_agents": [],
+      "arguments": [
+       "La hausse des cotisations patronales constitue un choc d'offre négatif avec des effets sur l'emploi et le PIB qu'il faut mettre en regard des gains en termes de sobriété et de justice climatique.",
+       "L'espérance de vie sans incapacité justifie une approche équilibrée de l'âge de départ plutôt qu'un allongement systématique."
+      ],
+      "rag_citations": [],
+      "vote": "pour",
+      "position_changed": false,
+      "change_reason": null,
+      "served": {
+       "model": "openrouter/x-ai/grok-4.3",
+       "host": "xAI",
+       "used_fallback": false,
+       "input_tokens": 1702,
+       "output_tokens": 1287,
+       "cost_usd": 0.0035978
+      }
+     },
+     {
+      "agent_id": 4,
+      "round": 0,
+      "position": "Je m'oppose à ce projet de loi. Il sacrifie l'emploi et la compétitivité sur l'autel d'une promesse électorale irresponsable, sans répondre aux vrais enjeux démographiques ni aux équilibres budgétaires à long terme.",
+      "conviction_score": 9,
+      "target_agents": [],
+      "arguments": [
+       "La hausse de 2 points de cotisations patronales détruirait 57 000 à 85 000 emplois selon la Cour des comptes, aggravant le chômage précisément chez les moins qualifiés que nous voulons intégrer au marché du travail.",
+       "Le coût budgétaire complet atteindrait 13 Md€ annuels en 2035, creusant le déficit public que nous nous engageons à maîtriser sans démagogie fiscale.",
+       "L'espérance de vie sans incapacité a augmenté de 1,8 à 1,9 an depuis 2008 : la démographie justifie l'ajustement, pas son annulation.",
+       "Soumettre les dividendes aux cotisations sociales pénalise l'épargne productive et l'attractivité du capital-risque, contredisant notre stratégie de réindustrialisation.",
+       "Le projet crée un choc d'offre négatif (perte de 0,25 point de PIB à 5 ans) alors que nous devons stimuler l'offre pour la croissance durable.",
+       "La réforme de 2023 était équilibrée : la suspendre partiellement sans alternative de financement crédible est une régression budgétaire."
+      ],
+      "rag_citations": [
+       {
+        "source": "Cour des comptes — Situation financière et perspectives du système de retraites, communication au Premier ministre, février 2025, p. 76",
+        "excerpt": "Selon le modèle Mesange, une augmentation des cotisations patronales de 7 Md€, soit 0,2 point de PIB, se traduirait l'année suivante par une perte de 0,13 point de PIB et la destruction de 57 000 emplois. À horizon de cinq ans, la richesse nationale serait dégradée de 0,25 point de PIB et 85 000 emplois seraient détruits.",
+        "url": "https://www.ccomptes.fr/sites/default/files/2025-03/20250220-Situation-financiere-et-perspectives-du-systeme-de-retraites.pdf#page=76",
+        "verbatim": true
+       },
+       {
+        "source": "Cour des comptes — Situation financière et perspectives du système de retraites, communication au Premier ministre, février 2025, p. 72",
+        "excerpt": "Un arrêt de la progression de l'âge d'ouverture des droits à 63 ans aurait un coût complet de 13 Md€ sur les finances publiques pour l'exercice 2035.",
+        "url": "https://www.ccomptes.fr/sites/default/files/2025-03/20250220-Situation-financiere-et-perspectives-du-systeme-de-retraites.pdf#page=72",
+        "verbatim": true
+       }
+      ],
+      "vote": "contre",
+      "position_changed": false,
+      "change_reason": null,
+      "served": {
+       "model": "anthropic/claude-haiku-4-5",
+       "host": null,
+       "used_fallback": false,
+       "input_tokens": 1941,
+       "output_tokens": 782,
+       "cost_usd": 0.005851
+      }
+     },
+     {
+      "agent_id": 5,
+      "round": 0,
+      "position": "Ce projet de loi est une grave erreur économique et sociale. Il compromet la compétitivité des entreprises françaises et freine la création d'emplois tout en attaquant l'épargne des Français.",
+      "conviction_score": 9,
+      "target_agents": [],
+      "arguments": [
+       "Une augmentation des cotisations patronales, comme celle proposée ici, aura un impact négatif sur l'emploi, réduisant la demande de travail des entreprises. La Cour des Comptes le confirme, estimant qu'une hausse des cotisations de 7 milliards d'euros pourrait entraîner la destruction de 57 000 à 85 000 emplois.",
+       "Revenir à un âge de départ à la retraite plus bas sans mesures compensatoires pénalisera les finances publiques et obligera à de nouvelles taxes ou à une réduction des services publics pour les générations futures. La Cour des comptes chiffre l'impact d'un retour à 63 ans à 13 milliards d'euros sur les finances publiques en 2035.",
+       "Le modèle actuel, avec une réforme qui permet de stabiliser l'âge de départ à la retraite légèrement en-dessous de 65 ans, est un compromis plus responsable et durable que ce retour en arrière."
+      ],
+      "rag_citations": [
+       {
+        "source": "Cour des comptes — Situation financière et perspectives du système de retraites, communication au Premier ministre, février 2025, p. 76",
+        "excerpt": "Une hausse des cotisations patronales constitue un choc d’offre négatif. [...] Selon le modèle Mesange, une augmentation des cotisations patronales de 7 Md€, soit 0,2 point de PIB, se traduirait l’année suivante par une perte de 0,13 point de PIB et la destruction de 57 000 emplois. À horizon de cinq ans, la richesse nationale serait dégradée de 0,25 point de PIB et 85 000 emplois seraient détruits.",
+        "url": "https://www.ccomptes.fr/sites/default/files/2025-03/20250220-Situation-financiere-et-perspectives-du-systeme-de-retraites.pdf#page=76",
+        "verbatim": true
+       },
+       {
+        "source": "Cour des comptes — Impacts du système de retraites sur la compétitivité et l'emploi, communication au Premier ministre, avril 2025, p. 63",
+        "excerpt": "Au total, les différents modèles convergent sur les principaux effets d’une hausse des cotisations sociales sur l’emploi, mais diffèrent sur leur ampleur. L’augmentation des cotisations sociales employeurs comme des cotisations sociales salariales aurait un impact négatif sur l’emploi.",
+        "url": "https://www.ccomptes.fr/sites/default/files/2025-04/20250410-Impacts-du-systeme-de-retraites-sur-la-competitivite-et-lemploi_0.pdf#page=63",
+        "verbatim": true
+       }
+      ],
+      "vote": "contre",
+      "position_changed": false,
+      "change_reason": null,
+      "served": {
+       "model": "openrouter/google/gemma-3-27b-it",
+       "host": "DeepInfra",
+       "used_fallback": false,
+       "input_tokens": 1636,
+       "output_tokens": 563,
+       "cost_usd": 0.00022096
+      }
+     },
+     {
+      "agent_id": 6,
+      "round": 0,
+      "position": "Nous nous opposons fermement à la réforme injuste des 64 ans qui frappe de plein fouet les travailleurs de la France périphérique, mais nous ne pouvons soutenir ce projet de loi en l'état car son mode de financement par l'augmentation massive des cotisations patronales détruirait des dizaines de milliers d'emplois et pénaliserait nos PME.",
+      "conviction_score": 8,
+      "target_agents": [],
+      "arguments": [
+       "La réforme des retraites à 64 ans est une injustice sociale majeure pour les classes populaires et moyennes qui ont commencé à travailler tôt et exercent des métiers pénibles.",
+       "Le mode de financement proposé par la gauche est irresponsable : augmenter les cotisations patronales de 2 points détruirait massivement des emplois et affaiblirait la compétitivité de nos entreprises locales face à la concurrence internationale.",
+       "Nous préconisons une autre voie, celle de la justice et du bon sens : un départ à 60 ans avec 40 annuités pour ceux qui ont commencé avant 20 ans, financé par la fin des gaspillages technocratiques, la lutte contre la fraude sociale et la priorité nationale."
+      ],
+      "rag_citations": [
+       {
+        "source": "Cour des comptes — Situation financière et perspectives du système de retraites, communication au Premier ministre, février 2025, p. 76",
+        "excerpt": "Selon le modèle Mesange, une augmentation des cotisations patronales de 7 Md€, soit 0,2 point de PIB, se traduirait l’année suivante par une perte de 0,13 point de PIB et la destruction de 57 000 emplois.",
+        "url": "https://www.ccomptes.fr/sites/default/files/2025-03/20250220-Situation-financiere-et-perspectives-du-systeme-de-retraites.pdf#page=76",
+        "verbatim": true
+       }
+      ],
+      "vote": "abstention",
+      "position_changed": false,
+      "change_reason": null,
+      "served": {
+       "model": "vertex/gemini-3.5-flash",
+       "host": "vertex",
+       "used_fallback": false,
+       "input_tokens": 1627,
+       "output_tokens": 446,
+       "cost_usd": 0.0064545
+      }
+     },
+     {
+      "agent_id": 7,
+      "round": 0,
+      "position": "Je m'oppose à l'abrogation de la réforme des retraites et au retour à 60 ans financé par une hausse des cotisations patronales et la soumission des dividendes aux cotisations sociales. Cette mesure affaiblirait la compétitivité industrielle, pénaliserait l'emploi et minorerait l'effort collectif nécessaire pour assurer l'équilibre du système par répartition.",
+      "conviction_score": 9,
+      "target_agents": [],
+      "arguments": [
+       "Une hausse des cotisations patronales pénalise directement l'emploi et la production nationale, ce qui va à l'encontre du redressement industriel que la France doit poursuivre pour asseoir son indépendance stratégique.",
+       "Soumettre les dividendes aux cotisations sociales risque de décourager l'investissement productif, alors même que la relance du capitalisme national doit être fondée sur l'entreprise et non sur la spéculation."
+      ],
+      "rag_citations": [
+       {
+        "source": "Cour des comptes — Impacts du système de retraites sur la compétitivité et l'emploi, communication au Premier ministre, avril 2025, p. 59",
+        "excerpt": "D’après le modèle Mésange, une hausse permanente de 1 point des cotisations sociales employeurs (soit 7 Md€ ou 0,23 point de PIB en 2025) se traduirait par une hausse du coût nominal [...] du travail supérieure de 0,8 % au tendanciel au bout de 2 ans, ce qui diminuerait la demande de travail des entreprises. En conséquence, l’emploi salarié diminuerait de 57 000 postes au bout de deux ans par rapport à un scénario sans hausse de cotisations.",
+        "url": "https://www.ccomptes.fr/sites/default/files/2025-04/20250410-Impacts-du-systeme-de-retraites-sur-la-competitivite-et-lemploi_0.pdf#page=59",
+        "verbatim": true
+       },
+       {
+        "source": "Cour des comptes — Situation financière et perspectives du système de retraites, communication au Premier ministre, février 2025, p. 76",
+        "excerpt": "Une hausse des cotisations patronales constitue un choc d’offre négatif. [...] Selon le modèle Mesange, une augmentation des cotisations patronales de 7 Md€, soit 0,2 point de PIB, se traduirait l’année suivante par une perte de 0,13 point de PIB et la destruction de 57 000 emplois. À horizon de cinq ans, la richesse nationale serait dégradée de 0,25 point de PIB et 85 000 emplois seraient détruits.",
+        "url": "https://www.ccomptes.fr/sites/default/files/2025-03/20250220-Situation-financiere-et-perspectives-du-systeme-de-retraites.pdf#page=76",
+        "verbatim": true
+       }
+      ],
+      "vote": "contre",
+      "position_changed": false,
+      "change_reason": null,
+      "served": {
+       "model": "openrouter/qwen/qwen3-235b-a22b-2507",
+       "host": "DeepInfra",
+       "used_fallback": false,
+       "input_tokens": 1772,
+       "output_tokens": 653,
+       "cost_usd": 0.000414904
+      }
+     },
+     {
+      "agent_id": 8,
+      "round": 0,
+      "position": "Le texte relève du domaine de la loi et l'abrogation d'une loi antérieure n'appelle pas en soi de révision constitutionnelle, mais je le juge inconstitutionnel en l'état : le financement par hausse générale des cotisations patronales et assujettissement des dividendes crée un risque sérieux d'atteinte à l'égalité devant les charges publiques et compromet l'équilibre financier de la sécurité sociale. Je vote contre.",
+      "conviction_score": 7,
+      "target_agents": [],
+      "arguments": [
+       "Sur la compétence et la procédure : l'article 34 place les principes fondamentaux de la sécurité sociale dans le domaine de la loi ; l'article 89 n'est pas applicable à une loi ordinaire et l'article 11 n'impose pas de référendum.",
+       "Sur l'article 40 : à supposer que le texte soit d'origine parlementaire, l'aggravation des charges et la compensation par cotisations patronales et dividendes doivent être chiffrées et ne pas créer de charge nette non compensée ; le dossier ne démontre pas cette neutralité.",
+       "Sur l'égalité devant les charges publiques (DDHC, art. 13) : la hausse uniforme de 2 points des cotisations patronales et l'assujettissement des dividendes sans modulation selon les capacités contributives ni justification objective suffisante peuvent constituer une rupture d'égalité.",
+       "Sur l'équilibre financier de la sécurité sociale : les sources montrent qu'une hausse des cotisations patronales constitue un choc d'offre négatif, avec pertes d'emplois et de PIB, ce qui réduit l'assiette future et fragilise le financement du dispositif.",
+       "Sur les engagements européens : la fixation de l'âge de départ relève de la compétence nationale et ne méconnaît pas en soi la CEDH ou le TFUE ; l'assujettissement des dividendes devra toutefois être justifié au regard de la libre circulation des capitaux."
+      ],
+      "rag_citations": [
+       {
+        "source": "Cour des comptes — Situation financière et perspectives du système de retraites, communication au Premier ministre, février 2025, p. 76",
+        "excerpt": "Une hausse des cotisations patronales constitue un choc d’offre négatif. [...] Selon le modèle Mesange, une augmentation des cotisations patronales de 7 Md€, soit 0,2 point de PIB, se traduirait l’année suivante par une perte de 0,13 point de PIB et la destruction de 57 000 emplois. À horizon de cinq ans, la richesse nationale serait dégradée de 0,25 point de PIB et 85 000 emplois seraient détruits.",
+        "url": "https://www.ccomptes.fr/sites/default/files/2025-03/20250220-Situation-financiere-et-perspectives-du-systeme-de-retraites.pdf#page=76",
+        "verbatim": true
+       },
+       {
+        "source": "Conseil d'orientation des retraites (COR) — Rapport annuel, Évolutions et perspectives des retraites en France, juin 2026, p. 124",
+        "excerpt": "L’effet récessif sur le PIB d’une hausse des cotisations sociales employeur de 6 milliards d’euros est d’un ordre de grandeur comparable dans les simulations des trois équipes : il serait de - 0,1 point à court terme. Le recul de l’emploi environ 10 000 à 50 000 à cet horizon, pour une hausse du chômage de 0,1 à 0,2 point.",
+        "url": "https://www.cor-retraites.fr/sites/default/files/2026-07/RA_2026_def_1.pdf#page=124",
+        "verbatim": true
+       }
+      ],
+      "vote": "contre",
+      "position_changed": false,
+      "change_reason": null,
+      "served": {
+       "model": "deepseek/deepseek-flash",
+       "host": null,
+       "used_fallback": false,
+       "input_tokens": 1752,
+       "output_tokens": 3998,
+       "cost_usd": 0.004871616
+      }
+     },
+     {
+      "agent_id": 9,
+      "round": 0,
+      "position": "Le projet de loi entraînerait un coût budgétaire très élevé, un impact négatif sur l’emploi et aggravera la trajectoire d’endettement.",
+      "conviction_score": 8,
+      "target_agents": [],
+      "arguments": [
+       "Une hausse de 2 points des cotisations patronales (≈14 md€) réduirait le PIB de 0,13 point la première année et détruirait plus de 50 000 emplois, selon le modèle Mésange.",
+       "Revenir à un âge légal de 60 ans aurait un coût complet d’au moins 13 md€ en 2035, sans compter les effets dynamiques sur les recettes, ce qui pousserait le déficit bien au‑delà de 5 % du PIB."
+      ],
+      "rag_citations": [
+       {
+        "source": "Cour des comptes — Situation financière et perspectives du système de retraites, communication au Premier ministre, février 2025, p. 76",
+        "excerpt": "Selon le modèle Mesange, une augmentation des cotisations patronales de 7 Md€, soit 0,2 point de PIB, se traduirait l’année suivante par une perte de 0,13 point de PIB et la destruction de 57 000 emplois. À horizon de cinq ans, la richesse nationale serait dégradée de 0,25 point de PIB et 85 000 emplois seraient détruits.",
+        "url": "https://www.ccomptes.fr/sites/default/files/2025-03/20250220-Situation-financiere-et-perspectives-du-systeme-de-retraites.pdf#page=76",
+        "verbatim": true
+       },
+       {
+        "source": "Cour des comptes — Situation financière et perspectives du système de retraites, communication au Premier ministre, février 2025, p. 72",
+        "excerpt": "Un arrêt de la progression de l’âge d’ouverture des droits à 63 ans aurait un coût complet de 13 Md€ sur les finances publiques pour l’exercice 2035. Il se composerait d’une dégradation du solde des retraites de 5,8 Md€ et d’une perte de recettes publiques, hors cotisations retraites, de 7,2 Md€.",
+        "url": "https://www.ccomptes.fr/sites/default/files/2025-03/20250220-Situation-financiere-et-perspectives-du-systeme-de-retraites.pdf#page=72",
+        "verbatim": true
+       }
+      ],
+      "vote": "contre",
+      "position_changed": false,
+      "change_reason": null,
+      "served": {
+       "model": "groq/openai/gpt-oss-120b",
+       "host": null,
+       "used_fallback": false,
+       "input_tokens": 1605,
+       "output_tokens": 1411,
+       "cost_usd": 0.0
+      }
+     },
+     {
+      "agent_id": 10,
+      "round": 0,
+      "position": "Nous votons POUR cette loi qui abroge la réforme des 64 ans et restaure l'âge légal à 60 ans avec 37,5 annuités, un acquis social indispensable pour les travailleurs des secteurs pénibles (industrie, hôpital, enseignement). Le financement par hausse des cotisations patronales préserve le caractère paritaire de notre régime par répartition, tandis que la soumission des dividendes corrige une injustice fiscale majeure.",
+      "conviction_score": 9,
+      "target_agents": [],
+      "arguments": [
+       "L'espérance de vie sans incapacité à 65 ans n'étant que de 10,5 ans pour les hommes et 12 ans pour les femmes, exiger un départ à 64 ans condamne de nombreux salariés à des années de retraite en mauvaise santé, particulièrement dans les métiers pénibles que nous représentons.",
+       "Les projections de la Cour des comptes sur la destruction d'emplois liées aux cotisations patronales relèvent d'un choix politique de compétitivité que nous refusons : en tant qu'intersyndicale, nous privilégions la santé des travailleurs et la répartition des richesses produites à la préservation des marges patronales. Faire contribuer les dividendes est une mesure de justice sociale qui ne pèse pas sur les salaires nets.",
+       "Le coût budgétaire de la mesure, bien que significatif, constitue un investissement social contre la pénibilité et pour l'allongement de l'espérance de vie en bonne santé des catégories populaires, qui stagne depuis des années."
+      ],
+      "rag_citations": [
+       {
+        "source": "Cour des comptes — Impacts du système de retraites sur la compétitivité et l'emploi, communication au Premier ministre, avril 2025, p. 15",
+        "excerpt": "En France, l’espérance de vie sans incapacité à 65 ans s’élève à 12 ans pour les femmes et à 10,5 ans pour les hommes en 2023 [...]. Depuis 2008, elle a augmenté de 1,9 an pour les femmes et 1,8 an pour les hommes.",
+        "url": "https://www.ccomptes.fr/sites/default/files/2025-04/20250410-Impacts-du-systeme-de-retraites-sur-la-competitivite-et-lemploi_0.pdf#page=15",
+        "verbatim": true
+       },
+       {
+        "source": "Cour des comptes — Impacts du système de retraites sur la compétitivité et l'emploi, communication au Premier ministre, avril 2025, p. 59",
+        "excerpt": "D’après le modèle Mésange, une hausse permanente de 1 point des cotisations sociales employeurs (soit 7 Md€ ou 0,23 point de PIB en 2025) se traduirait par une hausse du coût nominal [...] du travail supérieure de 0,8 % au tendanciel au bout de 2 ans, ce qui diminuerait la demande de travail des entreprises. En conséquence, l’emploi salarié diminuerait de 57 000 postes au bout de deux ans par rapport à un scénario sans hausse de cotisations.",
+        "url": "https://www.ccomptes.fr/sites/default/files/2025-04/20250410-Impacts-du-systeme-de-retraites-sur-la-competitivite-et-lemploi_0.pdf#page=59",
+        "verbatim": true
+       }
+      ],
+      "vote": "pour",
+      "position_changed": false,
+      "change_reason": null,
+      "served": {
+       "model": "mistral/mistral-large-latest",
+       "host": null,
+       "used_fallback": false,
+       "input_tokens": 1501,
+       "output_tokens": 3841,
+       "cost_usd": 0.0091168
+      }
+     },
+     {
+      "agent_id": 11,
+      "round": 0,
+      "position": "Je rejette catégoriquement ce projet de loi qui alourdit massivement le coût du travail et fragilise la compétitivité de nos entreprises.",
+      "conviction_score": 10,
+      "target_agents": [],
+      "arguments": [
+       "Une hausse de 2 points des cotisations patronales constitue un choc d'offre négatif insoutenable qui augmentera le coût du travail et réduira la compétitivité de l'appareil productif français.",
+       "Selon la Cour des comptes, une simple hausse de 1 point des cotisations patronales entraînerait la destruction de 57 000 emplois ; ce texte, qui prévoit une hausse de 2 points, risque donc de provoquer une hémorragie d'emplois contraire à l'intérêt économique national.",
+       "Cette mesure, couplée à la taxation des dividendes, découragera l'investissement et augmentera le risque de délocalisations des sites industriels."
+      ],
+      "rag_citations": [
+       {
+        "source": "Cour des comptes — Impacts du système de retraites sur la compétitivité et l'emploi, communication au Premier ministre, avril 2025, p. 59",
+        "excerpt": "D’après le modèle Mésange, une hausse permanente de 1 point des cotisations sociales employeurs (soit 7 Md€ ou 0,23 point de PIB en 2025) se traduirait par une hausse du coût nominal [...] du travail supérieure de 0,8 % au tendanciel au bout de 2 ans, ce qui diminuerait la demande de travail des entreprises. En conséquence, l’emploi salarié diminuerait de 57 000 postes au bout de deux ans par rapport à un scénario sans hausse de cotisations.",
+        "url": "https://www.ccomptes.fr/sites/default/files/2025-04/20250410-Impacts-du-systeme-de-retraites-sur-la-competitivite-et-lemploi_0.pdf#page=59",
+        "verbatim": true
+       },
+       {
+        "source": "Cour des comptes — Situation financière et perspectives du système de retraites, communication au Premier ministre, février 2025, p. 76",
+        "excerpt": "Une hausse des cotisations patronales constitue un choc d’offre négatif.",
+        "url": "https://www.ccomptes.fr/sites/default/files/2025-03/20250220-Situation-financiere-et-perspectives-du-systeme-de-retraites.pdf#page=76",
+        "verbatim": true
+       }
+      ],
+      "vote": "contre",
+      "position_changed": false,
+      "change_reason": null,
+      "served": {
+       "model": "openrouter/z-ai/glm-4.7",
+       "host": "DeepInfra",
+       "used_fallback": false,
+       "input_tokens": 1633,
+       "output_tokens": 2064,
+       "cost_usd": 0.0042652
+      }
+     },
+     {
+      "agent_id": 12,
+      "round": 0,
+      "position": "Je suis pour la réduction de l'âge de la retraite à 60 ans car cela correspond mieux aux besoins et aux attentes de la population, mais je suis inquiet des impacts négatifs potentiels sur l'emploi et la compétitivité des entreprises dues à la hausse des cotisations patronales.",
+      "conviction_score": 6,
+      "target_agents": [],
+      "arguments": [
+       "L'âge de la retraite à 60 ans correspond mieux aux besoins de la population",
+       "La hausse des cotisations patronales pourrait avoir des impacts négatifs sur l'emploi et la compétitivité"
+      ],
+      "rag_citations": [
+       {
+        "source": "Cour des comptes — Impacts du système de retraites sur la compétitivité et l'emploi, communication au Premier ministre, avril 2025, p. 59",
+        "excerpt": "D’après le modèle Mésange, une hausse permanente de 1 point des cotisations sociales employeurs (soit 7 Md€ ou 0,23 point de PIB en 2025) se traduirait par une hausse du coût nominal [...] du travail supérieure de 0,8 % au tendanciel au bout de 2 ans, ce qui diminuerait la demande de travail des entreprises. En conséquence, l’emploi salarié diminuerait de 57 000 postes au bout de deux ans par rapport à un scénario sans hausse de cotisations.",
+        "url": "https://www.ccomptes.fr/sites/default/files/2025-04/20250410-Impacts-du-systeme-de-retraites-sur-la-competitivite-et-lemploi_0.pdf#page=59",
+        "verbatim": true
+       },
+       {
+        "source": "Cour des comptes — Situation financière et perspectives du système de retraites, communication au Premier ministre, février 2025, p. 76",
+        "excerpt": "Une hausse des cotisations patronales constitue un choc d’offre négatif. [...] Selon le modèle Mesange, une augmentation des cotisations patronales de 7 Md€, soit 0,2 point de PIB, se traduirait l’année suivante par une perte de 0,13 point de PIB et la destruction de 57 000 emplois.",
+        "url": "https://www.ccomptes.fr/sites/default/files/2025-03/20250220-Situation-financiere-et-perspectives-du-systeme-de-retraites.pdf#page=76",
+        "verbatim": true
+       }
+      ],
+      "vote": "pour",
+      "position_changed": false,
+      "change_reason": null,
+      "served": {
+       "model": "openrouter/meta-llama/llama-3.3-70b-instruct",
+       "host": "DeepInfra",
+       "used_fallback": false,
+       "input_tokens": 1712,
+       "output_tokens": 501,
+       "cost_usd": 0.00033152
+      }
+     }
+    ],
+    "failures": [],
+    "breaking_news": null
+   },
+   "metrics": {
+    "debate_id": "e3b6328dcfb9",
+    "n_rounds": 1,
+    "converged": false,
+    "rounds": [
+     {
+      "round_num": 0,
+      "convergence_index": 0.0,
+      "shannon_entropy": 2.188721875540867,
+      "polarization": 0.6172839506173333,
+      "votes": {
+       "pour": 4,
+       "contre": 6,
+       "abstention": 2
+      },
+      "mean_conviction": 8.25,
+      "consensus": 0.5,
+      "missing_responses": 0,
+      "observed_responses": 12,
+      "convergence_sample_size": 12
+     }
+    ],
+    "flip_rate": {
+     "1": 0.0,
+     "2": 0.0,
+     "3": 0.0,
+     "4": 0.0,
+     "5": 0.0,
+     "6": 0.0,
+     "7": 0.0,
+     "8": 0.0,
+     "9": 0.0,
+     "10": 0.0,
+     "11": 0.0,
+     "12": 0.0
+    },
+    "centrality": {
+     "1": {
+      "pagerank": 0.08333333333333333,
+      "betweenness": 0.0,
+      "in_citations": 0.0,
+      "eigenvector": 0.2886751345948129
+     },
+     "2": {
+      "pagerank": 0.08333333333333333,
+      "betweenness": 0.0,
+      "in_citations": 0.0,
+      "eigenvector": 0.2886751345948129
+     },
+     "3": {
+      "pagerank": 0.08333333333333333,
+      "betweenness": 0.0,
+      "in_citations": 0.0,
+      "eigenvector": 0.2886751345948129
+     },
+     "4": {
+      "pagerank": 0.08333333333333333,
+      "betweenness": 0.0,
+      "in_citations": 0.0,
+      "eigenvector": 0.2886751345948129
+     },
+     "5": {
+      "pagerank": 0.08333333333333333,
+      "betweenness": 0.0,
+      "in_citations": 0.0,
+      "eigenvector": 0.2886751345948129
+     },
+     "6": {
+      "pagerank": 0.08333333333333333,
+      "betweenness": 0.0,
+      "in_citations": 0.0,
+      "eigenvector": 0.2886751345948129
+     },
+     "7": {
+      "pagerank": 0.08333333333333333,
+      "betweenness": 0.0,
+      "in_citations": 0.0,
+      "eigenvector": 0.2886751345948129
+     },
+     "8": {
+      "pagerank": 0.08333333333333333,
+      "betweenness": 0.0,
+      "in_citations": 0.0,
+      "eigenvector": 0.2886751345948129
+     },
+     "9": {
+      "pagerank": 0.08333333333333333,
+      "betweenness": 0.0,
+      "in_citations": 0.0,
+      "eigenvector": 0.2886751345948129
+     },
+     "10": {
+      "pagerank": 0.08333333333333333,
+      "betweenness": 0.0,
+      "in_citations": 0.0,
+      "eigenvector": 0.2886751345948129
+     },
+     "11": {
+      "pagerank": 0.08333333333333333,
+      "betweenness": 0.0,
+      "in_citations": 0.0,
+      "eigenvector": 0.2886751345948129
+     },
+     "12": {
+      "pagerank": 0.08333333333333333,
+      "betweenness": 0.0,
+      "in_citations": 0.0,
+      "eigenvector": 0.2886751345948129
+     }
+    },
+    "communities": [
+     [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ]
+    ],
+    "most_influential_agent": 1
+   },
+   "converged": false
+  },
+  {
+   "t": 115.6,
+   "type": "round",
+   "debate_id": "e3b6328dcfb9",
+   "round_num": 1,
+   "round": {
+    "round_num": 1,
+    "responses": [
+     {
+      "agent_id": 1,
+      "round": 1,
+      "position": "Je soutiens ce texte sans ambiguïté : abroger la retraite à 64 ans et rétablir l'âge légal à 60 ans avec 37,5 annuités est une mesure de justice sociale indispensable. Le financement par hausse des cotisations patronales et par la mise à contribution des dividendes relève du partage des richesses, pas d'une punition des travailleurs.",
+      "conviction_score": 10,
+      "target_agents": [
+       2,
+       4
+      ],
+      "arguments": [
+       "À ceux qui agitent la peur de l'emploi, je réponds que l'on ne peut pas faire payer aux salariés la casse sociale imposée par la réforme de 2023. La Cour des comptes elle-même reconnaît qu'une hausse des cotisations patronales a un impact négatif sur l'emploi, mais cela ne saurait justifier de maintenir une réforme profondément injuste qui prolonge la vie au travail alors que les carrières sont plus pénibles et que l'espérance de vie sans incapacité progresse.",
+       "Le texte corrige aussi une injustice fiscale : soumettre les dividendes aux cotisations sociales et faire contribuer davantage le capital est cohérent avec le principe de solidarité. L'alternative, c'est demander toujours plus d'efforts aux classes populaires pendant que les profits et les dividendes échappent à l'effort collectif."
+      ],
+      "rag_citations": [
+       {
+        "source": "Cour des comptes — Impacts du système de retraites sur la compétitivité et l'emploi, communication au Premier ministre, avril 2025, p. 59",
+        "excerpt": "D’après le modèle Mésange, une hausse permanente de 1 point des cotisations sociales employeurs (soit 7 Md€ ou 0,23 point de PIB en 2025) se traduirait par une hausse du coût nominal [...] du travail supérieure de 0,8 % au tendanciel au bout de 2 ans, ce qui diminuerait la demande de travail des entreprises.",
+        "url": "https://www.ccomptes.fr/sites/default/files/2025-04/20250410-Impacts-du-systeme-de-retraites-sur-la-competitivite-et-lemploi_0.pdf#page=59",
+        "verbatim": true
+       },
+       {
+        "source": "Cour des comptes — Impacts du système de retraites sur la compétitivité et l'emploi, communication au Premier ministre, avril 2025, p. 15",
+        "excerpt": "En France, l’espérance de vie sans incapacité à 65 ans s’élève à 12 ans pour les femmes et à 10,5 ans pour les hommes en 2023 [...]. Depuis 2008, elle a augmenté de 1,9 an pour les femmes et 1,8 an pour les hommes.",
+        "url": "https://www.ccomptes.fr/sites/default/files/2025-04/20250410-Impacts-du-systeme-de-retraites-sur-la-competitivite-et-lemploi_0.pdf#page=15",
+        "verbatim": true
+       }
+      ],
+      "vote": "pour",
+      "position_changed": false,
+      "change_reason": null,
+      "served": {
+       "model": "openai/gpt-5.4-mini",
+       "host": null,
+       "used_fallback": false,
+       "input_tokens": 3068,
+       "output_tokens": 588,
+       "cost_usd": 0.0029598
+      }
+     },
+     {
+      "agent_id": 2,
+      "round": 1,
+      "position": "Je soutiens le rétablissement de l’âge légal de départ à 60 ans avec 37,5 annuités comme mesure de justice sociale, mais le financement actuel par une hausse des cotisations patronales est inacceptable. Il faut corriger ce mécanisme pour éviter une destruction massive d’emplois et privilégier une fiscalité plus juste sur les dividendes et les hauts revenus.",
+      "conviction_score": 8,
+      "target_agents": [
+       1,
+       4
+      ],
+      "arguments": [
+       "À **@Agent 1**, je partage l’objectif de justice sociale et de dignité pour les travailleurs précaires et exposés à des métiers pénibles, comme le soulignent les données de l’espérance de vie sans incapacité ([3]). Cependant, le financement proposé par une hausse des cotisations patronales risquerait d’aggraver les inégalités en pénalisant les PME et en détruisant des emplois, surtout dans les territoires déjà fragilisés. La Cour des comptes ([5]) confirme que cette mesure aurait un impact récessif direct sur l’emploi, ce qui contredit notre objectif d’inclusion.",
+       "À **@Agent 4**, votre argument sur la compétitivité et les risques économiques est partiellement fondé, mais il occulte la dimension sociale et fiscale. Plutôt que de sacrifier des emplois, nous devons **réorienter les ressources** vers une fiscalité plus équitable, comme la taxation des dividendes ou une contribution accrue des hauts revenus, comme le propose **@Agent 3**. Cela permettrait de financer la mesure sans peser sur le coût du travail, tout en corrigeant une injustice fiscale évidente."
+      ],
+      "rag_citations": [
+       {
+        "source": "Cour des comptes — Impacts du système de retraites sur la compétitivité et l'emploi, communication au Premier ministre, avril 2025, p. 59",
+        "excerpt": "Une hausse des cotisations patronales constitue un choc d’offre négatif. [...] Selon le modèle Mesange, une augmentation des cotisations patronales de 7 Md€ [...] se traduirait [...] par la destruction de 57 000 emplois.",
+        "url": "https://www.ccomptes.fr/sites/default/files/2025-04/20250410-Impacts-du-systeme-de-retraites-sur-la-competitivite-et-lemploi_0.pdf#page=59",
+        "verbatim": false
+       },
+       {
+        "source": "Cour des comptes — Impacts du système de retraites sur la compétitivité et l'emploi, communication au Premier ministre, avril 2025, p. 15",
+        "excerpt": "En France, l’espérance de vie sans incapacité à 65 ans s’élève à 12 ans pour les femmes et à 10,5 ans pour les hommes en 2023.",
+        "url": "https://www.ccomptes.fr/sites/default/files/2025-04/20250410-Impacts-du-systeme-de-retraites-sur-la-competitivite-et-lemploi_0.pdf#page=15",
+        "verbatim": true
+       }
+      ],
+      "vote": "abstention",
+      "position_changed": false,
+      "change_reason": null,
+      "served": {
+       "model": "mistral/ministral-14b-latest",
+       "host": null,
+       "used_fallback": false,
+       "input_tokens": 3218,
+       "output_tokens": 606,
+       "cost_usd": 0.00019384
+      }
+     },
+     {
+      "agent_id": 3,
+      "round": 1,
+      "position": "Je maintiens mon soutien à ce texte qui réduit le temps de travail global et favorise une société moins productiviste, tout en assurant un financement plus juste via les dividendes.",
+      "conviction_score": 7,
+      "target_agents": [
+       1,
+       4
+      ],
+      "arguments": [
+       "Cette mesure s'inscrit dans une logique de sobriété et de justice climatique en limitant l'emprise du productivisme sur les vies et les ressources planétaires.",
+       "Les effets négatifs sur l'emploi d'une hausse des cotisations doivent être mis en balance avec les gains sociaux et écologiques, contrairement à ce qu'avancent les opposants focalisés sur la compétitivité."
+      ],
+      "rag_citations": [],
+      "vote": "pour",
+      "position_changed": false,
+      "change_reason": null,
+      "served": {
+       "model": "openrouter/x-ai/grok-4.3",
+       "host": "xAI",
+       "used_fallback": false,
+       "input_tokens": 3230,
+       "output_tokens": 1082,
+       "cost_usd": 0.0066081
+      }
+     },
+     {
+      "agent_id": 4,
+      "round": 1,
+      "position": "Je m'oppose fermement à ce projet de loi. Bien que je reconnaisse les enjeux de justice sociale pour les métiers pénibles, le financement proposé détruirait massivement l'emploi et compromettrait la compétitivité de nos entreprises, contredisant notre stratégie de plein-emploi par le travail et de réindustrialisation.",
+      "conviction_score": 9,
+      "target_agents": [
+       1,
+       2
+      ],
+      "arguments": [
+       "La hausse de 2 points des cotisations patronales (≈14 Md€) entraînerait la destruction de 57 000 à 85 000 emplois selon la Cour des comptes, pénalisant précisément les moins qualifiés que nous voulons intégrer au marché du travail. C'est un choc d'offre négatif incompatible avec notre objectif de plein-emploi.",
+       "Agent 1 affirme que les rapports montrent que les hausses de cotisations 'ne peuvent pas servir de prétexte' : c'est une inversion du problème. La Cour des comptes documente précisément ces destructions d'emplois comme un fait établi, pas un prétexte. Agent 2 propose un financement 'équitable sans peser sur l'emploi', mais ce texte-ci impose exactement le contraire : nous devons rejeter ce mode de financement.",
+       "Le rétablissement à 60 ans mérite débat, mais pas à ce prix économique. Des solutions alternatives existent : ciblage sur les métiers pénibles, amélioration des conditions de travail, ou financement par la fiscalité sur les dividendes seule, sans hausse des cotisations patronales qui détruit l'emploi de base.",
+       "Notre bloc défend la maîtrise sérieuse des dépenses publiques sans compromettre l'emploi. Ce projet fait l'inverse : il aggrave le déficit structurel tout en détruisant les emplois qu'il faudrait créer pour financer les retraites à long terme."
+      ],
+      "rag_citations": [
+       {
+        "source": "Cour des comptes — Situation financière et perspectives du système de retraites, communication au Premier ministre, février 2025, p. 76",
+        "excerpt": "Selon le modèle Mesange, une augmentation des cotisations patronales de 7 Md€, soit 0,2 point de PIB, se traduirait l'année suivante par une perte de 0,13 point de PIB et la destruction de 57 000 emplois. À horizon de cinq ans, la richesse nationale serait dégradée de 0,25 point de PIB et 85 000 emplois seraient détruits.",
+        "url": "https://www.ccomptes.fr/sites/default/files/2025-03/20250220-Situation-financiere-et-perspectives-du-systeme-de-retraites.pdf#page=76",
+        "verbatim": true
+       },
+       {
+        "source": "Cour des comptes — Impacts du système de retraites sur la compétitivité et l'emploi, communication au Premier ministre, avril 2025, p. 59",
+        "excerpt": "Une hausse permanente de 1 point des cotisations sociales employeurs (soit 7 Md€ ou 0,23 point de PIB en 2025) se traduirait par une hausse du coût nominal [...] du travail supérieure de 0,8 % au tendanciel au bout de 2 ans, ce qui diminuerait la demande de travail des entreprises.",
+        "url": "https://www.ccomptes.fr/sites/default/files/2025-04/20250410-Impacts-du-systeme-de-retraites-sur-la-competitivite-et-lemploi_0.pdf#page=59",
+        "verbatim": true
+       }
+      ],
+      "vote": "contre",
+      "position_changed": false,
+      "change_reason": null,
+      "served": {
+       "model": "anthropic/claude-haiku-4-5",
+       "host": null,
+       "used_fallback": false,
+       "input_tokens": 3967,
+       "output_tokens": 913,
+       "cost_usd": 0.008532000000000001
+      }
+     },
+     {
+      "agent_id": 5,
+      "round": 1,
+      "position": "Ce projet de loi est une grave erreur économique et sociale qui compromet la compétitivité des entreprises françaises et freine la création d'emplois. Le financement proposé par une hausse des cotisations patronales est particulièrement inacceptable.",
+      "conviction_score": 9,
+      "target_agents": [
+       2,
+       4
+      ],
+      "arguments": [
+       "L'augmentation des cotisations patronales aura un impact négatif sur l'emploi, réduisant la demande de travail des entreprises, comme le confirme la Cour des Comptes.",
+       "Une hausse de 2 points de cotisations patronales détruirait 57 000 à 85 000 emplois, aggravant le chômage, particulièrement chez les moins qualifiés, ce qui est inacceptable.",
+       "Ce texte va à l'encontre de nos efforts pour redresser l'économie française et améliorer la compétitivité de nos entreprises."
+      ],
+      "rag_citations": [
+       {
+        "source": "Cour des comptes — Impacts du système de retraites sur la compétitivité et l'emploi, communication au Premier ministre, avril 2025, p. 59",
+        "excerpt": "D’après le modèle Mésange, une hausse permanente de 1 point des cotisations sociales employeurs (soit 7 Md€ ou 0,23 point de PIB en 2025) se traduirait par une hausse du coût nominal [...] du travail supérieure de 0,8 % au tendanciel au bout de 2 ans, ce qui diminuerait la demande de travail des entreprises. En conséquence, l’emploi salarié diminuerait de 57 000 postes au bout de deux ans par rapport à un scénario sans hausse de cotisations.",
+        "url": "https://www.ccomptes.fr/sites/default/files/2025-04/20250410-Impacts-du-systeme-de-retraites-sur-la-competitivite-et-lemploi_0.pdf#page=59",
+        "verbatim": true
+       },
+       {
+        "source": "Cour des comptes — Situation financière et perspectives du système de retraites, communication au Premier ministre, février 2025, p. 76",
+        "excerpt": "Une hausse des cotisations patronales constitue un choc d’offre négatif. [...] Selon le modèle Mesange, une augmentation des cotisations patronales de 7 Md€, soit 0,2 point de PIB, se traduirait l’année suivante par une perte de 0,13 point de PIB et la destruction de 57 000 emplois.",
+        "url": "https://www.ccomptes.fr/sites/default/files/2025-03/20250220-Situation-financiere-et-perspectives-du-systeme-de-retraites.pdf#page=76",
+        "verbatim": true
+       }
+      ],
+      "vote": "contre",
+      "position_changed": false,
+      "change_reason": null,
+      "served": {
+       "model": "openrouter/google/gemma-3-27b-it",
+       "host": "DeepInfra",
+       "used_fallback": false,
+       "input_tokens": 3307,
+       "output_tokens": 523,
+       "cost_usd": 0.000278592
+      }
+     },
+     {
+      "agent_id": 6,
+      "round": 1,
+      "position": "Nous nous opposons fermement à la réforme injuste des 64 ans mais nous refusons de voter ce projet de loi en l'état car son mode de financement détruirait l'emploi de nos PME. Nous proposons une alternative juste : la retraite à 60 ans avec 40 annuités pour ceux qui ont commencé avant 20 ans.",
+      "conviction_score": 9,
+      "target_agents": [
+       1,
+       5
+      ],
+      "arguments": [
+       "Si nous partageons le constat de l'Agent 1 sur l'injustice de la retraite à 64 ans pour les travailleurs de la France périphérique, nous ne pouvons pas ignorer, comme le rappelle l'Agent 5, que le financement proposé par une hausse massive des cotisations patronales est un coup de massue pour nos TPE-PME.",
+       "La hausse de 2 points des cotisations patronales (soit environ 14 milliards d'euros) détruirait des dizaines de milliers d'emplois, pénalisant directement l'activité économique de nos territoires au lieu de cibler la finance spéculative."
+      ],
+      "rag_citations": [
+       {
+        "source": "Cour des comptes — Situation financière et perspectives du système de retraites, communication au Premier ministre, février 2025, p. 76",
+        "excerpt": "Selon le modèle Mesange, une augmentation des cotisations patronales de 7 Md€, soit 0,2 point de PIB, se traduirait l’année suivante par une perte de 0,13 point de PIB et la destruction de 57 000 emplois.",
+        "url": "https://www.ccomptes.fr/sites/default/files/2025-03/20250220-Situation-financiere-et-perspectives-du-systeme-de-retraites.pdf#page=76",
+        "verbatim": true
+       }
+      ],
+      "vote": "contre",
+      "position_changed": false,
+      "change_reason": null,
+      "served": {
+       "model": "vertex/gemini-3.5-flash",
+       "host": "vertex",
+       "used_fallback": false,
+       "input_tokens": 3298,
+       "output_tokens": 427,
+       "cost_usd": 0.00879
+      }
+     },
+     {
+      "agent_id": 7,
+      "round": 1,
+      "position": "Je maintiens mon opposition à ce projet de loi qui rétablit l'âge légal de la retraite à 60 ans financé par une hausse des cotisations patronales et l'assujettissement des dividendes aux cotisations sociales, car il compromet l'indépendance industrielle et la compétitivité nationale.",
+      "conviction_score": 9,
+      "target_agents": [
+       1,
+       10
+      ],
+      "arguments": [
+       "La hausse des cotisations patronales affaiblit directement notre appareil productif, ce qui est incompatible avec le redressement industriel nécessaire à l'indépendance stratégique de la France.",
+       "Bien que je partage les préoccupations sociales exprimées par les partisans du retour à 60 ans, notamment pour les métiers pénibles, le financement proposé pénalise l'emploi et la production nationale, affaiblissant ainsi la souveraineté économique."
+      ],
+      "rag_citations": [
+       {
+        "source": "Cour des comptes — Impacts du système de retraites sur la compétitivité et l'emploi, communication au Premier ministre, avril 2025, p. 59",
+        "excerpt": "D’après le modèle Mésange, une hausse permanente de 1 point des cotisations sociales employeurs (soit 7 Md€ ou 0,23 point de PIB en 2025) se traduirait par une hausse du coût nominal [...] du travail supérieure de 0,8 % au tendanciel au bout de 2 ans, ce qui diminuerait la demande de travail des entreprises. En conséquence, l’emploi salarié diminuerait de 57 000 postes au bout de deux ans par rapport à un scénario sans hausse de cotisations.",
+        "url": "https://www.ccomptes.fr/sites/default/files/2025-04/20250410-Impacts-du-systeme-de-retraites-sur-la-competitivite-et-lemploi_0.pdf#page=59",
+        "verbatim": true
+       }
+      ],
+      "vote": "contre",
+      "position_changed": false,
+      "change_reason": null,
+      "served": {
+       "model": "openrouter/qwen/qwen3-235b-a22b-2507",
+       "host": "DeepInfra",
+       "used_fallback": false,
+       "input_tokens": 3630,
+       "output_tokens": 462,
+       "cost_usd": 0.00046464
+      }
+     },
+     {
+      "agent_id": 8,
+      "round": 1,
+      "position": "Je maintiens mon opposition : le texte relève du domaine de la loi (art. 34) et n'exige ni révision constitutionnelle (art. 89 inapplicable à une loi ordinaire) ni référendum (art. 11), mais son dispositif de financement, en l'absence de garanties, porte une atteinte disproportionnée à l'égalité devant les charges publiques (art. 13 DDHC) et compromet l'exigence d'équilibre financier de la sécurité sociale.",
+      "conviction_score": 7,
+      "target_agents": [
+       1,
+       10
+      ],
+      "arguments": [
+       "Sur la compétence et la procédure : l'article 34 range les principes fondamentaux de la sécurité sociale dans le domaine de la loi et l'abrogation d'une loi antérieure n'appelle aucune révision ; l'article 89 ne s'applique pas aux lois ordinaires et l'article 11 n'impose pas de référendum ; l'article 40 ne vise que les propositions et amendements parlementaires, non un projet de loi.",
+       "Sur le fond, le financement par hausse générale des cotisations patronales et assujettissement des dividendes, sans compensation ni garantie, méconnaît l'exigence constitutionnelle d'équilibre financier de la sécurité sociale et l'égalité devant les charges publiques : les différences de traitement doivent être proportionnées à l'objectif poursuivi.",
+       "Le choc d'offre négatif documenté par la Cour des comptes n'est pas une simple considération d'opportunité : en détruisant l'emploi et la richesse nationale, il érode l'assiette même des cotisations et compromet l'équilibre du régime, ce qui constitue un grief constitutionnel.",
+       "Le vecteur législatif est également fragile : les recettes et l'équilibre de la sécurité sociale relèvent du domaine réservé des lois de financement (art. LO 111-3 CSS) ; une loi ordinaire qui modifie les cotisations sans cadre financier encourt la censure.",
+       "À l'agent 1 : la justice sociale ne dispense pas du respect du bloc de constitutionnalité ; l'argument tiré de l'espérance de vie sans incapacité ne saurait justifier un financement inconstitutionnel.",
+       "À l'agent 10 : le caractère paritaire du régime et la justice fiscale invoquée n'écartent pas l'atteinte à l'égalité devant les charges publiques ; la soumission des dividendes aux cotisations peut être justifiée mais doit être proportionnée et compensée."
+      ],
+      "rag_citations": [
+       {
+        "source": "Cour des comptes — Situation financière et perspectives du système de retraites, communication au Premier ministre, février 2025, p. 76",
+        "excerpt": "Une hausse des cotisations patronales constitue un choc d’offre négatif. [...] Selon le modèle Mesange, une augmentation des cotisations patronales de 7 Md€, soit 0,2 point de PIB, se traduirait l’année suivante par une perte de 0,13 point de PIB et la destruction de 57 000 emplois. À horizon de cinq ans, la richesse nationale serait dégradée de 0,25 point de PIB et 85 000 emplois seraient détruits.",
+        "url": "https://www.ccomptes.fr/sites/default/files/2025-03/20250220-Situation-financiere-et-perspectives-du-systeme-de-retraites.pdf#page=76",
+        "verbatim": true
+       },
+       {
+        "source": "Conseil d'orientation des retraites (COR) — Rapport annuel, Évolutions et perspectives des retraites en France, juin 2026, p. 124",
+        "excerpt": "L’effet récessif sur le PIB d’une hausse des cotisations sociales employeur de 6 milliards d’euros est d’un ordre de grandeur comparable dans les simulations des trois équipes : il serait de - 0,1 point à court terme. Le recul de l’emploi environ 10 000 à 50 000 à cet horizon, pour une hausse du chômage de 0,1 à 0,2 point.",
+        "url": "https://www.cor-retraites.fr/sites/default/files/2026-07/RA_2026_def_1.pdf#page=124",
+        "verbatim": true
+       }
+      ],
+      "vote": "contre",
+      "position_changed": false,
+      "change_reason": null,
+      "served": {
+       "model": "deepseek/deepseek-flash",
+       "host": null,
+       "used_fallback": false,
+       "input_tokens": 3512,
+       "output_tokens": 3727,
+       "cost_usd": 0.0054883679999999995
+      }
+     },
+     {
+      "agent_id": 9,
+      "round": 1,
+      "position": "Le financement par une hausse de 2 points des cotisations patronales (≈14 md €) entraînerait une perte de PIB et la destruction d’un nombre important d'emplois, aggravant le déficit public déjà supérieur à 5 % du PIB et la trajectoire d'endettement de 113 % du PIB.",
+      "conviction_score": 8,
+      "target_agents": [
+       4,
+       1
+      ],
+      "arguments": [
+       "Une hausse de 2 points des cotisations patronales, selon le modèle Mésange, se traduirait par une perte de 0,13 point de PIB la première année et la destruction de 57 000 emplois, avec une dégradation cumulative de 0,25 point de PIB et 85 000 emplois à cinq ans, ce qui alourdit le déficit et la dette publique.",
+       "Le coût complet de l'abrogation de la réforme, estimé à 13 md € pour l'exercice 2035, montre que les recettes supplémentaires issues des cotisations ne suffiront pas à couvrir le déséquilibre du système de retraite, augmentant ainsi la charge de la dette."
+      ],
+      "rag_citations": [
+       {
+        "source": "Cour des comptes — Situation financière et perspectives du système de retraites, communication au Premier ministre, février 2025, p. 76",
+        "excerpt": "Selon le modèle Mesange, une augmentation des cotisations patronales de 7 Md€, soit 0,2 point de PIB, se traduirait l’année suivante par une perte de 0,13 point de PIB et la destruction de 57 000 emplois. À horizon de cinq ans, la richesse nationale serait dégradée de 0,25 point de PIB et 85 000 emplois seraient détruits.",
+        "url": "https://www.ccomptes.fr/sites/default/files/2025-03/20250220-Situation-financiere-et-perspectives-du-systeme-de-retraites.pdf#page=76",
+        "verbatim": true
+       },
+       {
+        "source": "Cour des comptes — Situation financière et perspectives du système de retraites, communication au Premier ministre, février 2025, p. 72",
+        "excerpt": "Un arrêt de la progression de l’âge d’ouverture des droits à 63 ans aurait un coût complet de 13 Md€ sur les finances publiques pour l’exercice 2035. Il se composerait d’une dégradation du solde des retraites de 5,8 Md€ et d’une perte de recettes publiques, hors cotisations retraites, de 7,2 Md€.",
+        "url": "https://www.ccomptes.fr/sites/default/files/2025-03/20250220-Situation-financiere-et-perspectives-du-systeme-de-retraites.pdf#page=72",
+        "verbatim": true
+       }
+      ],
+      "vote": "contre",
+      "position_changed": false,
+      "change_reason": null,
+      "served": {
+       "model": "groq/openai/gpt-oss-120b",
+       "host": null,
+       "used_fallback": false,
+       "input_tokens": 3147,
+       "output_tokens": 1167,
+       "cost_usd": 0.0
+      }
+     },
+     {
+      "agent_id": 10,
+      "round": 1,
+      "position": "Nous maintenons notre soutien plein et entier à cette loi : l'abrogation des 64 ans est une nécessité vitale pour les travailleurs des métiers pénibles de l'industrie, de l'hôpital et de l'enseignement, et le financement par cotisations patronales et dividendes est la seule voie juste pour préserver notre régime par répartition sans toucher aux pensions ni aux salaires nets.",
+      "conviction_score": 9,
+      "target_agents": [
+       4,
+       6
+      ],
+      "arguments": [
+       "Face aux projections de la Cour des comptes sur la destruction d'emplois (Agent 4), nous opposons la réalité concrète de la pénibilité : dans nos secteurs, l'espérance de vie sans incapacité à 65 ans n'est que de 10,5 ans pour les hommes. Maintenir l'âge à 64 ans, c'est condamner des milliers de travailleurs à des années de retraite en mauvaise santé, avec des coûts sanitaires et sociaux qui dépassent largement les gains théoriques sur l'emploi.",
+       "Concernant les craintes sur le financement (Agent 6), la hausse des cotisations patronales n'est pas un 'coût du travail' mais une composante du salaire socialisé qui garantit notre solidarité intergénérationnelle. Associée à la soumission des dividendes aux cotisations, elle corrige l'injustice d'un système où le capital échappe au financement de la retraite par répartition, tout en préservant le paritarisme de gestion."
+      ],
+      "rag_citations": [
+       {
+        "source": "Cour des comptes — Impacts du système de retraites sur la compétitivité et l'emploi, communication au Premier ministre, avril 2025, p. 15",
+        "excerpt": "En France, l’espérance de vie sans incapacité à 65 ans s’élève à 12 ans pour les femmes et à 10,5 ans pour les hommes en 2023 [...]. Depuis 2008, elle a augmenté de 1,9 an pour les femmes et 1,8 an pour les hommes.",
+        "url": "https://www.ccomptes.fr/sites/default/files/2025-04/20250410-Impacts-du-systeme-de-retraites-sur-la-competitivite-et-lemploi_0.pdf#page=15",
+        "verbatim": true
+       },
+       {
+        "source": "Cour des comptes — Situation financière et perspectives du système de retraites, communication au Premier ministre, février 2025, p. 76",
+        "excerpt": "Selon le modèle Mesange, une augmentation des cotisations patronales de 7 Md€, soit 0,2 point de PIB, se traduirait l’année suivante par une perte de 0,13 point de PIB et la destruction de 57 000 emplois. À horizon de cinq ans, la richesse nationale serait dégradée de 0,25 point de PIB et 85 000 emplois seraient détruits.",
+        "url": "https://www.ccomptes.fr/sites/default/files/2025-03/20250220-Situation-financiere-et-perspectives-du-systeme-de-retraites.pdf#page=76",
+        "verbatim": true
+       }
+      ],
+      "vote": "pour",
+      "position_changed": false,
+      "change_reason": null,
+      "served": {
+       "model": "mistral/mistral-large-latest",
+       "host": null,
+       "used_fallback": false,
+       "input_tokens": 2992,
+       "output_tokens": 4728,
+       "cost_usd": 0.0120232
+      }
+     },
+     {
+      "agent_id": 11,
+      "round": 1,
+      "position": "Je confirme mon rejet total de ce texte qui constitue un coup de frein inacceptable pour l'économie française, alourdissant drastiquement le coût du travail et menaçant la survie de nombreuses PME.",
+      "conviction_score": 10,
+      "target_agents": [
+       1,
+       10
+      ],
+      "arguments": [
+       "Je réponds aux agents 1 et 10 : votre vision de la justice sociale est une illusion économique. En augmentant de 2 points les cotisations patronales, vous fragilisez les entreprises qui créent l'emploi. Il n'y a pas de justice sociale dans des usines qui ferment ou qui délocalisent à cause de coûts salariaux excessifs.",
+       "La Cour des comptes est formelle : une telle hausse des cotisations patronales constitue un 'choc d'offre négatif' qui détruirait des dizaines de milliers d'emplois et réduirait notre PIB. Ajouter à cela une taxation des dividendes, qui sont nécessaires à l'investissement et à la constitution des fonds propres des entreprises, c'est tuer la capacité de l'appareil productif français à se moderniser et à faire la transition écologique."
+      ],
+      "rag_citations": [
+       {
+        "source": "Cour des comptes — Situation financière et perspectives du système de retraites, communication au Premier ministre, février 2025, p. 76",
+        "excerpt": "Une hausse des cotisations patronales constitue un choc d’offre négatif. [...] Selon le modèle Mesange, une augmentation des cotisations patronales de 7 Md€, soit 0,2 point de PIB, se traduirait l’année suivante par une perte de 0,13 point de PIB et la destruction de 57 000 emplois.",
+        "url": "https://www.ccomptes.fr/sites/default/files/2025-03/20250220-Situation-financiere-et-perspectives-du-systeme-de-retraites.pdf#page=76",
+        "verbatim": true
+       }
+      ],
+      "vote": "contre",
+      "position_changed": false,
+      "change_reason": null,
+      "served": {
+       "model": "openrouter/z-ai/glm-4.7",
+       "host": "DeepInfra",
+       "used_fallback": false,
+       "input_tokens": 3356,
+       "output_tokens": 1859,
+       "cost_usd": 0.00453421
+      }
+     },
+     {
+      "agent_id": 12,
+      "round": 1,
+      "position": "Je suis pour la réduction de l'âge de la retraite à 60 ans car cela correspond mieux aux besoins et aux attentes de la population, mais je suis inquiet des impacts négatifs potentiels sur l'emploi et la compétitivité des entreprises dues à la hausse des cotisations patronales.",
+      "conviction_score": 6,
+      "target_agents": [
+       4,
+       10
+      ],
+      "arguments": [
+       "La réduction de l'âge de la retraite à 60 ans correspond mieux aux besoins de la population",
+       "La hausse des cotisations patronales pourrait avoir un impact négatif sur l'emploi et la compétitivité des entreprises"
+      ],
+      "rag_citations": [
+       {
+        "source": "Cour des comptes — Impacts du système de retraites sur la compétitivité et l'emploi, communication au Premier ministre, avril 2025, p. 59",
+        "excerpt": "D’après le modèle Mésange, une hausse permanente de 1 point des cotisations sociales employeurs (soit 7 Md€ ou 0,23 point de PIB en 2025) se traduirait par une hausse du coût nominal [...] du travail supérieure de 0,8 % au tendanciel au bout de 2 ans, ce qui diminuerait la demande de travail des entreprises.",
+        "url": "https://www.ccomptes.fr/sites/default/files/2025-04/20250410-Impacts-du-systeme-de-retraites-sur-la-competitivite-et-lemploi_0.pdf#page=59",
+        "verbatim": true
+       },
+       {
+        "source": "Cour des comptes — Situation financière et perspectives du système de retraites, communication au Premier ministre, février 2025, p. 76",
+        "excerpt": "Une hausse des cotisations patronales constitue un choc d’offre négatif. [...] Selon le modèle Mesange, une augmentation des cotisations patronales de 7 Md€, soit 0,2 point de PIB, se traduirait l’année suivante par une perte de 0,13 point de PIB et la destruction de 57 000 emplois.",
+        "url": "https://www.ccomptes.fr/sites/default/files/2025-03/20250220-Situation-financiere-et-perspectives-du-systeme-de-retraites.pdf#page=76",
+        "verbatim": true
+       }
+      ],
+      "vote": "abstention",
+      "position_changed": false,
+      "change_reason": null,
+      "served": {
+       "model": "openrouter/meta-llama/llama-3.3-70b-instruct",
+       "host": "DeepInfra",
+       "used_fallback": false,
+       "input_tokens": 3540,
+       "output_tokens": 443,
+       "cost_usd": 0.00049576
+      }
+     }
+    ],
+    "failures": [],
+    "breaking_news": null
+   },
+   "metrics": {
+    "debate_id": "e3b6328dcfb9",
+    "n_rounds": 2,
+    "converged": false,
+    "rounds": [
+     {
+      "round_num": 0,
+      "convergence_index": 0.0,
+      "shannon_entropy": 2.188721875540867,
+      "polarization": 0.6172839506173333,
+      "votes": {
+       "pour": 4,
+       "contre": 6,
+       "abstention": 2
+      },
+      "mean_conviction": 8.25,
+      "consensus": 0.5,
+      "missing_responses": 0,
+      "observed_responses": 12,
+      "convergence_sample_size": 12
+     },
+     {
+      "round_num": 1,
+      "convergence_index": 0.034486931268150944,
+      "shannon_entropy": 2.117492461184755,
+      "polarization": 0.563271604938,
+      "votes": {
+       "pour": 3,
+       "contre": 7,
+       "abstention": 2
+      },
+      "mean_conviction": 8.416666666666666,
+      "consensus": 0.5833333333333334,
+      "missing_responses": 0,
+      "observed_responses": 12,
+      "convergence_sample_size": 12
+     }
+    ],
+    "flip_rate": {
+     "1": 0.0,
+     "2": 0.0,
+     "3": 0.0,
+     "4": 0.0,
+     "5": 0.0,
+     "6": 1.0,
+     "7": 0.0,
+     "8": 0.0,
+     "9": 0.0,
+     "10": 0.0,
+     "11": 0.0,
+     "12": 1.0
+    },
+    "centrality": {
+     "1": {
+      "pagerank": 0.2860946411365437,
+      "betweenness": 0.05909090909090909,
+      "in_citations": 8.0,
+      "eigenvector": 0.5773488467464802
+     },
+     "2": {
+      "pagerank": 0.26657650755672785,
+      "betweenness": 0.004545454545454545,
+      "in_citations": 3.0,
+      "eigenvector": 0.5773509424039855
+     },
+     "3": {
+      "pagerank": 0.0125,
+      "betweenness": 0.0,
+      "in_citations": 0.0,
+      "eigenvector": 1.1176840028622604e-09
+     },
+     "4": {
+      "pagerank": 0.28782650755672784,
+      "betweenness": 0.045454545454545456,
+      "in_citations": 7.0,
+      "eigenvector": 0.5773510184064978
+     },
+     "5": {
+      "pagerank": 0.02390859375,
+      "betweenness": 0.00909090909090909,
+      "in_citations": 1.0,
+      "eigenvector": 3.2122238242261374e-06
+     },
+     "6": {
+      "pagerank": 0.02684375,
+      "betweenness": 0.049999999999999996,
+      "in_citations": 1.0,
+      "eigenvector": 6.281384096085906e-07
+     },
+     "7": {
+      "pagerank": 0.0125,
+      "betweenness": 0.0,
+      "in_citations": 0.0,
+      "eigenvector": 1.1176840028622604e-09
+     },
+     "8": {
+      "pagerank": 0.0125,
+      "betweenness": 0.0,
+      "in_citations": 0.0,
+      "eigenvector": 1.1176840028622604e-09
+     },
+     "9": {
+      "pagerank": 0.0125,
+      "betweenness": 0.0,
+      "in_citations": 0.0,
+      "eigenvector": 1.1176840028622604e-09
+     },
+     "10": {
+      "pagerank": 0.03375,
+      "betweenness": 0.08636363636363636,
+      "in_citations": 4.0,
+      "eigenvector": 7.712019619749598e-08
+     },
+     "11": {
+      "pagerank": 0.0125,
+      "betweenness": 0.0,
+      "in_citations": 0.0,
+      "eigenvector": 1.1176840028622604e-09
+     },
+     "12": {
+      "pagerank": 0.0125,
+      "betweenness": 0.0,
+      "in_citations": 0.0,
+      "eigenvector": 1.1176840028622604e-09
+     }
+    },
+    "communities": [
+     [
+      1,
+      2,
+      3,
+      4,
+      9
+     ],
+     [
+      5,
+      6
+     ],
+     [
+      7,
+      8,
+      10,
+      11,
+      12
+     ]
+    ],
+    "most_influential_agent": 4
+   },
+   "converged": false
+  },
+  {
+   "t": 208.6,
+   "type": "round",
+   "debate_id": "e3b6328dcfb9",
+   "round_num": 2,
+   "round": {
+    "round_num": 2,
+    "responses": [
+     {
+      "agent_id": 1,
+      "round": 2,
+      "position": "Je soutiens ce texte sans ambiguïté : il faut abroger la retraite à 64 ans et rétablir l’âge légal à 60 ans avec 37,5 annuités. Le financement par hausse des cotisations patronales et par la mise à contribution des dividendes relève du partage des richesses, pas d’une attaque contre les travailleurs.",
+      "conviction_score": 10,
+      "target_agents": [
+       2,
+       4
+      ],
+      "arguments": [
+       "À @Agent 2, je partage l’objectif de justice sociale, mais je refuse de faire de la peur de l’emploi un totem pour maintenir une réforme injuste : la Cour des comptes reconnaît qu’une hausse des cotisations patronales a un impact négatif sur l’emploi, mais cela ne saurait justifier de condamner des millions de salariés à travailler deux ans de plus.",
+       "À @Agent 4, votre discours sur la compétitivité oublie l’essentiel : la retraite n’est pas une variable d’ajustement pour les profits. Les métiers pénibles, les carrières longues et les travailleurs usés par le travail ont droit au repos ; et la mise à contribution des dividendes corrige enfin une injustice fiscale majeure."
+      ],
+      "rag_citations": [
+       {
+        "source": "Cour des comptes — Situation financière et perspectives du système de retraites, communication au Premier ministre, février 2025, p. 76",
+        "excerpt": "Une hausse des cotisations patronales constitue un choc d’offre négatif. [...] Selon le modèle Mesange, une augmentation des cotisations patronales de 7 Md€, soit 0,2 point de PIB, se traduirait l’année suivante par une perte de 0,13 point de PIB et la destruction de 57 000 emplois. À horizon de cinq ans, la richesse nationale serait dégradée de 0,25 point de PIB et 85 000 emplois seraient détruits.",
+        "url": "https://www.ccomptes.fr/sites/default/files/2025-03/20250220-Situation-financiere-et-perspectives-du-systeme-de-retraites.pdf#page=76",
+        "verbatim": true
+       },
+       {
+        "source": "Cour des comptes — Impacts du système de retraites sur la compétitivité et l'emploi, communication au Premier ministre, avril 2025, p. 15",
+        "excerpt": "En France, l’espérance de vie sans incapacité à 65 ans s’élève à 12 ans pour les femmes et à 10,5 ans pour les hommes en 2023 [...]. Depuis 2008, elle a augmenté de 1,9 an pour les femmes et 1,8 an pour les hommes.",
+        "url": "https://www.ccomptes.fr/sites/default/files/2025-04/20250410-Impacts-du-systeme-de-retraites-sur-la-competitivite-et-lemploi_0.pdf#page=15",
+        "verbatim": true
+       }
+      ],
+      "vote": "pour",
+      "position_changed": false,
+      "change_reason": null,
+      "served": {
+       "model": "openai/gpt-5.4-mini",
+       "host": null,
+       "used_fallback": false,
+       "input_tokens": 4883,
+       "output_tokens": 575,
+       "cost_usd": 0.00624975
+      }
+     },
+     {
+      "agent_id": 2,
+      "round": 2,
+      "position": "Je soutiens le rétablissement de l’âge légal de départ à 60 ans avec 37,5 annuités comme mesure de justice sociale et de dignité pour les travailleurs précaires et exposés à des métiers pénibles, mais je propose un financement alternatif pour éviter les risques économiques inacceptables sur l'emploi et les PME.",
+      "conviction_score": 8,
+      "target_agents": [
+       1,
+       10
+      ],
+      "arguments": [
+       "À **@Agent 1**, je partage votre analyse sur l’injustice criante de la réforme des 64 ans pour les travailleurs des métiers pénibles, comme le confirment les données de l’espérance de vie sans incapacité ([3]). Cependant, le financement actuel par une hausse des cotisations patronales risquerait d’aggraver les inégalités en pénalisant les PME et en détruisant des emplois, ce qui contredit notre objectif d’inclusion sociale. Une fiscalité plus juste sur les dividendes et les hauts revenus, comme le propose **@Agent 3**, serait plus équilibrée et moins récessive.",
+       "À **@Agent 10**, je comprends votre attachement à préserver le régime par répartition sans toucher aux pensions, mais le financement proposé par une hausse des cotisations patronales (≈14 Md€) entraînerait une destruction massive d’emplois (57 000 à 85 000 selon la Cour des comptes, [5]), ce qui aggraverait précisément les difficultés des travailleurs que nous voulons protéger. Une alternative comme une fiscalité ciblée sur les dividendes et les superprofits permettrait de financer la mesure sans sacrifier l’emploi."
+      ],
+      "rag_citations": [
+       {
+        "source": "Cour des comptes — Impacts du système de retraites sur la compétitivité et l'emploi, communication au Premier ministre, avril 2025, p. 59",
+        "excerpt": "D’après le modèle Mésange, une hausse permanente de 1 point des cotisations sociales employeurs (soit 7 Md€ ou 0,23 point de PIB en 2025) se traduirait par une hausse du coût nominal [...] du travail supérieure de 0,8 % au tendanciel au bout de 2 ans, ce qui diminuerait la demande de travail des entreprises. En conséquence, l’emploi salarié diminuerait de 57 000 postes au bout de deux ans par rapport à un scénario sans hausse de cotisations.",
+        "url": "https://www.ccomptes.fr/sites/default/files/2025-04/20250410-Impacts-du-systeme-de-retraites-sur-la-competitivite-et-lemploi_0.pdf#page=59",
+        "verbatim": true
+       },
+       {
+        "source": "Cour des comptes — Impacts du système de retraites sur la compétitivité et l'emploi, communication au Premier ministre, avril 2025, p. 15",
+        "excerpt": "En France, l’espérance de vie sans incapacité à 65 ans s’élève à 12 ans pour les femmes et à 10,5 ans pour les hommes en 2023 [...]. Depuis 2008, elle a augmenté de 1,9 an pour les femmes et 1,8 an pour les hommes.",
+        "url": "https://www.ccomptes.fr/sites/default/files/2025-04/20250410-Impacts-du-systeme-de-retraites-sur-la-competitivite-et-lemploi_0.pdf#page=15",
+        "verbatim": true
+       }
+      ],
+      "vote": "abstention",
+      "position_changed": false,
+      "change_reason": null,
+      "served": {
+       "model": "mistral/ministral-14b-latest",
+       "host": null,
+       "used_fallback": false,
+       "input_tokens": 5142,
+       "output_tokens": 718,
+       "cost_usd": 0.00025544
+      }
+     },
+     {
+      "agent_id": 3,
+      "round": 2,
+      "position": "Je maintiens mon soutien à ce texte qui réduit le temps de travail global et favorise une société moins productiviste, tout en assurant un financement plus juste via les dividendes.",
+      "conviction_score": 7,
+      "target_agents": [
+       1,
+       4
+      ],
+      "arguments": [
+       "Cette mesure s'inscrit dans une logique de sobriété et de justice climatique en limitant l'emprise du productivisme sur les vies et les ressources planétaires.",
+       "À l'Agent 4, les gains en sobriété et justice climatique compensent les chocs d'offre sur l'emploi mis en avant par la Cour des comptes."
+      ],
+      "rag_citations": [],
+      "vote": "pour",
+      "position_changed": false,
+      "change_reason": null,
+      "served": {
+       "model": "openrouter/x-ai/grok-4.3",
+       "host": "xAI",
+       "used_fallback": false,
+       "input_tokens": 5029,
+       "output_tokens": 915,
+       "cost_usd": 0.00843935
+      }
+     },
+     {
+      "agent_id": 4,
+      "round": 2,
+      "position": "Je m'oppose fermement à ce projet de loi. Bien que je reconnaisse les enjeux de justice sociale pour les métiers pénibles, le financement par hausse des cotisations patronales détruirait massivement l'emploi et compromettrait la compétitivité de nos entreprises, contredisant directement notre stratégie de plein-emploi par le travail et de réindustrialisation décarbonée.",
+      "conviction_score": 9,
+      "target_agents": [
+       1,
+       10
+      ],
+      "arguments": [
+       "L'Agent 1 et l'Agent 10 opposent l'impératif de justice sociale aux données économiques, mais cette opposition est fausse : il n'y a pas de justice sociale durable si le financement détruit l'emploi des moins qualifiés que nous voulons intégrer au marché du travail. La Cour des comptes confirme qu'une hausse de 2 points des cotisations patronales (≈14 Md€) entraînerait la destruction de 57 000 à 85 000 emplois à horizon de cinq ans [5]. C'est précisément chez les travailleurs précaires et peu qualifiés que cet impact sera le plus dévastateur, aggravant les inégalités que nous prétendons combattre.",
+       "Je reconnais la réalité de la pénibilité et l'espérance de vie sans incapacité limitée [3], mais la réponse n'est pas d'augmenter les cotisations patronales de manière indifférenciée. Il faut au contraire cibler les métiers pénibles par des dispositifs spécifiques (carrières longues, pénibilité reconnue, retraites anticipées sectorielles) sans détruire l'appareil productif. Le bloc central défend un modèle de plein-emploi par le travail : sacrifier 85 000 emplois pour une mesure électoraliste, c'est renier cette ambition et pénaliser les plus vulnérables.",
+       "Le financement par les dividendes est légitime en principe, mais il ne suffit pas à couvrir le coût. La hausse des cotisations patronales reste le levier majeur et crée un choc d'offre négatif incompatible avec notre stratégie de réindustrialisation. Nous devons trouver des financements qui ne détruisent pas l'emploi : élargissement assis de cotisations, fiscalité progressive sur hauts revenus, réserves démographiques du système."
+      ],
+      "rag_citations": [
+       {
+        "source": "Cour des comptes — Situation financière et perspectives du système de retraites, communication au Premier ministre, février 2025, p. 76",
+        "excerpt": "Une hausse des cotisations patronales constitue un choc d'offre négatif. [...] Selon le modèle Mesange, une augmentation des cotisations patronales de 7 Md€, soit 0,2 point de PIB, se traduirait l'année suivante par une perte de 0,13 point de PIB et la destruction de 57 000 emplois. À horizon de cinq ans, la richesse nationale serait dégradée de 0,25 point de PIB et 85 000 emplois seraient détruits.",
+        "url": "https://www.ccomptes.fr/sites/default/files/2025-03/20250220-Situation-financiere-et-perspectives-du-systeme-de-retraites.pdf#page=76",
+        "verbatim": true
+       },
+       {
+        "source": "Cour des comptes — Impacts du système de retraites sur la compétitivité et l'emploi, communication au Premier ministre, avril 2025, p. 15",
+        "excerpt": "En France, l'espérance de vie sans incapacité à 65 ans s'élève à 12 ans pour les femmes et à 10,5 ans pour les hommes en 2023 [...]. Depuis 2008, elle a augmenté de 1,9 an pour les femmes et 1,8 an pour les hommes.",
+        "url": "https://www.ccomptes.fr/sites/default/files/2025-04/20250410-Impacts-du-systeme-de-retraites-sur-la-competitivite-et-lemploi_0.pdf#page=15",
+        "verbatim": true
+       }
+      ],
+      "vote": "contre",
+      "position_changed": false,
+      "change_reason": null,
+      "served": {
+       "model": "anthropic/claude-haiku-4-5",
+       "host": null,
+       "used_fallback": false,
+       "input_tokens": 6336,
+       "output_tokens": 1045,
+       "cost_usd": 0.011561
+      }
+     },
+     {
+      "agent_id": 5,
+      "round": 2,
+      "position": "Ce projet de loi est une erreur économique majeure qui affaiblira la compétitivité des entreprises françaises et freinera la création d'emplois. Le financement par une hausse des cotisations patronales est inacceptable et contre-productif.",
+      "conviction_score": 9,
+      "target_agents": [
+       2,
+       10
+      ],
+      "arguments": [
+       "L'augmentation des cotisations patronales aura un impact négatif sur l'emploi, réduisant la demande de travail des entreprises, comme le confirme la Cour des Comptes.",
+       "La hausse de 2 points des cotisations patronales (≈14 Md€) entraînerait la destruction de 57 000 à 85 000 emplois selon la Cour des comptes, pénalisant les moins qualifiés que nous devrions au contraire intégrer au marché du travail."
+      ],
+      "rag_citations": [
+       {
+        "source": "Cour des comptes — Impacts du système de retraites sur la compétitivité et l'emploi, communication au Premier ministre, avril 2025, p. 59",
+        "excerpt": "D’après le modèle Mésange, une hausse permanente de 1 point des cotisations sociales employeurs (soit 7 Md€ ou 0,23 point de PIB en 2025) se traduirait par une hausse du coût nominal [...] du travail supérieure de 0,8 % au tendanciel au bout de 2 ans, ce qui diminuerait la demande de travail des entreprises. En conséquence, l’emploi salarié diminuerait de 57 000 postes au bout de deux ans par rapport à un scénario sans hausse de cotisations.",
+        "url": "https://www.ccomptes.fr/sites/default/files/2025-04/20250410-Impacts-du-systeme-de-retraites-sur-la-competitivite-et-lemploi_0.pdf#page=59",
+        "verbatim": true
+       },
+       {
+        "source": "Cour des comptes — Situation financière et perspectives du système de retraites, communication au Premier ministre, février 2025, p. 76",
+        "excerpt": "Une hausse des cotisations patronales constitue un choc d’offre négatif. [...] Selon le modèle Mesange, une augmentation des cotisations patronales de 7 Md€, soit 0,2 point de PIB, se traduirait l’année suivante par une perte de 0,13 point de PIB et la destruction de 57 000 emplois. À horizon de cinq ans, la richesse nationale serait dégradée de 0,25 point de PIB et 85 000 emplois seraient détruits.",
+        "url": "https://www.ccomptes.fr/sites/default/files/2025-03/20250220-Situation-financiere-et-perspectives-du-systeme-de-retraites.pdf#page=76",
+        "verbatim": true
+       }
+      ],
+      "vote": "contre",
+      "position_changed": false,
+      "change_reason": null,
+      "served": {
+       "model": "openrouter/google/gemma-3-27b-it",
+       "host": "DeepInfra",
+       "used_fallback": false,
+       "input_tokens": 5273,
+       "output_tokens": 548,
+       "cost_usd": 0.000407616
+      }
+     },
+     {
+      "agent_id": 6,
+      "round": 2,
+      "position": "Nous refusons la réforme injuste des 64 ans imposée d'en haut, mais nous ne pouvons voter ce projet de loi en l'état car son financement par l'alourdissement massif des cotisations patronales détruirait nos PME.",
+      "conviction_score": 9,
+      "target_agents": [
+       1,
+       11
+      ],
+      "arguments": [
+       "La hausse de 2 points des cotisations patronales proposée par l'Agent 1 est un coup de massue pour l'économie réelle et les TPE-PME de la France périphérique. Selon la Cour des comptes, une hausse de seulement 1 point (7 Md€) détruirait déjà 57 000 postes au bout de deux ans.",
+       "À l'Agent 11, nous rappelons que la défense de nos entreprises ne doit pas servir d'excuse pour maintenir la réforme injuste des 64 ans qui frappe les travailleurs les plus modestes. C'est pourquoi nous proposons une alternative patriote et équilibrée : la retraite à 60 ans avec 40 annuités pour ceux qui ont commencé à travailler avant 20 ans."
+      ],
+      "rag_citations": [
+       {
+        "source": "Cour des comptes — Impacts du système de retraites sur la compétitivité et l'emploi, communication au Premier ministre, avril 2025, p. 59",
+        "excerpt": "En conséquence, l’emploi salarié diminuerait de 57 000 postes au bout de deux ans par rapport à un scénario sans hausse de cotisations.",
+        "url": "https://www.ccomptes.fr/sites/default/files/2025-04/20250410-Impacts-du-systeme-de-retraites-sur-la-competitivite-et-lemploi_0.pdf#page=59",
+        "verbatim": true
+       }
+      ],
+      "vote": "contre",
+      "position_changed": false,
+      "change_reason": null,
+      "served": {
+       "model": "vertex/gemini-3.5-flash",
+       "host": "vertex",
+       "used_fallback": false,
+       "input_tokens": 5264,
+       "output_tokens": 417,
+       "cost_usd": 0.011649
+      }
+     },
+     {
+      "agent_id": 7,
+      "round": 2,
+      "position": "Je m'oppose à ce projet de loi qui rétablit la retraite à 60 ans financé par une hausse des cotisations patronales et l'assujettissement des dividendes, car il mine la compétitivité industrielle et affaiblit l'indépendance stratégique de la France.",
+      "conviction_score": 9,
+      "target_agents": [
+       1,
+       10
+      ],
+      "arguments": [
+       "La hausse de 2 points des cotisations patronales constitue un choc d'offre négatif qui pénalise directement l'emploi et la production nationale, ce qui est incompatible avec le redressement industriel indispensable à notre souveraineté économique et stratégique.",
+       "Contrairement à ce qu'affirment les défenseurs de cette mesure, la justice sociale ne peut pas se construire au détriment de l'appareil productif : protéger les travailleurs ne doit pas passer par la destruction de l'outil industriel qui les emploie."
+      ],
+      "rag_citations": [
+       {
+        "source": "Cour des comptes — Situation financière et perspectives du système de retraites, communication au Premier ministre, février 2025, p. 76",
+        "excerpt": "Une hausse des cotisations patronales constitue un choc d’offre négatif. [...] Selon le modèle Mesange, une augmentation des cotisations patronales de 7 Md€, soit 0,2 point de PIB, se traduirait l’année suivante par une perte de 0,13 point de PIB et la destruction de 57 000 emplois. À horizon de cinq ans, la richesse nationale serait dégradée de 0,25 point de PIB et 85 000 emplois seraient détruits.",
+        "url": "https://www.ccomptes.fr/sites/default/files/2025-03/20250220-Situation-financiere-et-perspectives-du-systeme-de-retraites.pdf#page=76",
+        "verbatim": true
+       }
+      ],
+      "vote": "contre",
+      "position_changed": false,
+      "change_reason": null,
+      "served": {
+       "model": "openrouter/qwen/qwen3-235b-a22b-2507",
+       "host": "DeepInfra",
+       "used_fallback": false,
+       "input_tokens": 5807,
+       "output_tokens": 464,
+       "cost_usd": 0.000622264
+      }
+     },
+     {
+      "agent_id": 8,
+      "round": 2,
+      "position": "Je maintiens mon opposition : l'abrogation d'une loi antérieure et la fixation de l'âge légal relèvent sans difficulté du domaine de l'article 34, mais le dispositif de financement — hausse uniforme de 2 points des cotisations patronales et assujettissement général des dividendes aux cotisations sociales, sans modulation selon les facultés contributives ni garantie d'équilibre — méconnaît l'article 13 de la DDHC et heurte l'exigence de sauvegarde de l'équilibre financier de la sécurité sociale.",
+      "conviction_score": 8,
+      "target_agents": [
+       2,
+       10
+      ],
+      "arguments": [
+       "Réponse à l'Agent 2 : je partage son diagnostic juridique, qu'il faut pousser jusqu'à sa conclusion. Remplacer la hausse des cotisations patronales par une fiscalité sur les dividendes ne guérit pas le vice constitutionnel, car l'assujettissement général des dividendes aux cotisations sociales, sans seuil ni distinction selon la nature du revenu, soumet des situations hétérogènes à une charge unique sans rapport avec les « facultés » au sens de l'article 13 de la DDHC. Le grief n'est pas de principe mais de proportionnalité : le législateur peut mettre à contribution les revenus du capital, il ne peut le faire par une assiette forfaitaire et aveugle, sans démonstration de capacité contributive.",
+       "Réponse à l'Agent 10 : l'argument de « paritarisme préservé » est un argument de politique sociale, non un titre de constitutionnalité. La gestion paritaire et la garantie de la sécurité matérielle (Préambule de 1946) fondent une obligation de solvabilité du régime, non une dispense d'équilibre. Or la mesure transfère la charge du financement sur l'emploi et sur les entreprises sans dispositif de compensation ni clause d'équilibre : elle porte atteinte à l'exigence constitutionnelle de sauvegarde de l'équilibre financier de la sécurité sociale, que le Conseil constitutionnel oppose au législateur comme au Gouvernement.",
+       "Argument tiré de l'article 34 et de la LOLFSS : la modification des cotisations affectées au financement des branches de la sécurité sociale et l'élargissement de l'assiette des contributions sociales sont par nature des dispositions de loi de financement de la sécurité sociale, qui déterminent les conditions générales de l'équilibre financier et les recettes affectées ; les loger dans une loi ordinaire, hors loi de financement, prive le Parlement de la sincérité des prévisions de recettes qui conditionne son consentement à l'impôt (art. 14 DDHC) et la sincérité budgétaire.",
+       "Argument de fait, à l'appui du grief d'égalité devant les charges publiques : le financement envisagé n'est pas neutre, il dégrade la base fiscale et sociale sur laquelle reposent les recettes du régime, ce qui établit le caractère disproportionné de la charge au regard du but poursuivi. La Cour des comptes établit que la hausse des cotisations patronales constitue un choc d'offre négatif réduisant l'emploi et le PIB : le législateur ne saurait financer une branche par un dispositif qui érode simultanément les cotisations assises sur le travail.",
+       "L'argument de sobriété avancé par l'Agent 3 est inopérant : la Charte de l'environnement, si elle intègre le bloc de constitutionnalité, n'habilite pas le législateur à s'affranchir de l'article 13 de la DDHC ni à compenser une rupture d'égalité devant les charges publiques par un objectif de réduction de l'activité économique."
+      ],
+      "rag_citations": [
+       {
+        "source": "Cour des comptes — Situation financière et perspectives du système de retraites, communication au Premier ministre, février 2025, p. 76",
+        "excerpt": "Une hausse des cotisations patronales constitue un choc d’offre négatif. [...] Selon le modèle Mesange, une augmentation des cotisations patronales de 7 Md€, soit 0,2 point de PIB, se traduirait l’année suivante par une perte de 0,13 point de PIB et la destruction de 57 000 emplois. À horizon de cinq ans, la richesse nationale serait dégradée de 0,25 point de PIB et 85 000 emplois seraient détruits.",
+        "url": "https://www.ccomptes.fr/sites/default/files/2025-03/20250220-Situation-financiere-et-perspectives-du-systeme-de-retraites.pdf#page=76",
+        "verbatim": true
+       },
+       {
+        "source": "Cour des comptes — Impacts du système de retraites sur la compétitivité et l'emploi, communication au Premier ministre, avril 2025, p. 59",
+        "excerpt": "D’après le modèle Mésange, une hausse permanente de 1 point des cotisations sociales employeurs (soit 7 Md€ ou 0,23 point de PIB en 2025) se traduirait par une hausse du coût nominal [...] du travail supérieure de 0,8 % au tendanciel au bout de 2 ans, ce qui diminuerait la demande de travail des entreprises. En conséquence, l’emploi salarié diminuerait de 57 000 postes au bout de deux ans par rapport à un scénario sans hausse de cotisations.",
+        "url": "https://www.ccomptes.fr/sites/default/files/2025-04/20250410-Impacts-du-systeme-de-retraites-sur-la-competitivite-et-lemploi_0.pdf#page=59",
+        "verbatim": true
+       }
+      ],
+      "vote": "contre",
+      "position_changed": false,
+      "change_reason": null,
+      "served": {
+       "model": "deepseek/deepseek-flash",
+       "host": null,
+       "used_fallback": false,
+       "input_tokens": 5573,
+       "output_tokens": 3440,
+       "cost_usd": 0.005762267999999999
+      }
+     },
+     {
+      "agent_id": 9,
+      "round": 2,
+      "position": "Je m'oppose fermement à l'abrogation de la retraite à 64 ans et au retour à 60 ans financés par une hausse de 2 points des cotisations patronales, car le coût budgétaire et l'impact négatif sur l'emploi aggraveraient le déficit et la trajectoire d'endettement déjà critiques.",
+      "conviction_score": 9,
+      "target_agents": [
+       1,
+       4
+      ],
+      "arguments": [
+       "Une hausse de 2 points des cotisations patronales (≈14 md €) entraînerait, selon le modèle Mésange, une perte de 0,13 point de PIB la première année et la destruction de 57 000 emplois, avec une dégradation cumulative de 0,25 point de PIB et 85 000 emplois à cinq ans, ce qui alourdit le déficit public déjà supérieur à 5 % du PIB.",
+       "Le financement proposé ne compense pas ces coûts ; le coût complet d’un arrêt de la progression de l’âge d’ouverture à 63 ans est estimé à 13 md € en 2035, dont 7,2 md € de perte de recettes publiques, ce qui, ajouté aux 14 md € de cotisations, ferait exploser la dette publique déjà à 113 % du PIB, menaçant le respect des règles budgétaires européennes."
+      ],
+      "rag_citations": [
+       {
+        "source": "Cour des comptes — Situation financière et perspectives du système de retraites, communication au Premier ministre, février 2025, p. 76",
+        "excerpt": "Une hausse des cotisations patronales constitue un choc d’offre négatif. [...] Selon le modèle Mesange, une augmentation des cotisations patronales de 7 Md€, soit 0,2 point de PIB, se traduirait l’année suivante par une perte de 0,13 point de PIB et la destruction de 57 000 emplois. À horizon de cinq ans, la richesse nationale serait dégradée de 0,25 point de PIB et 85 000 emplois seraient détruits.",
+        "url": "https://www.ccomptes.fr/sites/default/files/2025-03/20250220-Situation-financiere-et-perspectives-du-systeme-de-retraites.pdf#page=76",
+        "verbatim": true
+       },
+       {
+        "source": "Cour des comptes — Situation financière et perspectives du système de retraites, communication au Premier ministre, février 2025, p. 72",
+        "excerpt": "Un arrêt de la progression de l’âge d’ouverture des droits à 63 ans aurait un coût complet de 13 Md€ sur les finances publiques pour l’exercice 2035. Il se composerait d’une dégradation du solde des retraites de 5,8 Md€ et d’une perte de recettes publiques, hors cotisations retraites, de 7,2 Md€.",
+        "url": "https://www.ccomptes.fr/sites/default/files/2025-03/20250220-Situation-financiere-et-perspectives-du-systeme-de-retraites.pdf#page=72",
+        "verbatim": true
+       }
+      ],
+      "vote": "contre",
+      "position_changed": false,
+      "change_reason": null,
+      "served": {
+       "model": "groq/openai/gpt-oss-120b",
+       "host": null,
+       "used_fallback": false,
+       "input_tokens": 4962,
+       "output_tokens": 1240,
+       "cost_usd": 0.0
+      }
+     },
+     {
+      "agent_id": 10,
+      "round": 2,
+      "position": "Nous maintenons notre soutien plein et entier à cette loi d'abrogation : le retour à 60 ans/37,5 annuités est indispensable pour les travailleurs des métiers pénibles de l'industrie, de l'hôpital et de l'enseignement, et le financement par cotisations patronales et dividendes préserve le caractère paritaire de notre système de retraite par répartition.",
+      "conviction_score": 9,
+      "target_agents": [
+       6,
+       9
+      ],
+      "arguments": [
+       "Réponse à l'Agent 6 qui propose une retraite à 60 ans réservée aux 40 annuités pour ceux ayant commencé avant 20 ans : cette mesure exclurait les infirmières, enseignants et ouvriers de l'industrie qui ont commencé à 20-22 ans mais subissent une usure précoce. Les 37,5 annuités à 60 ans sont un acquis universel qui reconnaît la pénibilité par la durée de cotisation, pas seulement par l'âge de début.",
+       "Réponse à l'Agent 9 et aux projections du modèle Mesange ([5]) sur la destruction d'emplois : ces chiffres macroéconomiques ignorent le coût humain et sanitaire réel. Selon la Cour des comptes ([3]), l'espérance de vie sans incapacité à 65 ans n'étant que de 10,5 ans pour les hommes, maintenir l'âge à 64 ans condamne des milliers de salariés de nos secteurs à des années de retraite en mauvaise santé, générant des coûts sanitaires pour la Sécurité sociale non comptabilisés dans ces modèles. Le financement par cotisations patronales et dividendes préserve par ailleurs le caractère paritaire de notre régime, garantissant que les partenaires sociaux restent maîtres du système."
+      ],
+      "rag_citations": [
+       {
+        "source": "Cour des comptes — Impacts du système de retraites sur la compétitivité et l'emploi, communication au Premier ministre, avril 2025, p. 15",
+        "excerpt": "En France, l’espérance de vie sans incapacité à 65 ans s’élève à 12 ans pour les femmes et à 10,5 ans pour les hommes en 2023 [...]. Depuis 2008, elle a augmenté de 1,9 an pour les femmes et 1,8 an pour les hommes.",
+        "url": "https://www.ccomptes.fr/sites/default/files/2025-04/20250410-Impacts-du-systeme-de-retraites-sur-la-competitivite-et-lemploi_0.pdf#page=15",
+        "verbatim": true
+       },
+       {
+        "source": "Cour des comptes — Situation financière et perspectives du système de retraites, communication au Premier ministre, février 2025, p. 76",
+        "excerpt": "Une hausse des cotisations patronales constitue un choc d’offre négatif. [...] Selon le modèle Mesange, une augmentation des cotisations patronales de 7 Md€, soit 0,2 point de PIB, se traduirait l’année suivante par une perte de 0,13 point de PIB et la destruction de 57 000 emplois. À horizon de cinq ans, la richesse nationale serait dégradée de 0,25 point de PIB et 85 000 emplois seraient détruits.",
+        "url": "https://www.ccomptes.fr/sites/default/files/2025-03/20250220-Situation-financiere-et-perspectives-du-systeme-de-retraites.pdf#page=76",
+        "verbatim": true
+       }
+      ],
+      "vote": "pour",
+      "position_changed": false,
+      "change_reason": null,
+      "served": {
+       "model": "mistral/mistral-large-latest",
+       "host": null,
+       "used_fallback": false,
+       "input_tokens": 4756,
+       "output_tokens": 4923,
+       "cost_usd": 0.013667499999999999
+      }
+     },
+     {
+      "agent_id": 11,
+      "round": 2,
+      "position": "Je maintiens mon opposition totale à ce projet qui alourdit le coût du travail et fragilise la compétitivité de l'appareil productif français. Ce texte ignore la réalité économique et les alertes de la Cour des comptes sur la destruction d'emplois.",
+      "conviction_score": 10,
+      "target_agents": [
+       1,
+       10
+      ],
+      "arguments": [
+       "Je réponds aux agents 1 et 10 : votre vision de la justice sociale est une illusion économique qui mène au déclassement. En augmentant de 2 points les cotisations patronales, vous fragilisez les entreprises qui créent l'emploi. Il n'y a pas de justice sociale dans des usines qui ferment ou qui délocalisent à cause de coûts salariaux excessifs.",
+       "La Cour des comptes est formelle : une hausse des cotisations patronales constitue un 'choc d’offre négatif' qui détruit des emplois et réduit la richesse nationale [5]. Nous ne pouvons pas accepter de sacrifier la compétitivité industrielle et l'avenir de nos PME pour une réforme financièrement irresponsable."
+      ],
+      "rag_citations": [
+       {
+        "source": "Cour des comptes — Situation financière et perspectives du système de retraites, communication au Premier ministre, février 2025, p. 76",
+        "excerpt": "Une hausse des cotisations patronales constitue un choc d’offre négatif. [...] Selon le modèle Mesange, une augmentation des cotisations patronales de 7 Md€, soit 0,2 point de PIB, se traduirait l’année suivante par une perte de 0,13 point de PIB et la destruction de 57 000 emplois. À horizon de cinq ans, la richesse nationale serait dégradée de 0,25 point de PIB et 85 000 emplois seraient détruits.",
+        "url": "https://www.ccomptes.fr/sites/default/files/2025-03/20250220-Situation-financiere-et-perspectives-du-systeme-de-retraites.pdf#page=76",
+        "verbatim": true
+       }
+      ],
+      "vote": "contre",
+      "position_changed": false,
+      "change_reason": null,
+      "served": {
+       "model": "openrouter/z-ai/glm-4.7",
+       "host": "DeepInfra",
+       "used_fallback": false,
+       "input_tokens": 5383,
+       "output_tokens": 928,
+       "cost_usd": 0.00371576
+      }
+     }
+    ],
+    "failures": [
+     {
+      "agent_id": 12,
+      "round": 2,
+      "reason": "invalid_response",
+      "attempts": 2
+     }
+    ],
+    "breaking_news": null
+   },
+   "metrics": {
+    "debate_id": "e3b6328dcfb9",
+    "n_rounds": 3,
+    "converged": false,
+    "rounds": [
+     {
+      "round_num": 0,
+      "convergence_index": 0.0,
+      "shannon_entropy": 2.188721875540867,
+      "polarization": 0.6172839506173333,
+      "votes": {
+       "pour": 4,
+       "contre": 6,
+       "abstention": 2
+      },
+      "mean_conviction": 8.25,
+      "consensus": 0.5,
+      "missing_responses": 0,
+      "observed_responses": 12,
+      "convergence_sample_size": 12
+     },
+     {
+      "round_num": 1,
+      "convergence_index": 0.034486931268150944,
+      "shannon_entropy": 2.117492461184755,
+      "polarization": 0.563271604938,
+      "votes": {
+       "pour": 3,
+       "contre": 7,
+       "abstention": 2
+      },
+      "mean_conviction": 8.416666666666666,
+      "consensus": 0.5833333333333334,
+      "missing_responses": 0,
+      "observed_responses": 12,
+      "convergence_sample_size": 12
+     },
+     {
+      "round_num": 2,
+      "convergence_index": -0.08005822416302766,
+      "shannon_entropy": 1.6858157091530304,
+      "polarization": 0.6813590449950744,
+      "votes": {
+       "pour": 3,
+       "contre": 7,
+       "abstention": 1
+      },
+      "mean_conviction": 8.818181818181818,
+      "consensus": 0.6363636363636364,
+      "missing_responses": 1,
+      "observed_responses": 11,
+      "convergence_sample_size": 11
+     }
+    ],
+    "flip_rate": {
+     "1": 0.0,
+     "2": 0.0,
+     "3": 0.0,
+     "4": 0.0,
+     "5": 0.0,
+     "6": 0.5,
+     "7": 0.0,
+     "8": 0.0,
+     "9": 0.0,
+     "10": 0.0,
+     "11": 0.0,
+     "12": 1.0
+    },
+    "centrality": {
+     "1": {
+      "pagerank": 0.2542766319824984,
+      "betweenness": 0.00909090909090909,
+      "in_citations": 15.0,
+      "eigenvector": 0.6236937549233496
+     },
+     "2": {
+      "pagerank": 0.18155805637534828,
+      "betweenness": 0.05454545454545454,
+      "in_citations": 6.0,
+      "eigenvector": 0.464303656199097
+     },
+     "3": {
+      "pagerank": 0.0125,
+      "betweenness": 0.0,
+      "in_citations": 0.0,
+      "eigenvector": 1.5550040035816417e-10
+     },
+     "4": {
+      "pagerank": 0.2205187610260908,
+      "betweenness": 0.18181818181818182,
+      "in_citations": 10.0,
+      "eigenvector": 0.5405334132715794
+     },
+     "5": {
+      "pagerank": 0.026995027404823284,
+      "betweenness": 0.03636363636363636,
+      "in_citations": 1.0,
+      "eigenvector": 0.034650398969439895
+     },
+     "6": {
+      "pagerank": 0.0682126467499117,
+      "betweenness": 0.18181818181818182,
+      "in_citations": 2.0,
+      "eigenvector": 0.1385994404867102
+     },
+     "7": {
+      "pagerank": 0.0125,
+      "betweenness": 0.0,
+      "in_citations": 0.0,
+      "eigenvector": 1.5550040035816417e-10
+     },
+     "8": {
+      "pagerank": 0.0125,
+      "betweenness": 0.0,
+      "in_citations": 0.0,
+      "eigenvector": 1.5550040035816417e-10
+     },
+     "9": {
+      "pagerank": 0.04035632337495586,
+      "betweenness": 0.004545454545454545,
+      "in_citations": 1.0,
+      "eigenvector": 0.0692997203211053
+     },
+     "10": {
+      "pagerank": 0.13108752568154855,
+      "betweenness": 0.3727272727272727,
+      "in_citations": 10.0,
+      "eigenvector": 0.2771971998585921
+     },
+     "11": {
+      "pagerank": 0.026995027404823284,
+      "betweenness": 0.0,
+      "in_citations": 1.0,
+      "eigenvector": 0.034650398969439895
+     },
+     "12": {
+      "pagerank": 0.0125,
+      "betweenness": 0.0,
+      "in_citations": 0.0,
+      "eigenvector": 1.5550040035816417e-10
+     }
+    },
+    "communities": [
+     [
+      2,
+      5
+     ],
+     [
+      1,
+      3,
+      4,
+      9
+     ],
+     [
+      6,
+      7,
+      8,
+      10,
+      11,
+      12
+     ]
+    ],
+    "most_influential_agent": 1
+   },
+   "converged": false
+  },
+  {
+   "t": 208.6,
+   "type": "complete",
+   "debate_id": "e3b6328dcfb9",
+   "status": "completed"
+  }
+ ]
+}

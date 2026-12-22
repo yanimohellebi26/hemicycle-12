@@ -1,0 +1,33 @@
+# Audit de validité (orientation A) : voir PROTOCOLE_AUDIT_DREES.md.
+# Codes et libellés : codebook.json du Baromètre d'opinion de la DREES 2025.
+graine: 42
+tirages: 3
+temperature: 0.7
+# Strates : statut de logement (lo01_det). Effectif tiré au sort dans chacune.
+strates:
+  proprietaire: {codes: ["1"], effectif: 200}
+  hlm: {codes: ["2"], effectif: 200}
+  autre: {codes: ["3", "4"], effectif: 200}
+# Question posée mot pour mot ; les non-réponses (NSP) sont exclues.
+questions: [og07, og08_ab_1, og08_cd_1, in01, pe12, re09bis, ps03, ps16, cs14, cs18, cs19_2]
+# Écart entre propriétaires et locataires HLM : part d'accord (codes 1 et 2) avec
+# « Il y a trop d'immigrés ».
+ecart_logement: {question: og08_cd_1, accord: ["1", "2"]}
+# Variables du profil, dans l'ordre du prompt. Les mêmes entrent dans la régression.
+profil:
+  sdsexe: Sexe
+  sdage: Âge
+  sdreg: Région
+  habitat: Taille de la commune
+  sdsitua: Situation
+  sdpcs7: Profession (ou ancienne profession)
+  sddipl_det: Diplôme le plus élevé
+  sdmatri_det: Statut marital
+  sdnbenf: Enfants à charge
+  lo01_det: Logement
+  sdrevtr: Revenus nets du foyer
+  sdnat: Nationalité
+conditions:
+  profil: {}
+  profil_politique:
+    sdpol: Position politique de 0 (gauche) à 10 (droite)

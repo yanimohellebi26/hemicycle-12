@@ -1,13 +1,13 @@
-"""Manual smoke test — runs a REAL mini-debate with free agents only.
+"""Manual smoke test — runs a REAL mini-debate with three cheap agents.
 
-Defaults to agents 5, 7, 9 (all Groq, FREE) so you can watch the table turn
-without spending. Pass agent ids to customise.
+Defaults to agents 5, 7, 9 (open models, well under a cent for the debate). Pass
+agent ids to customise.
 
     uv run python scripts/smoke_debate.py                # agents 5,7,9 / 2 rounds
-    uv run python scripts/smoke_debate.py 5 7 9 6        # + Gemini (free)
+    uv run python scripts/smoke_debate.py 5 7 9 6        # + Gemini
 
 `--modele` makes every selected agent speak through one model (persona and RAG
-unchanged, no fallback), e.g. a cheap OpenRouter model when Groq is unavailable:
+unchanged, no fallback):
 
     uv run python scripts/smoke_debate.py --modele openrouter/meta-llama/llama-3.1-8b-instruct \
         --hebergeur deepinfra
@@ -20,11 +20,11 @@ import asyncio
 
 from src.analytics import compute_metrics
 from src.config_loader import build_debate_config, load_agents, with_model
-from src.models.debate import Configuration
+from src.models.debate import configuration_of
 from src.orchestrator import DebateOrchestrator
 from src.router import LiteLLMRouter
 
-DEFAULT_FREE_AGENTS = [5, 7, 9]
+DEFAULT_AGENTS = [5, 7, 9]
 
 
 async def main(agent_ids: list[int], model: str | None = None, hosts: tuple[str, ...] = ()) -> None:
@@ -36,7 +36,7 @@ async def main(agent_ids: list[int], model: str | None = None, hosts: tuple[str,
     # Small debate: 2 rounds, consensus = all selected agents agree.
     config = build_debate_config(
         "L1",
-        configuration=Configuration.B_HETEROGENEOUS,
+        configuration=configuration_of(a.model for a in agents),
         max_rounds=2,
         convergence_threshold=len(agents),
         max_tokens=400,
@@ -82,4 +82,4 @@ if __name__ == "__main__":
         help="OpenRouter : hebergeur impose, sans repli (repetable)",
     )
     args = parser.parse_args()
-    asyncio.run(main(args.agents or DEFAULT_FREE_AGENTS, args.modele, tuple(args.hebergeur)))
+    asyncio.run(main(args.agents or DEFAULT_AGENTS, args.modele, tuple(args.hebergeur)))
