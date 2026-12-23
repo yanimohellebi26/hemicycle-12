@@ -4,10 +4,21 @@
   "installCommand": "echo \"site statique : aucune dependance a installer\"",
   "buildCommand": "python3 -m scripts.build_demo_site",
   "outputDirectory": "dist/hemicycle-12",
+  "functions": {
+    "api/direct.py": {
+      "maxDuration": 90,
+      "excludeFiles": "{frontend,site,docs,dist,tests,analysis}/**"
+    }
+  },
   "headers": [
     {
       "source": "/fonts/(.*)",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
     }
   ]
 }

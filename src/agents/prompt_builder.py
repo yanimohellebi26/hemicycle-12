@@ -128,6 +128,14 @@ def build_user_prompt(
             parts.append(
                 "Donne ta position initiale sur ce texte de loi, ta conviction (1-10) et ton vote legislatif (pour, contre, ou abstention)."
             )
+            if state.rounds:  # speaking in turn: the others' words of this same round
+                parts += [
+                    "La parole est donnee a tour de role. Voici ce qu'ont dit les commissaires passes "
+                    "avant toi. Reagis a 1-2 d'entre eux (mets leurs ids dans target_agents).",
+                    "",
+                    "DEJA DIT:",
+                    build_transcript(state),
+                ]
         else:
             parts += [
                 "Voici les deliberations de la commission jusqu'ici. Cite et reagis a 1-2 autres commissaires "

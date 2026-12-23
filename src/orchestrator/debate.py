@@ -11,7 +11,8 @@ from __future__ import annotations
 import asyncio
 import random
 import uuid
-from collections.abc import Awaitable, Callable, Mapping, Sequence
+from collections.abc import AsyncIterator, Awaitable, Callable, Mapping, Sequence
+from typing import TYPE_CHECKING
 
 import structlog
 from pydantic import ValidationError
@@ -20,8 +21,11 @@ from src.agents.prompt_builder import build_user_prompt
 from src.models.agent_response import AgentResponse, RagCitation, ServedCall, Vote
 from src.models.debate import AgentFailure, DebateConfig, DebateState, RoundState, SystemConfig
 from src.orchestrator.json_extract import parse_agent_response
-from src.rag import RagPipeline, ground_citations
+from src.rag import ground_citations
 from src.router import LLMRouter, RouterError
+
+if TYPE_CHECKING:
+    from src.rag import RagPipeline
 
 logger = structlog.get_logger(__name__)
 
@@ -122,6 +126,27 @@ class DebateOrchestrator:
             if converged and self._config.stop_on_convergence:
                 break
         return state
+
+    async def run_in_turn(self, order: Sequence[int]) -> AsyncIterator[RoundState]:
+        """One round where agents speak one after the other, in ``order``.
+
+        Each agent reads those who spoke before it, unlike `run`, where a round is
+        played in parallel. Yields the round as it stands after each turn.
+        """
+        by_id = {a.agent_id: a for a in self._agents}
+        if sorted(order) != sorted(by_id):
+            raise ValueError("Speaking order must list every agent once")
+        current = RoundState(round_num=0)
+        for agent_id in order:
+            state = DebateState(
+                debate_id=self._debate_id,
+                config=self._config,
+                rounds=(current,) if current.responses else (),
+            )
+            outcome = await self._agent_turn(by_id[agent_id], state, 0)
+            field = "responses" if isinstance(outcome, AgentResponse) else "failures"
+            current = current.model_copy(update={field: (*getattr(current, field), outcome)})
+            yield current
 
     async def _run_round(self, state: DebateState, round_num: int) -> RoundState:
         history = state.rounds

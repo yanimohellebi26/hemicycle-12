@@ -3,7 +3,7 @@
 [![CI](https://github.com/yanimohellebi26/hemicycle-12/actions/workflows/ci.yml/badge.svg)](https://github.com/yanimohellebi26/hemicycle-12/actions/workflows/ci.yml)
 
 **Démo en ligne : [hemicycle-12.vercel.app](https://hemicycle-12.vercel.app)**, sans clé ni
-installation : deux séances réelles rejouées, le graphe de qui réagit à qui, les mesures tour par
+installation : une séance en direct sur l'un des cinq projets de loi, deux séances réelles rejouées, le graphe de qui réagit à qui, les mesures tour par
 tour, le moteur agentique (routeur LiteLLM, repli, contrat JSON, RAG), la société de 100
 citoyens simulés et les résultats des pilotes du mémoire.
 
@@ -29,6 +29,25 @@ uv run python scripts/serve.py --modele openrouter/qwen/qwen3-235b-a22b-2507 --h
 # -> http://127.0.0.1:8000 : L1, 3 tours et 12 commissaires par défaut, « Ouvrir la séance »
 ```
 
+**Séance en direct sur le site.** Le visiteur choisit un des cinq projets de loi de
+`config/topics.yaml` ; les douze commissaires prennent la parole l'un après l'autre, dans un ordre
+tiré au sort, et chacun lit ceux qui ont parlé avant lui. Tous sont joués par
+`gemini-3.5-flash`, sans document. L'orchestrateur, les personas, le contrat JSON et les mesures
+sont ceux du projet ; `src/live/` ajoute un client Gemini léger et la route `/api/direct`, qui
+renvoie un événement JSON par ligne. Le 23 décembre 2026, deux séances d'essai sur L3 ont duré
+45 s chacune et coûté 0,054 $ et 0,045 $, avec 12 réponses valides sur 12.
+
+La clé reste côté serveur et le choix est fermé, sans texte libre. Chaque adresse IP a droit à
+4 séances par heure et le site à 30 par jour (`LIVE_PER_HOUR`, `LIVE_PER_DAY`) ; ces compteurs
+vivent en mémoire, par instance, donc ils freinent l'abus sans garantir un plafond exact. Une
+séance est coupée à 75 s. Sans clé, à la limite ou en cas de panne, la page dit pourquoi et
+rejoue la séance enregistrée.
+
+```bash
+uv run python -m scripts.serve_site              # -> http://127.0.0.1:8001, avec la clé Vertex de .env
+uv run python -m scripts.serve_site --sans-cle   # le repli
+```
+
 **Relecture sans clé et site de démo.** La page de séance sait aussi rejouer une séance
 réelle enregistrée, sans API ni appel de modèle : avec `?relecture`, quand aucune API ne
 répond, ou sur le site statique. Deux séances sont publiées, sur L1 et en 3 tours :
@@ -51,7 +70,8 @@ Le site réunit une page de présentation
 méthode et architecture), ces séances (`seance.html`) et l'onglet Résultats du tableau de
 bord (`projet.html`, en mode statique : les autres onglets lisent `runs/`, qui n'est pas
 publié).
-Vercel le reconstruit à chaque push sur `main` (`vercel.json`), sans installer de dépendance.
+Vercel le reconstruit à chaque push sur `main` (`vercel.json`) ; seule la fonction de la séance
+en direct installe des dépendances (`api/requirements.txt`).
 
 ```bash
 uv run python -m scripts.record_demo --modele openrouter/qwen/qwen3-235b-a22b-2507 \
@@ -202,12 +222,12 @@ par exemple `.venv/bin/python scripts/serve.py` ou `.venv/bin/uvicorn src.api.ap
 ### Tests
 
 ```bash
-uv run pytest                      # 259 tests, moins d'une minute, sans clé API
+uv run pytest                      # 273 tests, moins d'une minute, sans clé API
 docker compose up -d postgres      # facultatif : active les 8 tests de persistance
 ```
 
 Sans PostgreSQL joignable, les 8 tests de `tests/test_persistence.py` sont ignorés
-(`skipped`) et les 251 autres doivent passer. Le corpus RAG (`data/corpus/`) est
+(`skipped`) et les 265 autres doivent passer. Le corpus RAG (`data/corpus/`) est
 versionné ; les autres données (`data/insee`, médias) ne le sont pas.
 
 ### Corpus documentaire (RAG)

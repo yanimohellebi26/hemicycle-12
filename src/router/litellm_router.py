@@ -29,7 +29,7 @@ from litellm.exceptions import (
 )
 
 from src.models.debate import SystemConfig
-from src.router.base import CompletionResult
+from src.router.base import CompletionResult, RouterError
 from src.settings import Settings, get_settings
 
 logger = structlog.get_logger(__name__)
@@ -76,10 +76,6 @@ _PROVIDER_ENV: dict[str, str] = {
     "openrouter_api_key": "OPENROUTER_API_KEY",
     "cohere_api_key": "COHERE_API_KEY",
 }
-
-
-class RouterError(RuntimeError):
-    """Raised when every model (primary + fallback) fails for an agent."""
 
 
 def populate_provider_env(settings: Settings) -> None:

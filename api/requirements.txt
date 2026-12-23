@@ -1,0 +1,9 @@
+# Fonction /api/direct seulement (src/live). Le projet complet s'installe avec uv.lock.
+fastapi>=0.111
+httpx>=0.27
+pydantic>=2.7
+pyyaml>=6.0
+structlog>=24.1
+numpy>=1.26
+scipy>=1.13
+networkx>=3.3
