@@ -7,7 +7,7 @@
   "functions": {
     "api/direct.py": {
       "maxDuration": 90,
-      "excludeFiles": "{frontend,site,docs,dist,tests,analysis}/**"
+      "excludeFiles": "{.env,.env.*,{.venv,.travail,.github,.claude,.pytest_cache,.ruff_cache,analysis,data,dist,docs,frontend,runs,scripts,site,tests}/**}"
     }
   },
   "headers": [
