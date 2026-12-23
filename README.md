@@ -3,7 +3,8 @@
 [![CI](https://github.com/yanimohellebi26/hemicycle-12/actions/workflows/ci.yml/badge.svg)](https://github.com/yanimohellebi26/hemicycle-12/actions/workflows/ci.yml)
 
 **Démo en ligne : [hemicycle-12.vercel.app](https://hemicycle-12.vercel.app)**, sans clé ni
-installation : une séance en direct sur l'un des cinq projets de loi, deux séances réelles rejouées, le graphe de qui réagit à qui, les mesures tour par
+installation : deux séances réelles rejouées, une séance en direct sur l'un des cinq projets de
+loi (quand le serveur a sa clé Gemini), le graphe de qui réagit à qui, les mesures tour par
 tour, le moteur agentique (routeur LiteLLM, repli, contrat JSON, RAG), la société de 100
 citoyens simulés et les résultats des pilotes du mémoire.
 
@@ -40,8 +41,8 @@ renvoie un événement JSON par ligne. Le 23 décembre 2026, deux séances d'ess
 La clé reste côté serveur et le choix est fermé, sans texte libre. Chaque adresse IP a droit à
 4 séances par heure et le site à 30 par jour (`LIVE_PER_HOUR`, `LIVE_PER_DAY`) ; ces compteurs
 vivent en mémoire, par instance, donc ils freinent l'abus sans garantir un plafond exact. Une
-séance est coupée à 75 s. Sans clé, à la limite ou en cas de panne, la page dit pourquoi et
-rejoue la séance enregistrée.
+séance est coupée à 75 s. Sans clé, la page n'ouvre pas le direct ; à la limite ou en cas de
+panne, elle dit pourquoi et rejoue la séance enregistrée.
 
 ```bash
 uv run python -m scripts.serve_site              # -> http://127.0.0.1:8001, avec la clé Vertex de .env

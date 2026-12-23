@@ -129,7 +129,7 @@ h1 { font: 600 clamp(42px, 6vw, 66px)/1.02 var(--serif); margin: 0 0 16px; lette
 .live .note { margin: 12px 0 0; }
 .live-msg { margin: 0 0 14px; padding: 12px 14px; border-left: 3px solid var(--contre); background: var(--surface); font-size: 16px; }
 .live-ctl, .replay-ctl { display: flex; gap: 8px; flex-wrap: wrap; }
-.live-msg[hidden], .live-out[hidden], .live-ctl[hidden], .replay-ctl[hidden], .seg[hidden] { display: none; }
+.live-msg[hidden], .live-out[hidden], .live-ctl[hidden], .replay-ctl[hidden], .seg[hidden], .live[hidden] { display: none; }
 .hemi-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 10px; min-height: 40px; }
 .hemi-head p { margin: 0; font-size: 15px; line-height: 1.35; color: var(--ink-2); }
 .hemi-head b { color: var(--ink); }
@@ -452,10 +452,14 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 18px; }
       <div class="actions"><button class="btn primary" type="submit" id="live-go">Lancer la séance en direct</button></div>
       <p class="note">Les douze commissaires prennent la parole l'un après l'autre, tous joués par Gemini 3.5 flash. Comptez moins d'une minute.</p>
     </form>
+    <div class="live" id="live-closed" hidden>
+      <p>La séance en direct est fermée pour le moment. Deux séances réelles, enregistrées sur la retraite à 60 ans, se rejouent sur cette page.</p>
+      <div class="actions"><a class="btn primary" href="seance.html">Lire la séance complète</a></div>
+    </div>
     <figure class="fig-hemi" id="hemi-fig">
       <p class="live-msg" id="live-msg" role="alert" hidden></p>
       <div class="hemi-head"><p id="hemi-title"></p><nav class="seg" id="session-seg" aria-label="Séance enregistrée affichée"></nav></div>
-      <svg id="hemi" viewBox="0 0 720 400" role="img" aria-labelledby="hemi-desc"><desc id="hemi-desc">Les douze sièges de la commission en demi-cercle, colorés selon le vote du tour affiché ; les courbes relient chaque commissaire à ceux auxquels il réagit.</desc></svg>
+      <svg id="hemi" viewBox="0 0 720 400" role="group" aria-labelledby="hemi-desc"><desc id="hemi-desc">Les douze sièges de la commission en demi-cercle, colorés selon le vote du tour affiché ; les courbes relient chaque commissaire à ceux auxquels il réagit.</desc></svg>
       <ol class="seat-key" id="seat-key" hidden></ol>
       <div class="hemi-bar">
         <div class="tally" id="tally" aria-live="polite"></div>
@@ -507,7 +511,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 18px; }
     </div>
     <details class="table-view">
       <summary>Voir le tableau des commissaires</summary>
-      <div class="scroll" id="graph-table"></div>
+      <div class="scroll" id="graph-table" tabindex="0" role="region" aria-label="Tableau des commissaires"></div>
     </details>
   </div>
 </section>
@@ -695,7 +699,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 18px; }
     </dl>
     </details>
     <h3 style="margin-top:36px">Lancer une séance en local</h3>
-    <pre class="run"><code>uv sync
+    <pre class="run" tabindex="0" role="region" aria-label="Commandes pour lancer une séance en local"><code>uv sync
 cp .env.example .env    # clés des fournisseurs
 uv run python scripts/serve.py --modele openrouter/qwen/qwen3-235b-a22b-2507 --hebergeur deepinfra
 # http://127.0.0.1:8000 : séance en direct ; /projet : tableau de bord</code></pre>
@@ -1002,6 +1006,9 @@ function initLive() {
   showBill();
   $("#live").addEventListener("submit", e => { e.preventDefault(); runLive(chosenBill()); });
   $("#live-stop").addEventListener("click", () => { if (LIVE.ctl) LIVE.ctl.abort("arrêt"); else leaveLive(); });
+  // Serveur sans clé, ou site servi sans la fonction : pas de bouton qui ne mènerait à rien.
+  fetch(LIVE.url).then(r => r.ok ? r.json() : { disponible: false }).catch(() => ({ disponible: false }))
+    .then(({ disponible }) => { if (!disponible && !LIVE.ctl && !H.src?.live && $("#live-msg").hidden) { $("#live").hidden = true; $("#live-closed").hidden = false; } });
 }
 function liveNote() {
   const s = H.src, n = [...s.byRound[0].values()].reduce((a, r) => a + r.target_agents.length, 0);
@@ -1295,7 +1302,7 @@ function initRounds() {
       `Le débat durcit les positions au lieu de les rapprocher : la conviction moyenne passe de ${fr(conv[0], 1)} à ${fr(conv[last], 1)} sur 10.`;
 
   const t = $("#vote-matrix");
-  t.append(el("thead", {}, el("tr", {}, el("th"), R().map(m => el("th", { class: "col", text: `Tour ${m.round_num}` })))));
+  t.append(el("thead", {}, el("tr", {}, el("th", { class: "row", text: "Commissaire" }), R().map(m => el("th", { class: "col", text: `Tour ${m.round_num}` })))));
   const tb = el("tbody");
   for (const id of SEATS) {
     tb.append(el("tr", {}, el("th", { class: "row" }, el("span", { class: "n", text: id }), PEOPLE[id][0]),
