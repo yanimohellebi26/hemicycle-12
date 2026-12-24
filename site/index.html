@@ -1001,7 +1001,7 @@ const chosenBill = () => $("#agenda input:checked").value;
 function showBill() { $("#bill-q").textContent = BILLS[chosenBill()][1]; }
 function initLive() {
   for (const [id, [title]] of Object.entries(BILLS)) {
-    $("#agenda").append(el("label", {}, el("input", { type: "radio", name: "sujet", value: id, checked: id === "L2" ? "" : null, onchange: showBill }), el("span", { text: title })));
+    $("#agenda").append(el("label", {}, el("input", { type: "radio", name: "sujet", value: id, checked: id === "L1" ? "" : null, onchange: showBill }), el("span", { text: title })));
   }
   showBill();
   $("#live").addEventListener("submit", e => { e.preventDefault(); runLive(chosenBill()); });
