@@ -9,6 +9,10 @@ from pydantic import BaseModel, ConfigDict
 from src.models.debate import SystemConfig
 
 
+class RouterError(RuntimeError):
+    """Raised when every model (primary + fallback) fails for an agent."""
+
+
 class CompletionResult(BaseModel):
     """One LLM call result with cost accounting (spec §2.5 cost tracking)."""
 

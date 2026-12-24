@@ -1,0 +1,25 @@
+# Secrets : jamais envoyés.
+.env
+.env.*
+**/.env
+**/.env.*
+# Le site n'a besoin que de api/, config/, frontend/, scripts/, site/ et src/.
+/.git
+/.github
+/.venv
+/.pytest_cache
+/.ruff_cache
+/.coverage
+/.travail
+/.claude
+/runs
+/dist
+/analysis
+/data
+/docs
+/tests
+/PLAN_PORTFOLIO.md
+/descriptifportfolio.md
+# Sinon la fonction installerait tout le projet au lieu de api/requirements.txt.
+/pyproject.toml
+/uv.lock

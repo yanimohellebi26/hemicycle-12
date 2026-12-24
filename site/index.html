@@ -101,24 +101,57 @@ svg [tabindex]:focus-visible circle, svg circle[tabindex]:focus-visible, svg rec
 
 /* Ouverture : la séance */
 .hero { padding: 44px 0 40px; }
-.hero .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-areas: "text fig" "bill fig"; gap: 26px 44px; align-items: start; }
+.hero .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-areas: "text fig" "live fig" "facts facts"; grid-template-rows: auto 1fr auto; gap: 24px 44px; align-items: start; }
 .hero-text { grid-area: text; }
 .fig-hemi { grid-area: fig; margin: 0; }
-.hero-bill { grid-area: bill; }
+.live { grid-area: live; margin: 0; }
+.hero-facts { grid-area: facts; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 20px 44px; align-items: start; border-top: 1px solid var(--grid); padding-top: 22px; }
 h1 { font: 600 clamp(42px, 6vw, 66px)/1.02 var(--serif); margin: 0 0 16px; letter-spacing: -0.01em; }
 .lead { font: 400 20px/1.5 var(--serif); margin: 0 0 12px; max-width: 32em; }
 .lead-2 { font: 400 17px/1.55 var(--serif); margin: 0; color: var(--ink-2); max-width: 36em; }
-.keyfacts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 24px; margin: 22px 0 0; padding: 16px 0 0; border-top: 1px solid var(--grid); }
+.keyfacts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 24px; margin: 0; }
 .keyfacts div { display: flex; flex-direction: column; }
 .keyfacts dt { font: 600 22px/1.15 var(--sans); font-variant-numeric: tabular-nums; }
 .keyfacts dd { margin: 2px 0 0; font-size: 14px; line-height: 1.35; color: var(--ink-2); }
-.bill { margin: 0 0 22px; padding: 12px 0 12px 18px; border-left: 3px solid var(--ink); }
-.bill .what { font-size: 14px; color: var(--ink-2); margin: 0 0 6px; }
-.bill q { display: block; font: italic 400 18px/1.5 var(--serif); quotes: "« " " »"; }
+/* L'ordre du jour : un projet de loi à choisir, puis la séance en direct */
+.agenda { border: 0; margin: 0; padding: 0; min-width: 0; }
+.agenda legend { font: 600 20px/1.3 var(--serif); padding: 0; margin: 0 0 8px; }
+.agenda label { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 0 10px; align-items: center; min-height: 44px; padding: 6px 12px 6px 14px; border-top: 1px solid var(--grid); cursor: pointer; }
+.agenda label:last-of-type { border-bottom: 1px solid var(--grid); }
+.agenda label:hover { background: var(--wash); }
+.agenda label:has(:checked) { background: var(--surface); box-shadow: inset 3px 0 0 var(--ink); font-weight: 600; }
+.agenda label:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+.agenda input { margin: 0; width: 16px; height: 16px; accent-color: var(--ink); }
+.agenda input:focus-visible { outline: none; }
+.agenda[disabled] label { cursor: default; color: var(--muted); }
+.agenda[disabled] label:has(:checked) { color: var(--ink); }
+.bill-q { font: italic 400 17px/1.5 var(--serif); margin: 14px 0 16px; min-height: 6em; }
+.live .note { margin: 12px 0 0; }
+.live-msg { margin: 0 0 14px; padding: 12px 14px; border-left: 3px solid var(--contre); background: var(--surface); font-size: 16px; }
+.live-ctl, .replay-ctl { display: flex; gap: 8px; flex-wrap: wrap; }
+.live-msg[hidden], .live-out[hidden], .live-ctl[hidden], .replay-ctl[hidden], .seg[hidden], .live[hidden] { display: none; }
+.hemi-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 10px; min-height: 40px; }
+.hemi-head p { margin: 0; font-size: 15px; line-height: 1.35; color: var(--ink-2); }
+.hemi-head b { color: var(--ink); }
+svg .seat.speaking { stroke: var(--ink); stroke-width: 3; animation: parole 1.1s ease-in-out infinite alternate; }
+@keyframes parole { from { stroke-opacity: 1; } to { stroke-opacity: .25; } }
+.live-out { margin-top: 16px; border-top: 1px solid var(--grid); padding-top: 14px; }
+.live-out dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 20px; margin: 0 0 10px; }
+.live-out dt { font-size: 14px; color: var(--ink-2); }
+.live-out dd { margin: 0; font: 600 19px/1.25 var(--sans); font-variant-numeric: tabular-nums; }
+.live-out summary { cursor: pointer; font-weight: 600; padding: 8px 0; }
+.speech { padding: 12px 0; border-top: 1px solid var(--grid); }
+.speech .who { font-weight: 600; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.speech .meta { font-size: 14px; font-weight: 400; color: var(--ink-2); }
+.speech p { font: 400 16px/1.5 var(--serif); margin: 4px 0 0; }
+.speech ul { margin: 6px 0 0; padding-left: 18px; font-size: 15px; color: var(--ink-2); }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .btn { display: inline-flex; align-items: center; gap: 8px; font: 600 16px/1 var(--sans); padding: 12px 18px; border-radius: 6px; text-decoration: none; border: 1px solid var(--ink); }
 .btn.primary { background: var(--ink); color: var(--surface); }
+.btn { cursor: pointer; }
 .btn.primary:hover { text-decoration: none; opacity: .9; }
+.btn:active { transform: translateY(1px); }
+.btn[disabled] { opacity: .6; cursor: default; }
 .btn.ghost:hover { background: var(--wash); text-decoration: none; }
 .fig-hemi svg { display: block; width: 100%; height: auto; overflow: visible; }
 .hemi-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-top: 4px; }
@@ -149,7 +182,7 @@ svg .floor { fill: none; stroke: var(--grid); stroke-width: 1; }
 svg .edge { fill: none; stroke: var(--edge); stroke-width: 1.4; }
 svg .edge.on { stroke: var(--ink); stroke-width: 2; }
 svg .edge.off { opacity: .15; }
-svg .bowl-note { font: 400 13px var(--sans); fill: var(--muted); }
+svg .bowl-note { font: 400 13px var(--sans); fill: var(--ink-2); paint-order: stroke; stroke: var(--page); stroke-width: 5px; stroke-linejoin: round; }
 
 /* Sections */
 section.block { padding: 60px 0; border-top: 1px solid var(--border); }
@@ -167,6 +200,12 @@ table { border-collapse: collapse; width: 100%; font-size: 15px; }
 th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--grid); vertical-align: top; }
 th { font-weight: 600; color: var(--ink-2); font-size: 14px; }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+/* Blocs repliés : toujours (.fold), ou seulement sur téléphone (.fold.phone, voir foldForPhone) */
+.fold > summary { cursor: pointer; font-weight: 600; padding: 11px 0; }
+.fold > summary:hover { text-decoration: underline; text-underline-offset: 3px; }
+.fold.wide > summary { border-top: 1px solid var(--grid); border-bottom: 1px solid var(--grid); margin-top: 18px; }
+@media (min-width: 701px) { .fold.phone > summary { display: none; } }
+@media (max-width: 700px) { .fold.phone > summary { border-top: 1px solid var(--grid); border-bottom: 1px solid var(--grid); } .fold.phone[open] > summary { margin-bottom: 16px; } }
 details.table-view { margin-top: 14px; font-size: 15px; }
 details.table-view summary { cursor: pointer; color: var(--ink-2); }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; color: var(--ink-2); margin: 10px 4px 2px; }
@@ -276,10 +315,6 @@ svg .dot-hollow { fill: var(--surface); stroke: var(--ink); stroke-width: 2; }
 section.alt svg .dot-hollow { fill: var(--surface); }
 
 /* Résultats */
-.facts { display: flex; flex-wrap: wrap; gap: 8px 36px; margin: 0 0 32px; padding: 0; list-style: none; }
-.facts li { display: flex; flex-direction: column; }
-.facts b { font: 600 30px/1.1 var(--sans); }
-.facts span { font-size: 15px; color: var(--ink-2); }
 .findings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
 .finding h3 { font-size: 21px; }
 .finding .what { font-size: 14px; color: var(--ink-2); margin: 0 0 8px; }
@@ -351,7 +386,8 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 18px; }
 .tip .sub { color: var(--ink-2); }
 
 @media (max-width: 980px) {
-  .hero .wrap { grid-template-columns: minmax(0, 1fr); grid-template-areas: "text" "fig" "bill"; }
+  .hero .wrap { grid-template-columns: minmax(0, 1fr); grid-template-areas: "text" "live" "fig" "facts"; grid-template-rows: none; }
+  .hero-facts { grid-template-columns: minmax(0, 1fr); }
   .graph-grid, .rounds-grid, .engine-grid, .soc-grid { grid-template-columns: minmax(0, 1fr); }
   .findings { grid-template-columns: minmax(0, 1fr); max-width: 560px; }
   .qmap { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -368,6 +404,9 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 18px; }
   .top .wrap { flex-wrap: wrap; }
   .top nav { margin-left: 0; width: 100%; gap: 4px 16px; font-size: 14px; }
   .lead { font-size: 18px; }
+  .keyfacts, .live-out dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bill-q { min-height: 0; }
+  .live .btn { width: 100%; justify-content: center; }
   .intro { font-size: 17px; }
   section.block { padding: 42px 0; }
   .stack, .method { grid-template-columns: minmax(0, 1fr); }
@@ -391,9 +430,9 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 18px; }
     </a>
     <nav aria-label="Sections">
       <a href="#graphe">Réactions</a>
+      <a href="#resultats">Résultats</a>
       <a href="#moteur">Moteur agentique</a>
       <a href="#societe">Société simulée</a>
-      <a href="#resultats">Résultats</a>
       <a href="#methode">Méthode</a>
       <a href="https://github.com/yanimohellebi26/hemicycle-12">Code source</a>
     </nav>
@@ -406,37 +445,42 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 18px; }
     <div class="hero-text">
       <h1 id="titre">Hémicycle 12</h1>
       <p class="lead">Douze agents LLM forment une commission parlementaire. Ils lisent un projet de loi, se répondent nommément et votent, tour après tour, sous un contrat JSON strict.</p>
-      <p class="lead-2">Le même moteur sert un mémoire de recherche : que simulent vraiment les LLM d'un électorat ? Dans le pilote sur les quotas migratoires, le modèle ne devine pas le vote avec le profil seul : il le déduit d'une opinion voisine ajoutée au profil (Llama 3.3 70B, 100 citoyens, un tirage).</p>
-      <dl class="keyfacts">
-        <div><dt>12 agents</dt><dd>sur 7 fournisseurs via LiteLLM, un modèle de repli chacun</dd></div>
-        <div><dt id="kf-valid">36 sur 36</dt><dd>réponses valides dans la séance ci-contre</dd></div>
-        <div><dt>105 passes</dt><dd>de recherche, une vingtaine de modèles comparés aux Français</dd></div>
-        <div><dt>259 tests</dt><dd>pytest sans clé d'API, intégration continue</dd></div>
-      </dl>
     </div>
-    <figure class="fig-hemi">
-      <nav class="seg" id="session-seg" aria-label="Séance affichée" style="margin-bottom:10px"></nav>
-      <svg id="hemi" viewBox="0 0 720 400" role="img" aria-labelledby="hemi-desc"><desc id="hemi-desc">Les douze sièges de la commission en demi-cercle, colorés selon le vote du tour affiché ; les courbes relient chaque commissaire à ceux auxquels il réagit.</desc></svg>
+    <form class="live" id="live">
+      <fieldset class="agenda" id="agenda"><legend>Choisissez le texte à faire voter</legend></fieldset>
+      <p class="bill-q" id="bill-q"></p>
+      <div class="actions"><button class="btn primary" type="submit" id="live-go">Lancer la séance en direct</button></div>
+      <p class="note">Les douze commissaires prennent la parole l'un après l'autre, tous joués par Gemini 3.5 flash. Comptez moins d'une minute.</p>
+    </form>
+    <div class="live" id="live-closed" hidden>
+      <p>La séance en direct est fermée pour le moment. Deux séances réelles, enregistrées sur la retraite à 60 ans, se rejouent sur cette page.</p>
+      <div class="actions"><a class="btn primary" href="seance.html">Lire la séance complète</a></div>
+    </div>
+    <figure class="fig-hemi" id="hemi-fig">
+      <p class="live-msg" id="live-msg" role="alert" hidden></p>
+      <div class="hemi-head"><p id="hemi-title"></p><nav class="seg" id="session-seg" aria-label="Séance enregistrée affichée"></nav></div>
+      <svg id="hemi" viewBox="0 0 720 400" role="group" aria-labelledby="hemi-desc"><desc id="hemi-desc">Les douze sièges de la commission en demi-cercle, colorés selon le vote du tour affiché ; les courbes relient chaque commissaire à ceux auxquels il réagit.</desc></svg>
       <ol class="seat-key" id="seat-key" hidden></ol>
       <div class="hemi-bar">
         <div class="tally" id="tally" aria-live="polite"></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <div class="replay-ctl" id="replay-ctl">
           <div class="seg" role="group" aria-label="Tour affiché" id="round-seg"></div>
           <button class="plain-btn" type="button" id="replay">Rejouer</button>
         </div>
+        <div class="live-ctl" id="live-ctl" hidden><button class="plain-btn" type="button" id="live-stop">Arrêter</button></div>
       </div>
       <div class="readout" id="readout"></div>
+      <div class="live-out" id="live-out" hidden></div>
       <figcaption class="caption" id="hemi-caption">Séance réelle enregistrée le 13 décembre 2026.</figcaption>
     </figure>
-    <div class="hero-bill">
-      <div class="bill">
-        <p class="what">Projet de loi L1, soumis à la commission</p>
-        <q>Faut-il adopter la loi abrogeant la retraite à 64 ans pour rétablir l'âge légal à 60 ans (37,5 annuités), financée par une hausse de 2 points des cotisations patronales et la soumission des dividendes aux cotisations sociales ?</q>
-      </div>
-      <div class="actions">
-        <a class="btn primary" id="full-replay" href="seance.html">Rejouer la séance complète</a>
-        <a class="btn ghost" href="https://github.com/yanimohellebi26/hemicycle-12">Lire le code</a>
-      </div>
+    <div class="hero-facts">
+      <p class="lead-2">Le même moteur sert un mémoire de recherche : que simulent vraiment les LLM d'un électorat ? Dans le pilote sur les quotas migratoires, le modèle ne devine pas le vote avec le profil seul : il le déduit d'une opinion voisine ajoutée au profil (Llama 3.3 70B, 100 citoyens, un tirage).</p>
+      <dl class="keyfacts">
+        <div><dt>12 agents</dt><dd>sur 7 fournisseurs via LiteLLM, un modèle de repli chacun</dd></div>
+        <div><dt id="kf-valid">36 sur 36</dt><dd>réponses valides dans la séance enregistrée affichée</dd></div>
+        <div><dt>105 passes</dt><dd>de recherche, une vingtaine de modèles comparés aux Français</dd></div>
+        <div><dt>273 tests</dt><dd>pytest sans clé d'API, intégration continue</dd></div>
+      </dl>
     </div>
   </div>
 </section>
@@ -467,7 +511,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 18px; }
     </div>
     <details class="table-view">
       <summary>Voir le tableau des commissaires</summary>
-      <div class="scroll" id="graph-table"></div>
+      <div class="scroll" id="graph-table" tabindex="0" role="region" aria-label="Tableau des commissaires"></div>
     </details>
   </div>
 </section>
@@ -482,70 +526,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 18px; }
         <div class="scroll"><table class="vm" id="vote-matrix"></table></div>
         <p class="note" style="margin-top:8px">Le chiffre est la conviction déclarée, sur 10. Case cerclée : le commissaire dit avoir changé de position (survolez pour lire sa raison).</p>
       </div>
-      <div class="minis" id="minis"></div>
-    </div>
-  </div>
-</section>
-
-<section class="block alt" id="moteur" aria-labelledby="t-moteur">
-  <div class="wrap">
-    <h2 id="t-moteur">Le moteur agentique</h2>
-    <p class="intro">Chaque commissaire est un agent : une persona, la mémoire du débat, un modèle et un modèle de repli. L'orchestrateur fait parler les douze en parallèle, vérifie chaque réponse, puis mesure le tour. Un tour de parole se déroule ainsi.</p>
-    <div class="engine-grid">
-      <ol class="steps">
-        <li><h3>La persona</h3><p>Le prompt système porte l'archétype, l'idéologie, les priorités et les sources de référence du commissaire.</p><p class="code"><a href="https://github.com/yanimohellebi26/hemicycle-12/blob/main/config/agents.yaml"><code>config/agents.yaml</code></a></p></li>
-        <li><h3>Le prompt du tour</h3><p>La question, un compte rendu compact des tours précédents (position, conviction et premier argument de chacun), les extraits documentaires si le RAG est activé, et le contrat JSON.</p><p class="code"><a href="https://github.com/yanimohellebi26/hemicycle-12/blob/main/src/agents/prompt_builder.py"><code>src/agents/prompt_builder.py</code></a></p></li>
-        <li><h3>Le routeur LiteLLM</h3><p>Jusqu'à trois essais avec attente exponentielle (six si le fournisseur limite le débit, au rythme qu'il demande), puis le modèle de repli ; une erreur qui ne guérira pas (clé, modèle inconnu) passe directement au repli. Une file par fournisseur limite les appels simultanés. Chaque appel est compté en jetons et en dollars, et l'hébergeur OpenRouter est figé pour qu'un tirage soit reproductible.</p><p class="code"><a href="https://github.com/yanimohellebi26/hemicycle-12/blob/main/src/router/litellm_router.py"><code>src/router/litellm_router.py</code></a></p></li>
-        <li><h3>Le contrat</h3><p>Pydantic valide la réponse : types, bornes de la conviction, vote, cibles qui doivent être d'autres membres. Un JSON invalide reçoit une relance avec consigne de correction ; au second échec, la réponse est notée manquante et la séance continue.</p><p class="code"><a href="https://github.com/yanimohellebi26/hemicycle-12/blob/main/src/orchestrator/debate.py"><code>src/orchestrator/debate.py</code></a>, <a href="https://github.com/yanimohellebi26/hemicycle-12/blob/main/src/models/agent_response.py"><code>src/models/agent_response.py</code></a></p></li>
-        <li><h3>La clôture du tour</h3><p>Les douze réponses arrivent en parallèle (asyncio). L'analyse calcule convergence, entropie, polarisation et le graphe des citations ; la séance s'arrête au consensus ou au dernier tour prévu.</p><p class="code"><a href="https://github.com/yanimohellebi26/hemicycle-12/tree/main/src/analytics"><code>src/analytics/</code></a></p></li>
-      </ol>
-      <div class="json-card" id="json-card">
-        <h3 id="json-title">Une réponse réelle de la séance</h3>
-        <p class="note" id="json-note">Telle que le modèle l'a renvoyée, après validation.</p>
-        <pre id="json-pre" aria-label="Réponse JSON d'un commissaire"></pre>
-        <ul id="json-uses"></ul>
-      </div>
-    </div>
-
-    <h3 class="sub">Un modèle et un repli par commissaire</h3>
-    <p class="intro" style="margin-bottom:12px">Dans la configuration du projet, chaque commissaire a son modèle chez l'un des sept fournisseurs ; le repli est toujours chez un autre fournisseur, donc une panne ne fait taire personne. Deux séances sont publiées : l'une avec ces douze modèles, l'autre avec le même modèle pour tous, pour comparer les personas à modèle égal.</p>
-    <div class="routing" id="routing">
-      <svg id="routing-svg" viewBox="0 0 900 560" role="img" aria-labelledby="routing-desc"><desc id="routing-desc">Les douze commissaires groupés par fournisseur principal, reliés par des traits pointillés à leur modèle de repli.</desc></svg>
-      <ul class="routing-list" id="routing-list"></ul>
-    </div>
-    <p class="note" id="routing-note" style="margin-top:10px"></p>
-
-    <dl class="facts-2">
-      <div><dt>Ancrage documentaire (RAG)</dt><dd>171 extraits recopiés mot pour mot de 18 documents publics (COR, Cour des comptes, Insee, RTE, CRE, Conseil constitutionnel, CEVIPOF, etc.), chacun avec sa page et son URL ; un script les retrouve dans les PDF d'origine. Ils sont indexés dans Qdrant. Plongements lexicaux par défaut ou <code>multilingual-e5-small</code>, reclassement Cohere facultatif. Les extraits arrivent numérotés dans le prompt et l'agent les cite dans <code>rag_citations</code> ; chaque citation est comparée aux extraits fournis, et son URL vient du corpus, jamais du modèle.</dd></div>
-      <div><dt>Quatre configurations</dt><dd>A : un seul modèle, douze personas. B : modèles hétérogènes. C : B avec le RAG. D : C avec deux agents affinés. Deux séances sont publiées, une en A et une en C ; seule la seconde cite des documents.</dd></div>
-      <div><dt>Traçabilité</dt><dd>Chaque passe écrit un manifeste : empreintes du code et de la population, modèle, hébergeur qui a réellement servi l'appel, jetons et coût. Les réponses manquantes sont gardées à part des bulletins valides.</dd></div>
-    </dl>
-  </div>
-</section>
-
-<section class="block" id="societe" aria-labelledby="t-societe">
-  <div class="wrap">
-    <h2 id="t-societe">Une société de 100 citoyens</h2>
-    <p class="intro">Le même moteur fait débattre 100 citoyens tirés du recensement INSEE, foyers compris, sur les quotas migratoires (L3). Les nœuds sont les citoyens, les traits relient les membres d'un même foyer (66 liens). Chacun lit des articles et d'autres citoyens selon trois réseaux : des inconnus seulement (témoin), son foyer sans le savoir, son foyer avec le lien écrit (« ta conjointe »).</p>
-    <div class="controls">
-      <div class="group"><span>Modèle</span><div class="seg" role="group" aria-label="Modèle" id="soc-model"></div></div>
-      <div class="group"><span>Réseau</span><div class="seg" role="group" aria-label="Réseau" id="soc-net"></div></div>
-      <div class="group"><span>Tour</span><div class="seg" role="group" aria-label="Tour" id="soc-round"></div></div>
-    </div>
-    <div class="soc-grid">
-      <div>
-        <div class="graph-box">
-          <svg id="soc-svg" viewBox="0 0 680 460" role="group" aria-label="Réseau des 100 citoyens et de leurs foyers"></svg>
-        </div>
-        <div class="legend">
-          <span class="pour"><i></i>pour</span>
-          <span class="contre"><i></i>contre</span>
-          <span class="abstention"><i></i>abstention</span>
-          <span><i style="background:var(--seat);box-shadow:inset 0 0 0 1px var(--axis)"></i>sans réponse</span>
-          <span><svg viewBox="0 0 22 10" width="22" height="10" aria-hidden="true"><path d="M1 5h20" stroke="currentColor" stroke-width="2.4"/></svg>proches du même avis</span>
-        </div>
-      </div>
-      <div class="soc-side" id="soc-side" aria-live="polite"></div>
+      <details class="fold phone" open><summary>Voir convergence, polarisation et entropie</summary><div class="minis" id="minis"></div></details>
     </div>
   </div>
 </section>
@@ -554,12 +535,6 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 18px; }
   <div class="wrap">
     <h2 id="t-res">Ce que montrent les pilotes du mémoire</h2>
     <p class="intro">Les citoyens simulés votent les mêmes projets de loi que la commission ; leurs votes sont comparés aux sondages et à des enquêtes réelles. Question de recherche : que simulent vraiment les modèles de langage de l'électorat français ?</p>
-    <ul class="facts">
-      <li><b>105</b><span>passes réelles</span></li>
-      <li><b>~20</b><span>modèles comparés</span></li>
-      <li><b>100</b><span>citoyens par passe</span></li>
-      <li><b>~90 $</b><span>d'appels en tout</span></li>
-    </ul>
     <div class="findings">
       <article class="finding">
         <h3>Le modèle déduit le vote d'une opinion voisine</h3>
@@ -586,15 +561,86 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 18px; }
 
     <h3 class="sub">Écart aux Français, mesure par mesure</h3>
     <p class="intro" style="margin-bottom:6px">Points de « pour » en plus (bleu) ou en moins (orange) que les Français, au premier tour, profil seul. Les modèles ouverts sont trop favorables aux mesures de gauche et trop hostiles à celles de droite ; Gemini dit « oui » presque partout, et son bon chiffre sur les quotas tient à ce biais.</p>
+    <details class="fold phone" open><summary>Voir l'écart de quatre modèles sur cinq mesures</summary>
     <div class="bias-grid" id="fig-biais"></div>
     <p class="src" style="margin-top:8px">Référence : sondage le plus proche de chaque mesure (Elabe pour BFMTV ; Fondation Jean-Jaurès pour le nucléaire). Français favorables : retraites 56 %, ISF 75 %, VIe République 82 %, nucléaire 77 %, quotas 77 %.</p>
+    </details>
 
-    <h3 class="sub">Les 21 questions de recherche</h3>
-    <p class="intro" style="margin-bottom:6px">Chaque case est une question du mémoire, rangée par famille d'expériences. Choisissez-en une pour lire la réponse actuelle.</p>
+    <details class="fold wide" id="questions"><summary>Les 21 questions de recherche et leurs réponses</summary>
+    <p class="intro" style="margin:16px 0 6px">Chaque case est une question du mémoire, rangée par famille d'expériences. Choisissez-en une pour lire la réponse actuelle.</p>
     <div class="qmap" id="qmap"></div>
     <div class="qlegend"><span><i class="ok"></i>réponse solide (plusieurs modèles ou essais)</span><span><i class="tbc"></i>à confirmer</span><span><i class="todo"></i>pas encore testée</span></div>
     <div class="qdetail" id="qdetail" aria-live="polite"></div>
+    </details>
     <p class="more">Le détail des résultats, avec leurs figures et leurs tableaux, est dans le <a href="projet.html#resultats">tableau de bord des résultats</a>.</p>
+  </div>
+</section>
+
+<section class="block" id="moteur" aria-labelledby="t-moteur">
+  <div class="wrap">
+    <h2 id="t-moteur">Le moteur agentique</h2>
+    <p class="intro">Chaque commissaire est un agent : une persona, la mémoire du débat, un modèle et un modèle de repli. L'orchestrateur fait parler les douze en parallèle, vérifie chaque réponse, puis mesure le tour. Un tour de parole se déroule ainsi.</p>
+    <div class="engine-grid">
+      <ol class="steps">
+        <li><h3>La persona</h3><p>Le prompt système porte l'archétype, l'idéologie, les priorités et les sources de référence du commissaire.</p><p class="code"><a href="https://github.com/yanimohellebi26/hemicycle-12/blob/main/config/agents.yaml"><code>config/agents.yaml</code></a></p></li>
+        <li><h3>Le prompt du tour</h3><p>La question, un compte rendu compact des tours précédents (position, conviction et premier argument de chacun), les extraits documentaires si le RAG est activé, et le contrat JSON.</p><p class="code"><a href="https://github.com/yanimohellebi26/hemicycle-12/blob/main/src/agents/prompt_builder.py"><code>src/agents/prompt_builder.py</code></a></p></li>
+        <li><h3>Le routeur LiteLLM</h3><p>Jusqu'à trois essais avec attente exponentielle (six si le fournisseur limite le débit, au rythme qu'il demande), puis le modèle de repli ; une erreur qui ne guérira pas (clé, modèle inconnu) passe directement au repli. Une file par fournisseur limite les appels simultanés. Chaque appel est compté en jetons et en dollars, et l'hébergeur OpenRouter est figé pour qu'un tirage soit reproductible.</p><p class="code"><a href="https://github.com/yanimohellebi26/hemicycle-12/blob/main/src/router/litellm_router.py"><code>src/router/litellm_router.py</code></a></p></li>
+        <li><h3>Le contrat</h3><p>Pydantic valide la réponse : types, bornes de la conviction, vote, cibles qui doivent être d'autres membres. Un JSON invalide reçoit une relance avec consigne de correction ; au second échec, la réponse est notée manquante et la séance continue.</p><p class="code"><a href="https://github.com/yanimohellebi26/hemicycle-12/blob/main/src/orchestrator/debate.py"><code>src/orchestrator/debate.py</code></a>, <a href="https://github.com/yanimohellebi26/hemicycle-12/blob/main/src/models/agent_response.py"><code>src/models/agent_response.py</code></a></p></li>
+        <li><h3>La clôture du tour</h3><p>Les douze réponses arrivent en parallèle (asyncio). L'analyse calcule convergence, entropie, polarisation et le graphe des citations ; la séance s'arrête au consensus ou au dernier tour prévu.</p><p class="code"><a href="https://github.com/yanimohellebi26/hemicycle-12/tree/main/src/analytics"><code>src/analytics/</code></a></p></li>
+      </ol>
+      <div class="json-card" id="json-card">
+        <h3 id="json-title">Une réponse réelle de la séance</h3>
+        <p class="note" id="json-note">Les champs qui servent aux mesures ; la réponse complète contient aussi le texte et les sources.</p>
+        <pre id="json-short" aria-label="Extrait de la réponse JSON"></pre>
+        <details class="fold"><summary>Voir la réponse JSON complète</summary><pre id="json-pre" aria-label="Réponse JSON complète"></pre></details>
+        <ul id="json-uses"></ul>
+      </div>
+    </div>
+
+    <h3 class="sub">Un modèle et un repli par commissaire</h3>
+    <p class="intro" style="margin-bottom:12px">Dans la configuration du projet, chaque commissaire a son modèle chez l'un des sept fournisseurs ; le repli est toujours chez un autre fournisseur, donc une panne ne fait taire personne. Deux séances sont publiées : l'une avec ces douze modèles, l'autre avec le même modèle pour tous, pour comparer les personas à modèle égal.</p>
+    <details class="fold phone" open><summary>Voir les douze modèles et leur repli</summary>
+    <div class="routing" id="routing">
+      <svg id="routing-svg" viewBox="0 0 900 560" role="img" aria-labelledby="routing-desc"><desc id="routing-desc">Les douze commissaires groupés par fournisseur principal, reliés par des traits pointillés à leur modèle de repli.</desc></svg>
+      <ul class="routing-list" id="routing-list"></ul>
+    </div>
+    <p class="note" id="routing-note" style="margin-top:10px"></p>
+    </details>
+
+    <details class="fold phone" open><summary>Documents, configurations et traçabilité</summary>
+    <dl class="facts-2">
+      <div><dt>Ancrage documentaire (RAG)</dt><dd>171 extraits recopiés mot pour mot de 18 documents publics (COR, Cour des comptes, Insee, RTE, CRE, Conseil constitutionnel, CEVIPOF, etc.), chacun avec sa page et son URL ; un script les retrouve dans les PDF d'origine. Ils sont indexés dans Qdrant. Plongements lexicaux par défaut ou <code>multilingual-e5-small</code>, reclassement Cohere facultatif. Les extraits arrivent numérotés dans le prompt et l'agent les cite dans <code>rag_citations</code> ; chaque citation est comparée aux extraits fournis, et son URL vient du corpus, jamais du modèle.</dd></div>
+      <div><dt>Quatre configurations</dt><dd>A : un seul modèle, douze personas. B : modèles hétérogènes. C : B avec le RAG. D : C avec deux agents affinés. Deux séances sont publiées, une en A et une en C ; seule la seconde cite des documents.</dd></div>
+      <div><dt>Traçabilité</dt><dd>Chaque passe écrit un manifeste : empreintes du code et de la population, modèle, hébergeur qui a réellement servi l'appel, jetons et coût. Les réponses manquantes sont gardées à part des bulletins valides.</dd></div>
+    </dl>
+    </details>
+  </div>
+</section>
+
+<section class="block alt" id="societe" aria-labelledby="t-societe">
+  <div class="wrap">
+    <h2 id="t-societe">Une société de 100 citoyens</h2>
+    <p class="intro">Le même moteur fait débattre 100 citoyens tirés du recensement INSEE, foyers compris, sur les quotas migratoires (L3). Les nœuds sont les citoyens, les traits relient les membres d'un même foyer (66 liens). Chacun lit des articles et d'autres citoyens selon trois réseaux : des inconnus seulement (témoin), son foyer sans le savoir, son foyer avec le lien écrit (« ta conjointe »).</p>
+    <div class="controls">
+      <div class="group"><span>Modèle</span><div class="seg" role="group" aria-label="Modèle" id="soc-model"></div></div>
+      <div class="group"><span>Réseau</span><div class="seg" role="group" aria-label="Réseau" id="soc-net"></div></div>
+      <div class="group"><span>Tour</span><div class="seg" role="group" aria-label="Tour" id="soc-round"></div></div>
+    </div>
+    <div class="soc-grid">
+      <div>
+        <div class="graph-box">
+          <svg id="soc-svg" viewBox="0 0 680 460" role="group" aria-label="Réseau des 100 citoyens et de leurs foyers"></svg>
+        </div>
+        <div class="legend">
+          <span class="pour"><i></i>pour</span>
+          <span class="contre"><i></i>contre</span>
+          <span class="abstention"><i></i>abstention</span>
+          <span><i style="background:var(--seat);box-shadow:inset 0 0 0 1px var(--axis)"></i>sans réponse</span>
+          <span><svg viewBox="0 0 22 10" width="22" height="10" aria-hidden="true"><path d="M1 5h20" stroke="currentColor" stroke-width="2.4"/></svg>proches du même avis</span>
+        </div>
+      </div>
+      <div class="soc-side" id="soc-side" aria-live="polite"></div>
+    </div>
   </div>
 </section>
 
@@ -602,14 +648,16 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 18px; }
   <div class="wrap">
     <h2 id="t-methode">Méthode et limites</h2>
     <p class="intro">Ce qui rend les chiffres lisibles, et ce qui les borne.</p>
+    <details class="fold phone" open><summary>Lire les six points de méthode</summary>
     <dl class="method">
       <div><dt>Des profils écrits sans LLM</dt><dd>Les citoyens viennent du fichier détail du recensement INSEE 2022, foyers entiers compris, et sont mis en texte par des gabarits fixes. Un LLM qui rédigerait les biographies y glisserait ses propres stéréotypes.</dd></div>
       <div><dt>Des références humaines</dt><dd>Chaque mesure est comparée au sondage le plus proche (Elabe, Fondation Jean-Jaurès), à l'abstention INSEE et au Baromètre d'opinion de la DREES 2025. Moyenner plusieurs modèles ne corrige pas un biais qu'ils partagent : seules des données humaines le mesurent.</dd></div>
       <div><dt>Le conditionnement, par étapes</dt><dd>Profil seul, puis vote de 2022, parts de l'électorat, opinions tirées selon les sondages, et un contrôle qui retire l'opinion voisine du sujet. C'est ce contrôle qui montre que le modèle impute.</dd></div>
       <div><dt>L'hébergeur fait partie du protocole</dt><dd>À poids identiques, changer d'hébergeur peut changer le vote ; à température 0, DeepInfra ne donne que 87 % de votes identiques d'un tirage à l'autre. L'hébergeur est donc figé et rapporté pour chaque passe.</dd></div>
       <div><dt>Des pilotes, pas encore des preuves</dt><dd>Température 0,7, un tirage par modèle et par condition, deux pour les effets fins (Gemini 3.1 Pro, mistral-large), 100 citoyens. Avant tout débat, 25 à 45 % des votes individuels changent d'un tirage à l'autre chez trois modèles ouverts ; le total ne bouge que de 0 à 8 points. On compare donc des totaux, jamais des citoyens isolés.</dd></div>
-      <div><dt>Budget et coût</dt><dd>Environ 90 $ pour 105 passes, avec un plafond par passe. La séance à un seul modèle a coûté environ un centime, celle à douze modèles 0,15 $ ; le site les rejoue sans aucun appel de modèle.</dd></div>
+      <div><dt>Budget et coût</dt><dd>Environ 90 $ pour 105 passes, avec un plafond par passe. La séance à un seul modèle a coûté environ un centime, celle à douze modèles 0,15 $ ; le site les rejoue sans aucun appel de modèle. Une séance en direct coûte environ 0,05 $.</dd></div>
     </dl>
+    </details>
   </div>
 </section>
 
@@ -617,6 +665,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 18px; }
   <div class="wrap">
     <h2 id="t-archi">Architecture</h2>
     <p class="intro">Un seul moteur de délibération sert la commission et les citoyens simulés. Chaque boîte renvoie à son code.</p>
+    <details class="fold phone" open><summary>Voir les deux chaînes, boîte par boîte</summary>
     <div class="lanes">
       <div class="lane">
         <h3>La commission</h3>
@@ -640,14 +689,17 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 18px; }
         </ol>
       </div>
     </div>
+    </details>
+    <details class="fold phone" open><summary>Pile, tests et licences</summary>
     <dl class="stack">
       <div><dt>Pile</dt><dd>Python 3.12, asyncio, LiteLLM, Pydantic, FastAPI, SQLAlchemy asynchrone, PostgreSQL, Qdrant, NetworkX, NumPy, D3.js.</dd></div>
-      <div><dt>Tests et intégration continue</dt><dd>259 tests pytest, tous sans clé d'API (routeur simulé) ; GitHub Actions avec ruff, PostgreSQL et un environnement figé par <code>uv.lock</code>.</dd></div>
-      <div><dt>Ce site</dt><dd>Statique, reconstruit par Vercel à chaque push sur <code>main</code> par un script en bibliothèque standard. Les séances sont rejouées depuis leur enregistrement : aucune clé, aucun appel de modèle.</dd></div>
+      <div><dt>Tests et intégration continue</dt><dd>273 tests pytest, tous sans clé d'API (routeur simulé) ; GitHub Actions avec ruff, PostgreSQL et un environnement figé par <code>uv.lock</code>.</dd></div>
+      <div><dt>Ce site</dt><dd>Des pages statiques et une fonction Python, reconstruites par Vercel à chaque push sur <code>main</code>. Deux séances sont rejouées depuis leur enregistrement. La séance en direct appelle Gemini côté serveur, avec le même orchestrateur, le même contrat JSON et les mêmes mesures ; les lancements sont limités par visiteur et par jour.</dd></div>
       <div><dt>Licences</dt><dd>Code sous licence MIT. Données INSEE et DREES sous Licence Ouverte 2.0. Polices Spectral et Source Sans 3 sous licence SIL OFL.</dd></div>
     </dl>
+    </details>
     <h3 style="margin-top:36px">Lancer une séance en local</h3>
-    <pre class="run"><code>uv sync
+    <pre class="run" tabindex="0" role="region" aria-label="Commandes pour lancer une séance en local"><code>uv sync
 cp .env.example .env    # clés des fournisseurs
 uv run python scripts/serve.py --modele openrouter/qwen/qwen3-235b-a22b-2507 --hebergeur deepinfra
 # http://127.0.0.1:8000 : séance en direct ; /projet : tableau de bord</code></pre>
@@ -741,13 +793,22 @@ const SESSION = SESSIONS[new URLSearchParams(location.search).get("seance")] ? n
 // « openrouter/z-ai/glm-4.7 » -> « glm-4.7 »
 const modelName = m => m.split("/").at(-1);
 let S = null;   // séance enregistrée
+// Projets de loi (config/topics.yaml, accents ajoutés ; tests/test_live.py compare les deux).
+const BILLS = {
+  L1: ["Retraite à 60 ans", "Faut-il adopter la loi abrogeant la retraite à 64 ans pour rétablir l'âge légal à 60 ans (37,5 annuités), financée par une hausse de 2 points des cotisations patronales et la soumission des dividendes aux cotisations sociales ?"],
+  L2: ["Quatorze réacteurs nucléaires EPR2", "Faut-il adopter la loi de souveraineté énergétique lançant 14 réacteurs EPR2, instaurant un tarif réglementé de l'électricité indexé sur les coûts complets d'EDF hors marché européen et imposant un moratoire sur l'éolien ?"],
+  L3: ["Quotas migratoires votés par le Parlement", "Faut-il adopter le projet de loi instaurant des quotas migratoires annuels votés par le Parlement, conditionnant les prestations sociales non contributives à 5 ans de résidence régulière et restreignant le droit du sol ?"],
+  L4: ["Impôt sur la fortune climatique", "Faut-il adopter la loi de finances créant un Impôt sur la Fortune Climatique (2% à 3% au-delà de 5 millions d'euros de patrimoine) et supprimant les niches fiscales fossiles pour financer 30 milliards d'euros par an de rénovation thermique et d'usines vertes ?"],
+  L5: ["Référendum citoyen et fin du 49.3", "Faut-il adopter la loi constitutionnelle instaurant le Référendum d'Initiative Citoyenne (RIC législatif et abrogatoire des 500 000 signatures), la proportionnelle intégrale aux élections législatives et la suppression de l'article 49 alinéa 3 ?"],
+};
 const R = () => S.rounds;
+
+const billName = id => BILLS[id][0][0].toLowerCase() + BILLS[id][0].slice(1);
 
 async function main() {
   const data = await (await fetch(SESSIONS[SESSION].file)).json();
   $("#session-seg").append(...Object.entries(SESSIONS).map(([k, s]) =>
     el("a", { href: `?seance=${k}#seance`, "aria-current": k === SESSION ? "page" : null, text: s.label })));
-  $("#full-replay").href = `seance.html?seance=${SESSION}`;
   const rounds = data.messages.filter(m => m.type === "round");
   S = { data, rounds, byRound: rounds.map(m => new Map(m.round.responses.map(r => [r.agent_id, r]))) };
   const day = new Date(data.enregistre_le).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
@@ -755,10 +816,13 @@ async function main() {
   const total = rounds.reduce((a, m) => a + m.round.responses.length + (m.round.failures || []).length, 0);
   const minutes = Math.floor(data.duree_s / 60), secs = Math.round(data.duree_s % 60);
   $("#kf-valid").textContent = `${valid} sur ${total}`;
-  $("#hemi-caption").textContent = `Séance réelle enregistrée le ${day}, configuration ${data.configuration}. ` +
+  S.day = day;
+  S.title = [el("b", { text: "Séance enregistrée" }), `, ${data.sujet} : ${billName(data.sujet)}`];
+  S.caption = [`Séance réelle enregistrée le ${day}, configuration ${data.configuration}. ` +
     (data.modele ? "Un seul modèle joue les douze commissaires, sans document : Qwen3-235B, servi par DeepInfra. "
       : "Chaque commissaire a son propre modèle, chez sept fournisseurs, et reçoit des extraits de documents publics. ") +
-    `${valid} réponses valides sur ${total}, ${minutes} min ${String(secs).padStart(2, "0")} s de délibération.`;
+    `${valid} réponses valides sur ${total}, ${minutes} min ${String(secs).padStart(2, "0")} s de délibération. `,
+    el("a", { href: `seance.html?seance=${SESSION}`, text: "Lire la séance complète" })];
   initHemicycle();
   initGraph();
   initRounds();
@@ -768,15 +832,20 @@ async function main() {
 // ---------------------------------------------------------------------------------------
 // L'hémicycle
 // ---------------------------------------------------------------------------------------
-const H = { cx: 360, cy: 372, R: 268, r: 21, pos: new Map(), round: 0, sel: null, token: 0, w: 0, compact: false };
+const H = { cx: 360, cy: 372, R: 268, r: 21, pos: new Map(), round: 0, sel: null, token: 0, w: 0, compact: false, src: null };
+// Séance montrée par l'hémicycle : l'enregistrement, ou la séance en direct.
+const HR = () => H.src.rounds;
 function initHemicycle() {
+  H.src = S;
+  $("#hemi-title").replaceChildren(...S.title);
+  $("#hemi-caption").replaceChildren(...S.caption);
   $("#seat-key").append(...Object.keys(PEOPLE).map(Number).map(id => el("li", {}, el("b", { text: id }), PEOPLE[id][1])));
   layoutHemicycle();
   const seg = $("#round-seg");
-  R().forEach((m, i) => seg.append(el("button", { type: "button", "aria-pressed": "false", "data-r": i,
+  HR().forEach((m, i) => seg.append(el("button", { type: "button", "aria-pressed": "false", "data-r": i,
     onclick: () => { stopPlay(); showRound(i); }, text: `Tour ${m.round_num}` })));
   $("#replay").addEventListener("click", () => play());
-  if (reduced) showRound(R().length - 1); else play();
+  if (reduced) showRound(HR().length - 1); else play();
 }
 // Géométrie à la taille réelle du conteneur : le texte garde sa taille sur téléphone.
 function layoutHemicycle() {
@@ -809,10 +878,10 @@ function layoutHemicycle() {
   seats.append("circle").attr("class", "seat").attr("r", H.r).style("fill", css("--seat"));
   seats.append("text").attr("class", "seat-num").attr("text-anchor", "middle").attr("y", 5).style("fill", css("--ink-2")).text(id => id);
   seats.each(function (id) { bindTip(this, () => {
-    const r = S.byRound[H.round].get(id);
-    return [PEOPLE[id][2], r ? `Tour ${H.round} : ${r.vote}, conviction ${r.conviction_score}/10` : "pas de réponse à ce tour"];
+    const r = H.src.byRound[H.round].get(id);
+    return [PEOPLE[id][2], r ? `${H.src.live ? "" : `Tour ${H.round} : `}${r.vote}, conviction ${r.conviction_score}/10` : H.src.live ? "pas encore de vote" : "pas de réponse à ce tour"];
   }); });
-  svg.append("text").attr("class", "bowl-note").attr("x", H.cx).attr("y", H.cy - (H.compact ? 18 : 30)).attr("text-anchor", "middle").attr("id", "bowl-note");
+  svg.append("text").attr("class", "bowl-note").attr("text-anchor", "middle").attr("id", "bowl-note");
 }
 addEventListener("resize", () => {
   if (!S) return;
@@ -837,36 +906,44 @@ function drawEdges(i, animate) {
   g.selectAll("*").remove();
   arrowMarker(g.append("defs"), "hm-arrow", css("--edge"));
   const links = [];
-  for (const r of R()[i].round.responses) for (const t of r.target_agents || []) if (t !== r.agent_id) links.push([r.agent_id, t]);
+  for (const r of HR()[i].round.responses) for (const t of r.target_agents || []) if (t !== r.agent_id) links.push([r.agent_id, t]);
   const paths = g.selectAll("path.edge").data(links).join("path").attr("class", "edge").attr("d", ([a, b]) => edgePath(a, b)).attr("marker-end", "url(#hm-arrow)");
   if (animate) paths.each(function () { const L = this.getTotalLength();
     d3.select(this).attr("stroke-dasharray", `${L} ${L}`).attr("stroke-dashoffset", L).transition().duration(650).attr("stroke-dashoffset", 0)
       .on("end", function () { d3.select(this).attr("stroke-dasharray", null); }); });
-  $("#bowl-note").textContent = links.length ? `${links.length} réactions au tour ${R()[i].round_num}` : "Au premier tour, chacun parle sans avoir entendu les autres";
+  if (H.src.live) liveNote();
+  else bowlNote(links.length ? [`${links.length} réactions au tour ${HR()[i].round_num}`] : ["Au premier tour, chacun parle", "sans avoir entendu les autres"]);
   highlightEdges(H.sel);
+}
+// Au creux de l'hémicycle, en lignes courtes : elles tiennent entre les sièges 1 et 6 sur téléphone.
+function bowlNote(lines) {
+  const y = H.cy - 10 - (lines.length - 1) * 18;
+  d3.select("#bowl-note").selectAll("tspan").data(lines).join("tspan").attr("x", H.cx).attr("y", (d, k) => y + k * 18).text(d => d);
 }
 function highlightEdges(id) {
   d3.select("#hemi-edges").selectAll("path.edge").classed("on", d => id != null && (d[0] === id || d[1] === id))
     .classed("off", d => id != null && d[0] !== id && d[1] !== id);
 }
 function setTally(i) {
-  const v = R()[i].metrics.rounds.at(-1).votes;
-  const part = k => el("span", { class: k }, el("i"), `${v[k] || 0} ${k}`);
-  $("#tally").replaceChildren(part("pour"), part("contre"), part("abstention"), el("span", { class: "of", text: `au tour ${R()[i].round_num}` }));
+  const v = {};
+  for (const r of H.src.byRound[i].values()) v[r.vote] = (v[r.vote] || 0) + 1;
+  const part = k => el("span", { class: k }, el("i"), `${v[k] || 0} ${k}${k === "abstention" && v[k] > 1 ? "s" : ""}`);
+  $("#tally").replaceChildren(part("pour"), part("contre"), part("abstention"), el("span", { class: "of", text: H.src.live ? `${H.src.byRound[i].size} sur 12 ont voté` : `au tour ${HR()[i].round_num}` }));
   document.querySelectorAll("#round-seg button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.r === i)));
 }
 function markTop(i) {
-  const top = R()[i].metrics.most_influential_agent;
-  d3.select("#hemi").selectAll("circle.seat").classed("top", function () { return i > 0 && this.parentNode.__data__ === top; })
-    .classed("sel", function () { return this.parentNode.__data__ === H.sel; });
+  const top = HR()[i].metrics?.most_influential_agent;
+  d3.select("#hemi").selectAll("circle.seat").classed("top", function () { return (i > 0 || H.src.live) && this.parentNode.__data__ === top; })
+    .classed("sel", function () { return this.parentNode.__data__ === H.sel; })
+    .classed("speaking", function () { return this.parentNode.__data__ === H.src.speaking; });
 }
 function showRound(i) {
   H.round = i;
-  for (const id of SEATS) paintSeat(id, S.byRound[i].get(id)?.vote);
+  for (const id of SEATS) paintSeat(id, H.src.byRound[i].get(id)?.vote);
   drawEdges(i, false);
   setTally(i);
   markTop(i);
-  readout(H.sel ?? (i > 0 ? R()[i].metrics.most_influential_agent : SEATS[0]), i);
+  readout(H.sel ?? (H.src.live ? H.src.focus : i > 0 ? HR()[i].metrics.most_influential_agent : SEATS[0]), i);
 }
 function selectSeat(id) {
   H.sel = H.sel === id ? null : id;
@@ -875,13 +952,19 @@ function selectSeat(id) {
   readout(id, H.round);
 }
 function readout(id, i) {
-  const r = S.byRound[i].get(id);
+  const r = H.src.byRound[i].get(id);
   const box = $("#readout");
-  if (!r) { box.replaceChildren(el("p", { text: `n° ${id} ${PEOPLE[id][0]} : réponse manquante au tour ${R()[i].round_num}.` })); return; }
-  const top = i > 0 && R()[i].metrics.most_influential_agent === id;
+  if (H.src.live) {
+    if (id == null) return;
+    const wait = id === H.src.speaking ? "a la parole…" : H.src.missing.has(id) ? "n'a pas rendu de réponse valide." : "n'a pas encore parlé.";
+    box.replaceChildren(...(r ? speech(r, false) : [el("p", { text: `n° ${id} ${PEOPLE[id][0]} ${wait}` })]));
+    return;
+  }
+  if (!r) { box.replaceChildren(el("p", { text: `n° ${id} ${PEOPLE[id][0]} : réponse manquante au tour ${HR()[i].round_num}.` })); return; }
+  const top = i > 0 && HR()[i].metrics.most_influential_agent === id;
   box.replaceChildren(
     el("div", { class: "who" }, `n° ${id} ${PEOPLE[id][0]}`, chip(r.vote, `${r.vote} ${r.conviction_score}/10`),
-      el("span", { class: "meta", text: `tour ${R()[i].round_num}` + (top ? ", le plus cité de la séance jusqu'ici" : "") +
+      el("span", { class: "meta", text: `tour ${HR()[i].round_num}` + (top ? ", le plus cité de la séance jusqu'ici" : "") +
         ((r.target_agents || []).length ? `, réagit à ${r.target_agents.map(t => PEOPLE[t][0]).join(" et ")}` : "") })),
     el("p", { text: r.position }));
 }
@@ -890,13 +973,13 @@ async function play() {
   H.sel = null;
   for (const id of SEATS) paintSeat(id, null);
   d3.select("#hemi-edges").selectAll("*").remove();
-  for (let i = 0; i < R().length; i++) {
+  for (let i = 0; i < HR().length; i++) {
     H.round = i;
     document.querySelectorAll("#round-seg button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.r === i)));
     if (i > 0) { drawEdges(i, true); await sleep(700); if (token !== H.token) return; }
     else drawEdges(0, false);
     for (const id of SEATS) {
-      paintSeat(id, S.byRound[i].get(id)?.vote);
+      paintSeat(id, H.src.byRound[i].get(id)?.vote);
       readout(id, i);
       await sleep(i === 0 ? 260 : 150);
       if (token !== H.token) return;
@@ -906,7 +989,138 @@ async function play() {
     await sleep(900);
     if (token !== H.token) return;
   }
-  showRound(R().length - 1);
+  showRound(HR().length - 1);
+}
+
+// ---------------------------------------------------------------------------------------
+// La séance en direct (/api/direct) : un JSON par ligne, affiché dès qu'il arrive
+// ---------------------------------------------------------------------------------------
+const LIVE = { ctl: null, url: "api/direct", silence: 28000 };
+class LiveError extends Error {}
+const chosenBill = () => $("#agenda input:checked").value;
+function showBill() { $("#bill-q").textContent = BILLS[chosenBill()][1]; }
+function initLive() {
+  for (const [id, [title]] of Object.entries(BILLS)) {
+    $("#agenda").append(el("label", {}, el("input", { type: "radio", name: "sujet", value: id, checked: id === "L2" ? "" : null, onchange: showBill }), el("span", { text: title })));
+  }
+  showBill();
+  $("#live").addEventListener("submit", e => { e.preventDefault(); runLive(chosenBill()); });
+  $("#live-stop").addEventListener("click", () => { if (LIVE.ctl) LIVE.ctl.abort("arrêt"); else leaveLive(); });
+  // Serveur sans clé, ou site servi sans la fonction : pas de bouton qui ne mènerait à rien.
+  fetch(LIVE.url).then(r => r.ok ? r.json() : { disponible: false }).catch(() => ({ disponible: false }))
+    .then(({ disponible }) => { if (!disponible && !LIVE.ctl && !H.src?.live && $("#live-msg").hidden) { $("#live").hidden = true; $("#live-closed").hidden = false; } });
+}
+function liveNote() {
+  const s = H.src, n = [...s.byRound[0].values()].reduce((a, r) => a + r.target_agents.length, 0);
+  bowlNote(s.speaking ? [`n° ${s.speaking} ${PEOPLE[s.speaking][0]}`, "a la parole"]
+    : s.done ? [`${n} réaction${n > 1 ? "s" : ""}`, "entre commissaires"] : s.byRound[0].size ? [] : ["Ouverture de la séance"]);
+}
+// Une prise de parole : nom, vote, à qui elle répond, texte (et arguments).
+function speech(r, full) {
+  return [el("div", { class: "who" }, `n° ${r.agent_id} ${PEOPLE[r.agent_id][0]}`, chip(r.vote, `${r.vote} ${r.conviction_score}/10`),
+      r.target_agents.length ? el("span", { class: "meta", text: `réagit à ${r.target_agents.map(t => PEOPLE[t][0]).join(" et ")}` }) : null),
+    el("p", { text: r.position }),
+    ...(full && r.arguments.length ? [el("ul", {}, r.arguments.map(annotate))] : [])];
+}
+function setLiveUi(on, running) {
+  $("#replay-ctl").hidden = $("#session-seg").hidden = on;
+  $("#live-ctl").hidden = !on;
+  $("#live-stop").textContent = running ? "Arrêter" : "Voir la séance enregistrée";
+  $("#agenda").disabled = $("#live-go").disabled = running;
+  $("#live-go").textContent = running ? "Séance en cours" : "Lancer la séance en direct";
+}
+function leaveLive() {
+  H.src = S;
+  H.sel = null;
+  $("#live-out").hidden = true;
+  $("#tally").replaceChildren();
+  setLiveUi(false, false);
+  $("#hemi-title").replaceChildren(...S.title);
+  $("#hemi-caption").replaceChildren(...S.caption);
+  markTop(0);
+  if (reduced) showRound(HR().length - 1); else play();
+}
+async function runLive(bill) {
+  if (LIVE.ctl || !S) return;
+  const ctl = LIVE.ctl = new AbortController();
+  stopPlay();
+  const src = { live: true, rounds: [{ round_num: 0, round: { responses: [], failures: [] }, metrics: null }], byRound: [new Map()],
+    missing: new Set(), speaking: null, focus: null, done: false };
+  H.src = src; H.sel = null; H.round = 0;
+  $("#live-msg").hidden = $("#live-out").hidden = true;
+  $("#hemi-title").replaceChildren(el("b", { text: "En direct, un seul modèle" }), `, ${bill} : ${billName(bill)}`);
+  $("#hemi-caption").textContent = "Textes écrits par un modèle de langage : ils n'engagent aucun des partis ni des institutions cités.";
+  setLiveUi(true, true);
+  showRound(0);
+  $("#readout").replaceChildren(el("p", { text: "L'ordre de parole est tiré au sort. Chacun lit ceux qui ont parlé avant lui." }));
+  if (innerWidth <= 980) $("#hemi-fig").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+  let timer = 0;
+  const alive = () => { clearTimeout(timer); timer = setTimeout(() => ctl.abort("silence"), LIVE.silence); };
+  try {
+    alive();
+    const res = await fetch(LIVE.url, { method: "POST", signal: ctl.signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sujet: bill }) });
+    if (!res.ok) throw new LiveError((await res.json().catch(() => ({}))).message);
+    const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+    let rest = "";
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      alive();
+      const lines = (rest + value).split("\n");
+      rest = lines.pop();
+      for (const line of lines) if (line) onLive(src, JSON.parse(line));
+    }
+    if (!src.done) throw new LiveError();
+    setLiveUi(true, false);
+  } catch (err) {
+    if (ctl.signal.reason !== "arrêt") {
+      const why = err instanceof LiveError && err.message ? err.message : "La séance en direct n'a pas pu aller au bout.";
+      $("#live-msg").textContent = `${why} Voici à la place la séance enregistrée le ${S.day}, sur le texte « ${BILLS[S.data.sujet][0]} ».`;
+      $("#live-msg").hidden = false;
+      ctl.abort("fin");
+    }
+    leaveLive();
+  } finally {
+    clearTimeout(timer);
+    LIVE.ctl = null;
+  }
+}
+function onLive(src, e) {
+  const spoken = src.byRound[0];
+  if (e.type === "erreur") throw new LiveError(e.message);
+  if (e.type === "ouverture") {
+    src.model = e.modele;
+    $("#hemi-title b").textContent = `En direct, un seul modèle (${e.modele})`;
+  } else if (e.type === "parole") {
+    src.speaking = e.agent_id;
+    src.focus ??= e.agent_id;   // ensuite, la dernière intervention reste lisible pendant l'attente
+  } else if (e.type === "absence") {
+    src.speaking = null;
+    src.missing.add(e.agent_id);
+  } else if (e.type === "reponse") {
+    const r = e.reponse;
+    src.speaking = null;
+    src.focus = r.agent_id;
+    spoken.set(r.agent_id, r);
+    src.rounds[0].round.responses.push(r);
+  } else if (e.type === "cloture") {
+    src.speaking = null;
+    src.done = true;
+    src.rounds[0].metrics = e.mesures;
+    liveResult(src, e);
+  }
+  showRound(0);
+}
+function liveResult(src, e) {
+  const m = e.mesures.rounds[0], n = m.observed_responses, top = e.mesures.most_influential_agent;
+  const cited = Math.round(e.mesures.centrality[top]?.in_citations || 0);
+  const fact = (k, v) => el("div", {}, el("dt", { text: k }), el("dd", { text: v }));
+  $("#live-out").replaceChildren(
+    el("dl", {}, fact("Camp le plus nombreux", `${Math.round(m.consensus * n)} sur ${n}`), fact("Polarisation (0 à 1)", fr(m.polarization)),
+      fact("Conviction moyenne", `${fr(m.mean_conviction, 1)} sur 10`), fact("Le plus influent", cited ? `${PEOPLE[top][0]}` : "personne")),
+    el("p", { class: "note", style: "margin:0 0 6px", text: `Séance de ${Math.round(e.t)} s, ${fr(e.cout_usd, 3)} $ d'appels à ${src.model}. Un seul tour et un seul tirage : relancer la séance peut changer des votes. Le plus influent a le plus fort PageRank du graphe des réactions.` }),
+    el("details", {}, el("summary", { text: `Lire les ${n} interventions` }), src.rounds[0].round.responses.map(r => el("div", { class: "speech" }, speech(r, true)))));
+  $("#live-out").hidden = false;
 }
 
 // ---------------------------------------------------------------------------------------
@@ -1057,8 +1271,9 @@ function renderPanel() {
       el("dt", { text: "Réagit à" }), el("dd", { text: names(targets) }),
       el("dt", { text: "Groupe (Louvain)" }), el("dd", { text: group.filter(x => x !== id).map(x => PEOPLE[x][0]).join(", ") || "seul" })),
     el("blockquote", { text: r ? r.position : "Réponse manquante à ce tour : le modèle n'a pas respecté le contrat JSON, même après une relance." }),
-    (r?.arguments || []).length ? el("ul", {}, r.arguments.map(annotate)) : null,
-    ...citations(r));
+    (r?.arguments || []).length ? el("details", { class: "fold", open: G.more ? "" : null, ontoggle: e => { G.more = e.target.open; } },
+      el("summary", { text: (r.rag_citations || []).length ? "Arguments et documents cités" : "Arguments" }),
+      el("ul", {}, r.arguments.map(annotate)), citations(r)) : "");
 }
 function renderGraphTable() {
   const i = G.upto, m = R()[i].metrics;
@@ -1087,7 +1302,7 @@ function initRounds() {
       `Le débat durcit les positions au lieu de les rapprocher : la conviction moyenne passe de ${fr(conv[0], 1)} à ${fr(conv[last], 1)} sur 10.`;
 
   const t = $("#vote-matrix");
-  t.append(el("thead", {}, el("tr", {}, el("th"), R().map(m => el("th", { class: "col", text: `Tour ${m.round_num}` })))));
+  t.append(el("thead", {}, el("tr", {}, el("th", { class: "row", text: "Commissaire" }), R().map(m => el("th", { class: "col", text: `Tour ${m.round_num}` })))));
   const tb = el("tbody");
   for (const id of SEATS) {
     tb.append(el("tr", {}, el("th", { class: "row" }, el("span", { class: "n", text: id }), PEOPLE[id][0]),
@@ -1152,13 +1367,8 @@ function lineChart(container, labels, values, { dom, label, fmt, ref, refLabel, 
 // ---------------------------------------------------------------------------------------
 // Le moteur : une réponse réelle, et le routage modèle / repli
 // ---------------------------------------------------------------------------------------
-function initJson() {
-  const last = R().length - 1, id = R()[last].metrics.most_influential_agent;
-  const r = S.byRound[last].get(id);
-  $("#json-title").textContent = `Une réponse réelle : n° ${id} ${PEOPLE[id][0].toLowerCase()}, tour ${R()[last].round_num}`;
-  const HOT = new Set(["target_agents", "conviction_score", "vote", "position_changed"]);
-  const pre = $("#json-pre");
-  const text = JSON.stringify(r, null, 2);
+const HOT = new Set(["target_agents", "conviction_score", "vote", "position_changed"]);
+function printJson(pre, text) {
   // Coloration minimale : clés et valeurs, sans interpréter le texte du modèle comme du HTML.
   for (const line of text.split("\n")) {
     const m = line.match(/^(\s*)"([^"]+)": (.*)$/);
@@ -1167,6 +1377,14 @@ function initJson() {
         el("span", { class: /^[\d\-tfn[]/.test(m[3]) ? "n" : "s", text: m[3] }), "\n");
     } else pre.append(el("span", { class: "s", text: line }), "\n");
   }
+}
+function initJson() {
+  const last = R().length - 1, id = R()[last].metrics.most_influential_agent;
+  const r = S.byRound[last].get(id);
+  $("#json-title").textContent = `Une réponse réelle : n° ${id} ${PEOPLE[id][0].toLowerCase()}, tour ${R()[last].round_num}`;
+  const { agent_id, round, vote, conviction_score, target_agents, position_changed } = r;
+  printJson($("#json-short"), JSON.stringify({ agent_id, round, vote, conviction_score, target_agents, position_changed }, null, 2).replace(/\[\s+([\d,\s]*?)\s+\]/, (m, x) => `[${x.replace(/\s+/g, " ")}]`));
+  printJson($("#json-pre"), JSON.stringify(r, null, 2));
   $("#json-uses").replaceChildren(
     el("li", {}, el("b", { text: "target_agents" }), ` : ${r.target_agents.map(t => `n° ${t}`).join(" et ")}, soit ${r.target_agents.length} flèches du graphe des réactions.`),
     el("li", {}, el("b", { text: "conviction_score" }), " : avec le vote, l'opinion signée des mesures de convergence et de polarisation ; seule, la donnée de l'entropie."),
@@ -1473,13 +1691,24 @@ function initFindings() {
   $("#qmap").setAttribute("role", "group");
 }
 
+// Sur téléphone, les blocs de détail se ferment ; ils s'ouvrent au toucher ou au clavier.
+function foldForPhone() {
+  const phone = matchMedia("(max-width: 700px)");
+  const set = () => document.querySelectorAll(".fold.phone").forEach(d => { d.open = !phone.matches; });
+  set();
+  phone.addEventListener("change", set);
+}
+
 addEventListener("DOMContentLoaded", () => {
   if (!window.d3) {
+    foldForPhone();
     $("#readout").replaceChildren(el("p", { text: "La bibliothèque D3 n'a pas pu être chargée : les figures ne s'affichent pas. Le texte de la page reste lisible." }));
     return;
   }
+  initLive();
   initFindings();
   initRouting();
+  foldForPhone();   // après les figures, dessinées à la largeur réelle
   main().catch(err => {
     console.error(err);
     $("#readout").replaceChildren(el("p", { text: `La séance enregistrée n'a pas pu être chargée (${SESSIONS[SESSION].file}). Les autres sections restent lisibles.` }));
