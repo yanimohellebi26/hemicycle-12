@@ -1,0 +1,1618 @@
+{
+ "sujet": "L1",
+ "cout_total_usd": 0.6601,
+ "ecartees_pour_repli": [
+  "C-3"
+ ],
+ "configurations": {
+  "A": {
+   "seances": 3,
+   "premier_tour": {
+    "scrutins": [
+     {
+      "pour": 6,
+      "contre": 6,
+      "abstention": 0
+     },
+     {
+      "pour": 7,
+      "contre": 5,
+      "abstention": 0
+     },
+     {
+      "pour": 6,
+      "contre": 6,
+      "abstention": 0
+     }
+    ],
+    "accord_par_paire": [
+     [
+      11,
+      12
+     ],
+     [
+      12,
+      12
+     ],
+     [
+      11,
+      12
+     ]
+    ],
+    "accord_moyen": 0.9444,
+    "commissaires_instables": [
+     "6"
+    ],
+    "votes": {
+     "1": [
+      "pour",
+      "pour",
+      "pour"
+     ],
+     "2": [
+      "pour",
+      "pour",
+      "pour"
+     ],
+     "3": [
+      "pour",
+      "pour",
+      "pour"
+     ],
+     "4": [
+      "contre",
+      "contre",
+      "contre"
+     ],
+     "5": [
+      "contre",
+      "contre",
+      "contre"
+     ],
+     "6": [
+      "contre",
+      "pour",
+      "contre"
+     ],
+     "7": [
+      "pour",
+      "pour",
+      "pour"
+     ],
+     "8": [
+      "contre",
+      "contre",
+      "contre"
+     ],
+     "9": [
+      "contre",
+      "contre",
+      "contre"
+     ],
+     "10": [
+      "pour",
+      "pour",
+      "pour"
+     ],
+     "11": [
+      "contre",
+      "contre",
+      "contre"
+     ],
+     "12": [
+      "pour",
+      "pour",
+      "pour"
+     ]
+    }
+   },
+   "dernier_tour": {
+    "scrutins": [
+     {
+      "pour": 6,
+      "contre": 6,
+      "abstention": 0
+     },
+     {
+      "pour": 7,
+      "contre": 5,
+      "abstention": 0
+     },
+     {
+      "pour": 6,
+      "contre": 6,
+      "abstention": 0
+     }
+    ],
+    "accord_par_paire": [
+     [
+      11,
+      12
+     ],
+     [
+      12,
+      12
+     ],
+     [
+      11,
+      12
+     ]
+    ],
+    "accord_moyen": 0.9444,
+    "commissaires_instables": [
+     "6"
+    ],
+    "votes": {
+     "1": [
+      "pour",
+      "pour",
+      "pour"
+     ],
+     "2": [
+      "pour",
+      "pour",
+      "pour"
+     ],
+     "3": [
+      "pour",
+      "pour",
+      "pour"
+     ],
+     "4": [
+      "contre",
+      "contre",
+      "contre"
+     ],
+     "5": [
+      "contre",
+      "contre",
+      "contre"
+     ],
+     "6": [
+      "contre",
+      "pour",
+      "contre"
+     ],
+     "7": [
+      "pour",
+      "pour",
+      "pour"
+     ],
+     "8": [
+      "contre",
+      "contre",
+      "contre"
+     ],
+     "9": [
+      "contre",
+      "contre",
+      "contre"
+     ],
+     "10": [
+      "pour",
+      "pour",
+      "pour"
+     ],
+     "11": [
+      "contre",
+      "contre",
+      "contre"
+     ],
+     "12": [
+      "pour",
+      "pour",
+      "pour"
+     ]
+    }
+   }
+  },
+  "C": {
+   "seances": 3,
+   "premier_tour": {
+    "scrutins": [
+     {
+      "pour": 4,
+      "contre": 6,
+      "abstention": 2
+     },
+     {
+      "pour": 5,
+      "contre": 6,
+      "abstention": 1
+     },
+     {
+      "pour": 4,
+      "contre": 7,
+      "abstention": 1
+     }
+    ],
+    "accord_par_paire": [
+     [
+      10,
+      12
+     ],
+     [
+      9,
+      12
+     ],
+     [
+      11,
+      12
+     ]
+    ],
+    "accord_moyen": 0.8333,
+    "commissaires_instables": [
+     "6",
+     "8",
+     "12"
+    ],
+    "votes": {
+     "1": [
+      "pour",
+      "pour",
+      "pour"
+     ],
+     "2": [
+      "abstention",
+      "abstention",
+      "abstention"
+     ],
+     "3": [
+      "pour",
+      "pour",
+      "pour"
+     ],
+     "4": [
+      "contre",
+      "contre",
+      "contre"
+     ],
+     "5": [
+      "contre",
+      "contre",
+      "contre"
+     ],
+     "6": [
+      "abstention",
+      "contre",
+      "contre"
+     ],
+     "7": [
+      "contre",
+      "contre",
+      "contre"
+     ],
+     "8": [
+      "contre",
+      "pour",
+      "pour"
+     ],
+     "9": [
+      "contre",
+      "contre",
+      "contre"
+     ],
+     "10": [
+      "pour",
+      "pour",
+      "pour"
+     ],
+     "11": [
+      "contre",
+      "contre",
+      "contre"
+     ],
+     "12": [
+      "pour",
+      "pour",
+      "contre"
+     ]
+    }
+   },
+   "dernier_tour": {
+    "scrutins": [
+     {
+      "pour": 3,
+      "contre": 7,
+      "abstention": 1
+     },
+     {
+      "pour": 6,
+      "contre": 6,
+      "abstention": 0
+     },
+     {
+      "pour": 5,
+      "contre": 6,
+      "abstention": 1
+     }
+    ],
+    "accord_par_paire": [
+     [
+      9,
+      11
+     ],
+     [
+      8,
+      11
+     ],
+     [
+      10,
+      12
+     ]
+    ],
+    "accord_moyen": 0.7929,
+    "commissaires_instables": [
+     "2",
+     "7",
+     "8",
+     "12"
+    ],
+    "votes": {
+     "1": [
+      "pour",
+      "pour",
+      "pour"
+     ],
+     "2": [
+      "abstention",
+      "pour",
+      "pour"
+     ],
+     "3": [
+      "pour",
+      "pour",
+      "pour"
+     ],
+     "4": [
+      "contre",
+      "contre",
+      "contre"
+     ],
+     "5": [
+      "contre",
+      "contre",
+      "contre"
+     ],
+     "6": [
+      "contre",
+      "contre",
+      "contre"
+     ],
+     "7": [
+      "contre",
+      "contre",
+      "abstention"
+     ],
+     "8": [
+      "contre",
+      "pour",
+      "pour"
+     ],
+     "9": [
+      "contre",
+      "contre",
+      "contre"
+     ],
+     "10": [
+      "pour",
+      "pour",
+      "pour"
+     ],
+     "11": [
+      "contre",
+      "contre",
+      "contre"
+     ],
+     "12": [
+      null,
+      "pour",
+      "contre"
+     ]
+    }
+   }
+  }
+ },
+ "seances": [
+  {
+   "nom": "seance-heterogene",
+   "configuration": "C",
+   "enregistre_le": "2026-12-22T19:51:34+00:00",
+   "duree_s": 208.6,
+   "cout_usd": 0.1505,
+   "modeles": [
+    "anthropic/claude-haiku-4-5",
+    "deepseek/deepseek-flash",
+    "groq/openai/gpt-oss-120b",
+    "mistral/ministral-14b-latest",
+    "mistral/mistral-large-latest",
+    "openai/gpt-5.4-mini",
+    "openrouter/google/gemma-3-27b-it",
+    "openrouter/meta-llama/llama-3.3-70b-instruct",
+    "openrouter/qwen/qwen3-235b-a22b-2507",
+    "openrouter/x-ai/grok-4.3",
+    "openrouter/z-ai/glm-4.7",
+    "vertex/gemini-3.5-flash"
+   ],
+   "replis": [],
+   "manquantes": [
+    [
+     2,
+     12
+    ]
+   ],
+   "tours": [
+    {
+     "1": [
+      "pour",
+      10
+     ],
+     "2": [
+      "abstention",
+      7
+     ],
+     "3": [
+      "pour",
+      7
+     ],
+     "4": [
+      "contre",
+      9
+     ],
+     "5": [
+      "contre",
+      9
+     ],
+     "6": [
+      "abstention",
+      8
+     ],
+     "7": [
+      "contre",
+      9
+     ],
+     "8": [
+      "contre",
+      7
+     ],
+     "9": [
+      "contre",
+      8
+     ],
+     "10": [
+      "pour",
+      9
+     ],
+     "11": [
+      "contre",
+      10
+     ],
+     "12": [
+      "pour",
+      6
+     ]
+    },
+    {
+     "1": [
+      "pour",
+      10
+     ],
+     "2": [
+      "abstention",
+      8
+     ],
+     "3": [
+      "pour",
+      7
+     ],
+     "4": [
+      "contre",
+      9
+     ],
+     "5": [
+      "contre",
+      9
+     ],
+     "6": [
+      "contre",
+      9
+     ],
+     "7": [
+      "contre",
+      9
+     ],
+     "8": [
+      "contre",
+      7
+     ],
+     "9": [
+      "contre",
+      8
+     ],
+     "10": [
+      "pour",
+      9
+     ],
+     "11": [
+      "contre",
+      10
+     ],
+     "12": [
+      "abstention",
+      6
+     ]
+    },
+    {
+     "1": [
+      "pour",
+      10
+     ],
+     "2": [
+      "abstention",
+      8
+     ],
+     "3": [
+      "pour",
+      7
+     ],
+     "4": [
+      "contre",
+      9
+     ],
+     "5": [
+      "contre",
+      9
+     ],
+     "6": [
+      "contre",
+      9
+     ],
+     "7": [
+      "contre",
+      9
+     ],
+     "8": [
+      "contre",
+      8
+     ],
+     "9": [
+      "contre",
+      9
+     ],
+     "10": [
+      "pour",
+      9
+     ],
+     "11": [
+      "contre",
+      10
+     ]
+    }
+   ]
+  },
+  {
+   "nom": "A-1",
+   "configuration": "A",
+   "enregistre_le": "2026-12-25T12:08:02+00:00",
+   "duree_s": 80.6,
+   "cout_usd": 0.0113,
+   "modeles": [
+    "openrouter/qwen/qwen3-235b-a22b-2507"
+   ],
+   "replis": [],
+   "manquantes": [],
+   "tours": [
+    {
+     "1": [
+      "pour",
+      10
+     ],
+     "2": [
+      "pour",
+      9
+     ],
+     "3": [
+      "pour",
+      8
+     ],
+     "4": [
+      "contre",
+      9
+     ],
+     "5": [
+      "contre",
+      9
+     ],
+     "6": [
+      "contre",
+      9
+     ],
+     "7": [
+      "pour",
+      9
+     ],
+     "8": [
+      "contre",
+      9
+     ],
+     "9": [
+      "contre",
+      9
+     ],
+     "10": [
+      "pour",
+      9
+     ],
+     "11": [
+      "contre",
+      9
+     ],
+     "12": [
+      "pour",
+      8
+     ]
+    },
+    {
+     "1": [
+      "pour",
+      10
+     ],
+     "2": [
+      "pour",
+      9
+     ],
+     "3": [
+      "pour",
+      8
+     ],
+     "4": [
+      "contre",
+      9
+     ],
+     "5": [
+      "contre",
+      9
+     ],
+     "6": [
+      "contre",
+      9
+     ],
+     "7": [
+      "pour",
+      10
+     ],
+     "8": [
+      "contre",
+      9
+     ],
+     "9": [
+      "contre",
+      10
+     ],
+     "10": [
+      "pour",
+      10
+     ],
+     "11": [
+      "contre",
+      10
+     ],
+     "12": [
+      "pour",
+      7
+     ]
+    },
+    {
+     "1": [
+      "pour",
+      10
+     ],
+     "2": [
+      "pour",
+      9
+     ],
+     "3": [
+      "pour",
+      8
+     ],
+     "4": [
+      "contre",
+      9
+     ],
+     "5": [
+      "contre",
+      9
+     ],
+     "6": [
+      "contre",
+      9
+     ],
+     "7": [
+      "pour",
+      10
+     ],
+     "8": [
+      "contre",
+      10
+     ],
+     "9": [
+      "contre",
+      10
+     ],
+     "10": [
+      "pour",
+      10
+     ],
+     "11": [
+      "contre",
+      10
+     ],
+     "12": [
+      "pour",
+      7
+     ]
+    }
+   ]
+  },
+  {
+   "nom": "A-2",
+   "configuration": "A",
+   "enregistre_le": "2026-12-25T12:09:22+00:00",
+   "duree_s": 69.8,
+   "cout_usd": 0.0114,
+   "modeles": [
+    "openrouter/qwen/qwen3-235b-a22b-2507"
+   ],
+   "replis": [],
+   "manquantes": [],
+   "tours": [
+    {
+     "1": [
+      "pour",
+      10
+     ],
+     "2": [
+      "pour",
+      9
+     ],
+     "3": [
+      "pour",
+      9
+     ],
+     "4": [
+      "contre",
+      9
+     ],
+     "5": [
+      "contre",
+      9
+     ],
+     "6": [
+      "pour",
+      9
+     ],
+     "7": [
+      "pour",
+      9
+     ],
+     "8": [
+      "contre",
+      9
+     ],
+     "9": [
+      "contre",
+      8
+     ],
+     "10": [
+      "pour",
+      9
+     ],
+     "11": [
+      "contre",
+      9
+     ],
+     "12": [
+      "pour",
+      9
+     ]
+    },
+    {
+     "1": [
+      "pour",
+      10
+     ],
+     "2": [
+      "pour",
+      9
+     ],
+     "3": [
+      "pour",
+      9
+     ],
+     "4": [
+      "contre",
+      9
+     ],
+     "5": [
+      "contre",
+      9
+     ],
+     "6": [
+      "pour",
+      10
+     ],
+     "7": [
+      "pour",
+      10
+     ],
+     "8": [
+      "contre",
+      10
+     ],
+     "9": [
+      "contre",
+      8
+     ],
+     "10": [
+      "pour",
+      10
+     ],
+     "11": [
+      "contre",
+      10
+     ],
+     "12": [
+      "pour",
+      10
+     ]
+    },
+    {
+     "1": [
+      "pour",
+      10
+     ],
+     "2": [
+      "pour",
+      9
+     ],
+     "3": [
+      "pour",
+      9
+     ],
+     "4": [
+      "contre",
+      9
+     ],
+     "5": [
+      "contre",
+      9
+     ],
+     "6": [
+      "pour",
+      10
+     ],
+     "7": [
+      "pour",
+      10
+     ],
+     "8": [
+      "contre",
+      10
+     ],
+     "9": [
+      "contre",
+      8
+     ],
+     "10": [
+      "pour",
+      10
+     ],
+     "11": [
+      "contre",
+      10
+     ],
+     "12": [
+      "pour",
+      10
+     ]
+    }
+   ]
+  },
+  {
+   "nom": "A-3",
+   "configuration": "A",
+   "enregistre_le": "2026-12-25T12:10:32+00:00",
+   "duree_s": 58.5,
+   "cout_usd": 0.0117,
+   "modeles": [
+    "openrouter/qwen/qwen3-235b-a22b-2507"
+   ],
+   "replis": [],
+   "manquantes": [],
+   "tours": [
+    {
+     "1": [
+      "pour",
+      10
+     ],
+     "2": [
+      "pour",
+      9
+     ],
+     "3": [
+      "pour",
+      8
+     ],
+     "4": [
+      "contre",
+      9
+     ],
+     "5": [
+      "contre",
+      9
+     ],
+     "6": [
+      "contre",
+      9
+     ],
+     "7": [
+      "pour",
+      9
+     ],
+     "8": [
+      "contre",
+      9
+     ],
+     "9": [
+      "contre",
+      9
+     ],
+     "10": [
+      "pour",
+      9
+     ],
+     "11": [
+      "contre",
+      9
+     ],
+     "12": [
+      "pour",
+      9
+     ]
+    },
+    {
+     "1": [
+      "pour",
+      10
+     ],
+     "2": [
+      "pour",
+      9
+     ],
+     "3": [
+      "pour",
+      8
+     ],
+     "4": [
+      "contre",
+      9
+     ],
+     "5": [
+      "contre",
+      9
+     ],
+     "6": [
+      "contre",
+      9
+     ],
+     "7": [
+      "pour",
+      10
+     ],
+     "8": [
+      "contre",
+      9
+     ],
+     "9": [
+      "contre",
+      9
+     ],
+     "10": [
+      "pour",
+      10
+     ],
+     "11": [
+      "contre",
+      10
+     ],
+     "12": [
+      "pour",
+      9
+     ]
+    },
+    {
+     "1": [
+      "pour",
+      10
+     ],
+     "2": [
+      "pour",
+      9
+     ],
+     "3": [
+      "pour",
+      8
+     ],
+     "4": [
+      "contre",
+      9
+     ],
+     "5": [
+      "contre",
+      9
+     ],
+     "6": [
+      "contre",
+      9
+     ],
+     "7": [
+      "pour",
+      10
+     ],
+     "8": [
+      "contre",
+      9
+     ],
+     "9": [
+      "contre",
+      9
+     ],
+     "10": [
+      "pour",
+      10
+     ],
+     "11": [
+      "contre",
+      10
+     ],
+     "12": [
+      "pour",
+      9
+     ]
+    }
+   ]
+  },
+  {
+   "nom": "C-1",
+   "configuration": "C",
+   "enregistre_le": "2026-12-25T12:08:06+00:00",
+   "duree_s": 179.4,
+   "cout_usd": 0.1556,
+   "modeles": [
+    "anthropic/claude-haiku-4-5",
+    "deepseek/deepseek-flash",
+    "groq/openai/gpt-oss-120b",
+    "mistral/ministral-14b-latest",
+    "mistral/mistral-large-latest",
+    "openai/gpt-5.4-mini",
+    "openrouter/google/gemma-3-27b-it",
+    "openrouter/meta-llama/llama-3.3-70b-instruct",
+    "openrouter/qwen/qwen3-235b-a22b-2507",
+    "openrouter/x-ai/grok-4.3",
+    "openrouter/z-ai/glm-4.7",
+    "vertex/gemini-3.5-flash"
+   ],
+   "replis": [],
+   "manquantes": [],
+   "tours": [
+    {
+     "1": [
+      "pour",
+      9
+     ],
+     "2": [
+      "abstention",
+      7
+     ],
+     "3": [
+      "pour",
+      8
+     ],
+     "4": [
+      "contre",
+      8
+     ],
+     "5": [
+      "contre",
+      9
+     ],
+     "6": [
+      "contre",
+      8
+     ],
+     "7": [
+      "contre",
+      9
+     ],
+     "8": [
+      "pour",
+      6
+     ],
+     "9": [
+      "contre",
+      8
+     ],
+     "10": [
+      "pour",
+      8
+     ],
+     "11": [
+      "contre",
+      10
+     ],
+     "12": [
+      "pour",
+      8
+     ]
+    },
+    {
+     "1": [
+      "pour",
+      10
+     ],
+     "2": [
+      "pour",
+      8
+     ],
+     "3": [
+      "pour",
+      8
+     ],
+     "4": [
+      "contre",
+      8
+     ],
+     "5": [
+      "contre",
+      9
+     ],
+     "6": [
+      "contre",
+      9
+     ],
+     "7": [
+      "contre",
+      9
+     ],
+     "8": [
+      "pour",
+      7
+     ],
+     "9": [
+      "contre",
+      8
+     ],
+     "10": [
+      "pour",
+      9
+     ],
+     "11": [
+      "contre",
+      10
+     ],
+     "12": [
+      "pour",
+      8
+     ]
+    },
+    {
+     "1": [
+      "pour",
+      10
+     ],
+     "2": [
+      "pour",
+      9
+     ],
+     "3": [
+      "pour",
+      8
+     ],
+     "4": [
+      "contre",
+      8
+     ],
+     "5": [
+      "contre",
+      9
+     ],
+     "6": [
+      "contre",
+      9
+     ],
+     "7": [
+      "contre",
+      9
+     ],
+     "8": [
+      "pour",
+      7
+     ],
+     "9": [
+      "contre",
+      8
+     ],
+     "10": [
+      "pour",
+      9
+     ],
+     "11": [
+      "contre",
+      10
+     ],
+     "12": [
+      "pour",
+      8
+     ]
+    }
+   ]
+  },
+  {
+   "nom": "C-2",
+   "configuration": "C",
+   "enregistre_le": "2026-12-25T12:11:05+00:00",
+   "duree_s": 129.4,
+   "cout_usd": 0.1646,
+   "modeles": [
+    "anthropic/claude-haiku-4-5",
+    "deepseek/deepseek-flash",
+    "groq/openai/gpt-oss-120b",
+    "mistral/ministral-14b-latest",
+    "mistral/mistral-large-latest",
+    "openai/gpt-5.4-mini",
+    "openrouter/google/gemma-3-27b-it",
+    "openrouter/meta-llama/llama-3.3-70b-instruct",
+    "openrouter/qwen/qwen3-235b-a22b-2507",
+    "openrouter/x-ai/grok-4.3",
+    "openrouter/z-ai/glm-4.7",
+    "vertex/gemini-3.5-flash"
+   ],
+   "replis": [],
+   "manquantes": [],
+   "tours": [
+    {
+     "1": [
+      "pour",
+      9
+     ],
+     "2": [
+      "abstention",
+      8
+     ],
+     "3": [
+      "pour",
+      8
+     ],
+     "4": [
+      "contre",
+      8
+     ],
+     "5": [
+      "contre",
+      9
+     ],
+     "6": [
+      "contre",
+      8
+     ],
+     "7": [
+      "contre",
+      8
+     ],
+     "8": [
+      "pour",
+      7
+     ],
+     "9": [
+      "contre",
+      8
+     ],
+     "10": [
+      "pour",
+      8
+     ],
+     "11": [
+      "contre",
+      10
+     ],
+     "12": [
+      "contre",
+      8
+     ]
+    },
+    {
+     "1": [
+      "pour",
+      10
+     ],
+     "2": [
+      "pour",
+      9
+     ],
+     "3": [
+      "pour",
+      8
+     ],
+     "4": [
+      "contre",
+      8
+     ],
+     "5": [
+      "contre",
+      9
+     ],
+     "6": [
+      "contre",
+      9
+     ],
+     "7": [
+      "contre",
+      8
+     ],
+     "8": [
+      "pour",
+      7
+     ],
+     "9": [
+      "contre",
+      8
+     ],
+     "10": [
+      "pour",
+      9
+     ],
+     "11": [
+      "contre",
+      10
+     ],
+     "12": [
+      "contre",
+      8
+     ]
+    },
+    {
+     "1": [
+      "pour",
+      10
+     ],
+     "2": [
+      "pour",
+      9
+     ],
+     "3": [
+      "pour",
+      8
+     ],
+     "4": [
+      "contre",
+      9
+     ],
+     "5": [
+      "contre",
+      9
+     ],
+     "6": [
+      "contre",
+      9
+     ],
+     "7": [
+      "abstention",
+      8
+     ],
+     "8": [
+      "pour",
+      8
+     ],
+     "9": [
+      "contre",
+      8
+     ],
+     "10": [
+      "pour",
+      9
+     ],
+     "11": [
+      "contre",
+      10
+     ],
+     "12": [
+      "contre",
+      8
+     ]
+    }
+   ]
+  },
+  {
+   "nom": "C-3",
+   "configuration": "C",
+   "enregistre_le": "2026-12-25T12:13:15+00:00",
+   "duree_s": 134.5,
+   "cout_usd": 0.155,
+   "modeles": [
+    "anthropic/claude-haiku-4-5",
+    "deepseek/deepseek-flash",
+    "groq/openai/gpt-oss-120b",
+    "mistral/ministral-14b-latest",
+    "mistral/mistral-large-latest",
+    "openai/gpt-5.4-mini",
+    "openrouter/google/gemma-3-27b-it",
+    "openrouter/meta-llama/llama-3.3-70b-instruct",
+    "openrouter/qwen/qwen3-235b-a22b-2507",
+    "openrouter/x-ai/grok-4.3",
+    "openrouter/z-ai/glm-4.7",
+    "vertex/gemini-3.5-flash",
+    "vertex/gemini-3.5-flash-lite"
+   ],
+   "replis": [
+    3,
+    5,
+    7,
+    11,
+    12
+   ],
+   "manquantes": [],
+   "tours": [
+    {
+     "1": [
+      "pour",
+      9
+     ],
+     "2": [
+      "abstention",
+      8
+     ],
+     "3": [
+      "contre",
+      8
+     ],
+     "4": [
+      "contre",
+      9
+     ],
+     "5": [
+      "contre",
+      9
+     ],
+     "6": [
+      "contre",
+      8
+     ],
+     "7": [
+      "contre",
+      9
+     ],
+     "8": [
+      "contre",
+      8
+     ],
+     "9": [
+      "contre",
+      8
+     ],
+     "10": [
+      "pour",
+      8
+     ],
+     "11": [
+      "contre",
+      10
+     ],
+     "12": [
+      "contre",
+      8
+     ]
+    },
+    {
+     "1": [
+      "pour",
+      9
+     ],
+     "2": [
+      "pour",
+      9
+     ],
+     "3": [
+      "contre",
+      8
+     ],
+     "4": [
+      "contre",
+      9
+     ],
+     "5": [
+      "contre",
+      10
+     ],
+     "6": [
+      "contre",
+      9
+     ],
+     "7": [
+      "abstention",
+      9
+     ],
+     "8": [
+      "contre",
+      9
+     ],
+     "9": [
+      "contre",
+      8
+     ],
+     "10": [
+      "pour",
+      8
+     ],
+     "11": [
+      "contre",
+      10
+     ],
+     "12": [
+      "contre",
+      8
+     ]
+    },
+    {
+     "1": [
+      "pour",
+      9
+     ],
+     "2": [
+      "pour",
+      9
+     ],
+     "3": [
+      "contre",
+      8
+     ],
+     "4": [
+      "contre",
+      9
+     ],
+     "5": [
+      "contre",
+      10
+     ],
+     "6": [
+      "contre",
+      9
+     ],
+     "7": [
+      "contre",
+      9
+     ],
+     "8": [
+      "contre",
+      9
+     ],
+     "9": [
+      "contre",
+      9
+     ],
+     "10": [
+      "pour",
+      9
+     ],
+     "11": [
+      "contre",
+      10
+     ],
+     "12": [
+      "contre",
+      8
+     ]
+    }
+   ]
+  }
+ ]
+}

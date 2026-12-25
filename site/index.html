@@ -487,7 +487,7 @@ footer nav a { padding: 8px 0; }
         <div><dt>12 agents</dt><dd>sur 7 fournisseurs via LiteLLM, un modèle de repli chacun</dd></div>
         <div><dt id="kf-valid">36 sur 36</dt><dd>réponses valides dans la séance enregistrée affichée</dd></div>
         <div><dt>105 passes</dt><dd>de recherche, une vingtaine de modèles comparés aux Français</dd></div>
-        <div><dt>281 tests</dt><dd>pytest sans clé d'API, intégration continue</dd></div>
+        <div><dt>286 tests</dt><dd>pytest sans clé d'API, intégration continue</dd></div>
       </dl>
     </div>
   </div>
@@ -662,7 +662,7 @@ footer nav a { padding: 8px 0; }
       <div><dt>Des références humaines</dt><dd>Chaque mesure est comparée au sondage le plus proche (Elabe, Fondation Jean-Jaurès), à l'abstention INSEE et au Baromètre d'opinion de la DREES 2025. Moyenner plusieurs modèles ne corrige pas un biais qu'ils partagent : seules des données humaines le mesurent.</dd></div>
       <div><dt>Le conditionnement, par étapes</dt><dd>Profil seul, puis vote de 2022, parts de l'électorat, opinions tirées selon les sondages, et un contrôle qui retire l'opinion voisine du sujet. C'est ce contrôle qui montre que le modèle impute.</dd></div>
       <div><dt>L'hébergeur fait partie du protocole</dt><dd>À poids identiques, changer d'hébergeur peut changer le vote ; à température 0, DeepInfra ne donne que 87 % de votes identiques d'un tirage à l'autre. L'hébergeur est donc figé et rapporté pour chaque passe.</dd></div>
-      <div><dt>Des pilotes, pas encore des preuves</dt><dd>Température 0,7, un tirage par modèle et par condition, deux pour les effets fins (Gemini 3.1 Pro, mistral-large), 100 citoyens. Avant tout débat, 25 à 45 % des votes individuels changent d'un tirage à l'autre chez trois modèles ouverts ; le total ne bouge que de 0 à 8 points. On compare donc des totaux, jamais des citoyens isolés.</dd></div>
+      <div><dt>Des pilotes, pas encore des preuves</dt><dd>Température 0,7, un tirage par modèle et par condition, deux pour les effets fins (Gemini 3.1 Pro, mistral-large), 100 citoyens. Avant tout débat, 25 à 45 % des votes individuels changent d'un tirage à l'autre chez trois modèles ouverts ; le total ne bouge que de 0 à 8 points. On compare donc des totaux, jamais des citoyens isolés. La commission aussi varie : rejouée trois fois à l'identique, elle donne 6 ou 7 « pour » avec un seul modèle, de 3 à 6 avec douze.</dd></div>
       <div><dt>Budget et coût</dt><dd>Environ 90 $ pour 105 passes, avec un plafond par passe. La séance à un seul modèle a coûté environ un centime, celle à douze modèles 0,15 $ ; le site les rejoue sans aucun appel de modèle. Une séance en direct coûte environ 0,05 $.</dd></div>
     </dl>
     </details>
@@ -701,7 +701,7 @@ footer nav a { padding: 8px 0; }
     <details class="fold phone" open><summary>Pile, tests et licences</summary>
     <dl class="stack">
       <div><dt>Pile</dt><dd>Python 3.12, asyncio, LiteLLM, Pydantic, FastAPI, SQLAlchemy asynchrone, PostgreSQL, Qdrant, NetworkX, NumPy, D3.js.</dd></div>
-      <div><dt>Tests et intégration continue</dt><dd>281 tests pytest, tous sans clé d'API (routeur simulé) ; GitHub Actions avec ruff, PostgreSQL et un environnement figé par <code>uv.lock</code>.</dd></div>
+      <div><dt>Tests et intégration continue</dt><dd>286 tests pytest, tous sans clé d'API (routeur simulé) ; GitHub Actions avec ruff, PostgreSQL et un environnement figé par <code>uv.lock</code>.</dd></div>
       <div><dt>Ce site</dt><dd>Des pages statiques et une fonction Python, reconstruites par Vercel à chaque push sur <code>main</code>. Deux séances sont rejouées depuis leur enregistrement. La séance en direct appelle Gemini côté serveur, avec le même orchestrateur, le même contrat JSON et les mêmes mesures ; les lancements sont limités par visiteur et par jour.</dd></div>
       <div><dt>Licences</dt><dd>Code sous licence MIT. Données INSEE et DREES sous Licence Ouverte 2.0. Polices Spectral et Source Sans 3 sous licence SIL OFL.</dd></div>
     </dl>
