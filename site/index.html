@@ -96,7 +96,7 @@ svg [tabindex]:focus-visible circle, svg circle[tabindex]:focus-visible, svg rec
 .brand svg { flex: none; }
 .top nav { display: flex; gap: 4px 20px; margin-left: auto; font-size: 15px; overflow-x: auto; scrollbar-width: none; }
 .top nav::-webkit-scrollbar { display: none; }
-.top nav a { text-decoration: none; color: var(--ink-2); padding: 4px 0; white-space: nowrap; }
+.top nav a { text-decoration: none; color: var(--ink-2); padding: 10px 0; white-space: nowrap; }
 .top nav a:hover { color: var(--ink); text-decoration: underline; }
 
 /* Ouverture : la séance */
@@ -647,7 +647,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 18px; }
 <section class="block" id="methode" aria-labelledby="t-methode">
   <div class="wrap">
     <h2 id="t-methode">Méthode et limites</h2>
-    <p class="intro">Ce qui rend les chiffres lisibles, et ce qui les borne.</p>
+    <p class="intro">Ce qui rend les chiffres lisibles, et ce qui les borne. <a href="mesure.html">Ce que chaque chiffre permet de dire</a>.</p>
     <details class="fold phone" open><summary>Lire les six points de méthode</summary>
     <dl class="method">
       <div><dt>Des profils écrits sans LLM</dt><dd>Les citoyens viennent du fichier détail du recensement INSEE 2022, foyers entiers compris, et sont mis en texte par des gabarits fixes. Un LLM qui rédigerait les biographies y glisserait ses propres stéréotypes.</dd></div>
@@ -713,6 +713,7 @@ uv run python scripts/serve.py --modele openrouter/qwen/qwen3-235b-a22b-2507 --h
     <nav aria-label="Pages du site">
       <a href="seance.html">Séance rejouée</a>
       <a href="projet.html">Tableau de bord</a>
+      <a href="mesure.html">Ce que la mesure dit</a>
       <a href="https://github.com/yanimohellebi26/hemicycle-12">Code source</a>
     </nav>
   </div>

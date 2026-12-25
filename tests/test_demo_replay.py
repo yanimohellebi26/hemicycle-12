@@ -156,7 +156,7 @@ def test_dashboard_can_be_switched_to_static():
 
 def test_published_site_sources_exist():
     root = FRONTEND.parent
-    for name in ("index.html", "404.html", "robots.txt", "sitemap.xml", "og.png", "favicon.svg"):
+    for name in ("index.html", "mesure.html", "404.html", "robots.txt", "sitemap.xml", "og.png", "favicon.svg"):
         assert (root / "site" / name).exists(), name
     assert (FRONTEND / SESSION).exists() and (FRONTEND / RESULTS).exists()
     for name in (SESSION, MIXED_SESSION):
