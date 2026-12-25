@@ -5,6 +5,7 @@ import json
 import random
 import subprocess
 import sys
+import tomllib
 import unicodedata
 from pathlib import Path
 
@@ -12,7 +13,7 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 from src.config_loader import load_agents, load_topics
-from src.live.app import PATH, create_live_app
+from src.live.app import PATH, PER_DAY, PER_HOUR, create_live_app
 from src.live.gemini import GeminiRouter
 from src.live.limits import DAY, HOUR, LimitError, SessionLimiter
 from src.live.session import MAX_FAILURES, play
@@ -107,6 +108,24 @@ def test_limiter_by_visitor_and_by_day():
     limiter.hit("a")
 
 
+def test_default_limits_need_no_variable():
+    assert (PER_HOUR, PER_DAY) == (3, 20)
+    app = create_live_app(
+        ENV,
+        client_factory=lambda: httpx.AsyncClient(
+            transport=httpx.MockTransport(lambda r: httpx.Response(403))
+        ),
+    )
+    client = TestClient(app)
+    codes = [
+        client.post(
+            PATH, json={"sujet": "L1"}, headers={"X-Vercel-Forwarded-For": f"9.9.9.{i}"}
+        ).status_code
+        for i in range(PER_DAY + 1)
+    ]
+    assert codes == [200] * PER_DAY + [429]
+
+
 def _client(handler, env=ENV, limiter=None):
     app = create_live_app(
         env,
@@ -183,6 +202,17 @@ def test_live_function_needs_neither_litellm_nor_qdrant():
     )
     out = subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True, check=True)
     assert out.stdout.strip() == "[]"
+
+
+def test_online_versions_are_the_tested_ones():
+    """api/requirements.txt donne les versions d'uv.lock, dépendances indirectes comprises."""
+    lock = tomllib.loads((ROOT / "uv.lock").read_text())["package"]
+    packages = {p["name"]: p for p in lock}
+    lines = (ROOT / "api" / "requirements.txt").read_text().splitlines()
+    pinned = dict(line.split("==") for line in lines if line and not line.startswith("#"))
+    assert pinned == {name: packages[name]["version"] for name in pinned}
+    needed = {d["name"] for name in pinned for d in packages[name].get("dependencies", [])}
+    assert needed <= pinned.keys()
 
 
 def test_page_shows_the_questions_sent_to_the_model():

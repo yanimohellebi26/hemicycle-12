@@ -22,6 +22,8 @@ from src.live.limits import LimitError, SessionLimiter
 from src.live.session import play
 
 PATH = "/api/direct"
+# Une séance coûte environ 0,05 $ (README) : 20 par jour, c'est environ 1 $ par instance.
+PER_HOUR, PER_DAY = 3, 20
 UNAVAILABLE = "La séance en direct n'est pas disponible pour le moment."
 
 
@@ -47,8 +49,8 @@ def create_live_app(
 ) -> FastAPI:
     settings = os.environ if env is None else env
     limits = limiter or SessionLimiter(
-        per_hour=int(settings.get("LIVE_PER_HOUR") or 4),
-        per_day=int(settings.get("LIVE_PER_DAY") or 30),
+        per_hour=int(settings.get("LIVE_PER_HOUR") or PER_HOUR),
+        per_day=int(settings.get("LIVE_PER_DAY") or PER_DAY),
     )
     agents = load_agents()
     app = FastAPI(

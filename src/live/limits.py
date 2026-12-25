@@ -1,8 +1,8 @@
 """Garde-fous de la séance en direct : séances par visiteur et par jour.
 
 Les compteurs vivent en mémoire : chaque instance de la fonction a les siens, et un
-redémarrage les remet à zéro. C'est un frein à l'abus ; le plafond de dépense ferme se
-règle chez le fournisseur du modèle.
+redémarrage les remet à zéro. Le plafond vaut donc par instance ; un plafond commun
+demanderait une règle du pare-feu de l'hébergeur ou un compteur en base.
 """
 
 from __future__ import annotations
