@@ -68,6 +68,21 @@ après une relance. Deux essais complets avaient précédé cette séance, écar
 réglage : un modèle de repli avait répondu dans l'un (scrutin final 6 pour, 6 contre), une
 réponse avait été coupée par une limite de jetons dans l'autre (3 pour, 7 contre, 1 abstention).
 
+**Variabilité.** La même séance L1, rejouée à l'identique, ne donne pas toujours le même scrutin
+(vote final, trois séances par configuration) :
+
+| Configuration | Séance 1 | Séance 2 | Séance 3 | Commissaires au même vote les trois fois |
+| --- | --- | --- | --- | --- |
+| A : Qwen3-235B, sans document | 6 pour, 6 contre | 7 pour, 5 contre | 6 pour, 6 contre | 11 sur 12 |
+| C : 12 modèles et corpus | 3 pour, 7 contre, 1 abstention | 6 pour, 6 contre | 5 pour, 6 contre, 1 abstention | 8 sur 12 |
+
+Chaque configuration a donné au moins un 6 contre 6 : l'écart entre les deux séances publiées peut venir du
+seul hasard. Trois séances sur une seule loi ne suffisent pas à en chiffrer l'ampleur. La première
+séance C est celle du 22 décembre 2026, avec les mêmes réglages ; les autres sont du 25. Une séance
+C de plus est écartée, selon une règle fixée avant les passes : le plafond de la clé OpenRouter
+avait été atteint et des modèles de repli y ont répondu pour cinq commissaires. Les six séances
+du 25 décembre ont coûté 0,51 $. Tous les votes : [docs/variabilite_L1.json](docs/variabilite_L1.json).
+
 Le site réunit une page de présentation
 (`site/` : séance, graphe des réactions, moteur agentique, société simulée, résultats,
 méthode et architecture), ces séances (`seance.html`) et l'onglet Résultats du tableau de
@@ -82,6 +97,8 @@ uv run python -m scripts.record_demo --modele openrouter/qwen/qwen3-235b-a22b-25
 uv run python -m scripts.record_demo --rag --sans-repli \
     --sortie frontend/seance-heterogene.json   # séance C (36 appels payants, 7 fournisseurs)
 uv run python -m scripts.record_demo --recalculer   # mesures d'une séance enregistrée, sans appel
+uv run python -m scripts.repeat_session --rag --plafond-usd 0.80   # trois séances C identiques (payant)
+uv run python -m scripts.repeat_session --synthese  # docs/variabilite_L1.json, sans appel
 uv run python scripts/serve.py         # -> http://127.0.0.1:8000/?relecture
 python3 -m scripts.build_demo_site     # -> dist/hemicycle-12/ (présentation, séance, résultats)
 python3 -m http.server -d dist/hemicycle-12 8001   # aperçu local du site
@@ -225,12 +242,12 @@ par exemple `.venv/bin/python scripts/serve.py` ou `.venv/bin/uvicorn src.api.ap
 ### Tests
 
 ```bash
-uv run pytest                      # 281 tests, moins d'une minute, sans clé API
+uv run pytest                      # 286 tests, moins d'une minute, sans clé API
 docker compose up -d postgres      # facultatif : active les 8 tests de persistance
 ```
 
 Sans PostgreSQL joignable, les 8 tests de `tests/test_persistence.py` sont ignorés
-(`skipped`) et les 273 autres doivent passer. Le corpus RAG (`data/corpus/`) est
+(`skipped`) et les 278 autres doivent passer. Le corpus RAG (`data/corpus/`) est
 versionné ; les autres données (`data/insee`, médias) ne le sont pas.
 
 ### Corpus documentaire (RAG)

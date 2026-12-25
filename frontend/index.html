@@ -38,9 +38,10 @@
     header { padding:12px 20px; border-bottom:1px solid var(--border); background:var(--surface);
              display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 16px; }
     header h1 { font:600 20px/1.2 "Spectral", Georgia, serif; margin:0; }
-    header h1 a { text-decoration:none; }
+    header h1 a { display:inline-block; padding:7px 0; text-decoration:none; }
     header .sub { color:var(--ink-2); font-size:14px; }
     header nav { margin-left:auto; display:flex; gap:16px; font-size:14px; }
+    header nav a { padding:9px 0; }
     .controls { display:flex; gap:12px; align-items:flex-end; flex-wrap:wrap;
                 padding:14px 20px; border-bottom:1px solid var(--border); }
     .controls label { display:block; font-size:12px; color:var(--ink-2); margin-bottom:4px; }
@@ -57,7 +58,7 @@
     #status b { color:var(--ink); font-weight:600; }
     main { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,400px); gap:16px; padding:16px 20px;
            max-width:1400px; margin:0 auto; }
-    @media (max-width: 960px) { main { grid-template-columns:minmax(0,1fr); } nav a { padding:8px 0; } }
+    @media (max-width: 960px) { main { grid-template-columns:minmax(0,1fr); } }
     .panel { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:14px; min-width:0; }
     .panel h2 { font-size:15px; font-weight:600; margin:0 0 10px; }
     .legend { font-size:13px; color:var(--ink-2); display:flex; gap:6px 14px; margin-top:8px; flex-wrap:wrap; }
@@ -76,8 +77,8 @@
     .turn .who { font-weight:600; font-size:14px; }
     .turn .pos { font-size:14px; color:var(--ink-2); margin-top:2px; }
     .turn .by { font-size:12px; color:var(--muted); }
-    .turn details { font-size:13px; color:var(--ink-2); margin-top:4px; }
-    .turn summary { cursor:pointer; color:var(--muted); }
+    .turn details { font-size:13px; color:var(--ink-2); }
+    .turn summary { cursor:pointer; color:var(--muted); padding:9px 0; }
     .turn ul { margin:4px 0 0; padding-left:18px; }
     .vote-tag { font-size:12px; font-weight:600; padding:1px 7px; border-radius:9px; margin-left:6px; color:var(--on-abst); white-space:nowrap; }
     .vote-tag.pour { color:var(--on-pour); }

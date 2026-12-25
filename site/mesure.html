@@ -40,10 +40,15 @@ h2 { font: 600 26px/1.2 var(--serif); margin: 0 0 8px; max-width: 26em; }
 .deux { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 44px; }
 h3 { font: 600 17px/1.4 var(--sans); margin: 0 0 4px; }
 .deux p { margin: 0; }
+.tableau { overflow-x: auto; margin: 0 0 22px; }
+table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; vertical-align: top; padding: 9px 28px 9px 0; border-bottom: 1px solid var(--grid); }
+th { font-weight: 600; }
+.source { margin: 18px 0 0; max-width: 44em; font-size: 15px; color: var(--ink-2); }
 footer { border-top: 1px solid var(--grid); padding: 20px 0 40px; }
 footer nav { display: flex; flex-wrap: wrap; gap: 0 26px; }
 footer a { display: inline-flex; align-items: center; min-height: 44px; }
-@media (max-width: 700px) { .wrap { padding: 0 16px; } .deux { grid-template-columns: 1fr; } h1 { margin-top: 36px; } .intro { font-size: 18px; margin-bottom: 28px; } }
+@media (max-width: 700px) { .wrap { padding: 0 16px; } .deux { grid-template-columns: 1fr; } h1 { margin-top: 36px; } th, td { padding-right: 14px; } .intro { font-size: 18px; margin-bottom: 28px; } }
 </style>
 </head>
 <body>
@@ -57,8 +62,26 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; }
     <p class="fait">Même projet de loi, la retraite à 60 ans. Le 13 décembre, un seul modèle tenait les douze sièges, sans documents. Le 22 décembre, douze modèles avaient des documents à citer (une abstention, un vote manquant).</p>
     <div class="deux">
       <div><h3>Ce que cela dit</h3><p>Le moteur mène un débat à douze jusqu'au bout avec sept fournisseurs. Dans la séance avec documents, 56 des 57 citations se retrouvent mot pour mot dans leur source.</p></div>
-      <div><h3>Ce que cela ne dit pas</h3><p>Pourquoi le résultat change. Les modèles et les documents ont changé en même temps, et chaque séance n'a été publiée qu'une fois. Ce n'est pas non plus une prévision du vote de l'Assemblée.</p></div>
+      <div><h3>Ce que cela ne dit pas</h3><p>Pourquoi le résultat change. Les modèles et les documents ont changé en même temps, et le hasard suffit à déplacer plusieurs votes, comme le montre le point suivant. Ce n'est pas non plus une prévision du vote de l'Assemblée.</p></div>
     </div>
+  </article>
+
+  <article>
+    <h2>Rejouée à l'identique, la séance change de scrutin</h2>
+    <p class="fait">Même loi, trois séances par configuration, sans rien modifier. Vote final de chacune :</p>
+    <div class="tableau"><table>
+      <thead><tr><th scope="col">Séance</th><th scope="col">Un seul modèle, sans documents</th><th scope="col">Douze modèles et documents</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">1</th><td>6 pour, 6 contre</td><td>3 pour, 7 contre, 1 abstention, 1 vote manquant</td></tr>
+        <tr><th scope="row">2</th><td>7 pour, 5 contre</td><td>6 pour, 6 contre</td></tr>
+        <tr><th scope="row">3</th><td>6 pour, 6 contre</td><td>5 pour, 6 contre, 1 abstention</td></tr>
+      </tbody>
+    </table></div>
+    <div class="deux">
+      <div><h3>Ce que cela dit</h3><p>Avec un seul modèle, onze commissaires sur douze finissent toujours sur le même vote. Avec douze modèles, ils sont huit. Chaque configuration a donné au moins une fois 6 contre 6 : l'écart entre les deux séances publiées sur ce site ne prouve donc rien.</p></div>
+      <div><h3>Ce que cela ne dit pas</h3><p>L'ampleur exacte du hasard : trois séances sur une seule loi ne suffisent pas à la chiffrer.</p></div>
+    </div>
+    <p class="source">Séances du 25 décembre 2026, sauf la première à douze modèles, celle du 22 rejouée sur ce site. Une autre séance du 25 est écartée : cinq modèles, devenus indisponibles, y avaient été remplacés. <a href="https://github.com/yanimohellebi26/hemicycle-12/blob/main/docs/variabilite_L1.json">Tous les votes</a>.</p>
   </article>
 
   <article>
