@@ -14,6 +14,7 @@ from scripts.build_demo_site import (
     SESSION,
     STATIC_TAG,
     build,
+    translate,
 )
 from scripts.record_demo import recompute, record
 from src.api import DebateService, create_app
@@ -162,6 +163,27 @@ def test_published_site_sources_exist():
     for name in (SESSION, MIXED_SESSION):
         session = json.loads((FRONTEND / name).read_text())
         assert [m["type"] for m in session["messages"]][-1] == "complete"
+
+
+def test_english_pages_leave_no_french_behind(tmp_path):
+    build(tmp_path)
+    home, measure = (tmp_path / "en.html").read_text(), (tmp_path / "measure.html").read_text()
+    assert '<html lang="en">' in home and '<html lang="en">' in measure
+    assert 'href="measure.html"' in home and 'href="en.html"' in measure
+    assert 'pour: "for", contre: "against"' in home  # l'affichage change, pas les valeurs des données
+    assert not (tmp_path / "en.json").exists()
+
+
+def test_untranslated_french_stops_the_build():
+    words = {"fragments": {}, "textes": {"Bonjour à tous": "Hello everyone"}, "noms": []}
+    assert translate({"p": "<p>Bonjour à tous</p>"}, words) == {"p": "<p>Hello everyone</p>"}
+    with pytest.raises(SystemExit, match="non traduit : <p>Une phrase ajoutée"):
+        translate({"p": "<p>Bonjour à tous</p>\n<p>Une phrase ajoutée</p>"}, words)
+    with pytest.raises(SystemExit, match="absent des pages françaises"):
+        translate({"p": "<p>Hello</p>"}, words)
+    # Un commentaire ne doit pas masquer les lignes qui le suivent.
+    with pytest.raises(SystemExit, match="Séance"):
+        translate({"p": '<p>Bonjour à tous</p>\n// note\nlabel("Séance ouverte")'}, words)
 
 
 @pytest.mark.parametrize("name", [SESSION, MIXED_SESSION])

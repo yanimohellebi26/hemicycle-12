@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/yanimohellebi26/hemicycle-12/actions/workflows/ci.yml/badge.svg)](https://github.com/yanimohellebi26/hemicycle-12/actions/workflows/ci.yml)
 
-> **In English.** Twelve AI commissioners (parties, unions, employers, institutions), served by several LLM providers and given public reports to read, debate a French bill and vote round by round. The research question behind it: what does a language model really simulate of an electorate? In a pilot with 100 simulated citizens, one model gave 35% support from the profile alone, 71% once it also saw neighbouring opinions, and 42% without the two on immigration. These are pilot runs, still to be confirmed. [Replay a recorded session](https://hemicycle-12.vercel.app).
+> **In English.** Twelve AI commissioners (parties, unions, employers, institutions), served by several LLM providers and given public reports to read, debate a French bill and vote round by round. The research question behind it: what does a language model really simulate of an electorate? In a pilot with 100 simulated citizens, one model gave 35% support from the profile alone, 71% once it also saw neighbouring opinions, and 42% without the two on immigration. These are pilot runs, still to be confirmed. [Replay a recorded session](https://hemicycle-12.vercel.app). [Site in English](https://hemicycle-12.vercel.app/en.html).
 
 **Démo en ligne : [hemicycle-12.vercel.app](https://hemicycle-12.vercel.app)**, sans clé ni
 installation : deux séances réelles rejouées, une séance en direct sur l'un des cinq projets de

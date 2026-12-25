@@ -6,6 +6,8 @@
 <title>Hémicycle 12 : douze agents LLM débattent et votent un projet de loi</title>
 <meta name="description" content="Système multi-agents LLM : douze commissaires sur sept fournisseurs débattent d'un projet de loi et le votent, tour après tour. Séance réelle rejouée, graphe des réactions, moteur agentique, société de 100 citoyens simulés et résultats de recherche.">
 <link rel="canonical" href="https://hemicycle-12.vercel.app/">
+<link rel="alternate" hreflang="fr" href="https://hemicycle-12.vercel.app/">
+<link rel="alternate" hreflang="en" href="https://hemicycle-12.vercel.app/en.html">
 <meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0e1116" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="website">
@@ -418,6 +420,9 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 18px; }
   .vm th.row { white-space: normal; font-size: 14px; }
   .bias-grid { grid-template-columns: minmax(0, 1fr); }
 }
+.langue { order: 1; display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; color: var(--ink-2); text-underline-offset: 3px; }
+.langue:hover { color: var(--ink); }
+@media (max-width: 720px) { .langue { order: 0; margin-left: auto; } }
 </style>
 </head>
 <body>
@@ -428,6 +433,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 18px; }
       <svg width="30" height="18" viewBox="0 0 30 18" aria-hidden="true"><path d="M2 17a13 13 0 0 1 26 0" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="5" cy="10" r="2.3" fill="#2470cc"/><circle cx="10" cy="5.2" r="2.3" fill="#2470cc"/><circle cx="15" cy="3.6" r="2.3" fill="#2470cc"/><circle cx="20" cy="5.2" r="2.3" fill="#eb6834"/><circle cx="25" cy="10" r="2.3" fill="#eb6834"/></svg>
       Hémicycle 12
     </a>
+    <a class="langue" href="en.html" lang="en" hreflang="en">English</a>
     <nav aria-label="Sections">
       <a href="#graphe">Réactions</a>
       <a href="#resultats">Résultats</a>
@@ -761,7 +767,9 @@ function el(tag, attrs = {}, ...kids) {
   for (const c of kids.flat()) if (c != null && c !== false) n.append(c instanceof Node ? c : document.createTextNode(String(c)));
   return n;
 }
-const chip = (vote, text) => el("span", { class: `vote-chip ${vote}`, text: text ?? vote });
+// Vote affiché ; les valeurs des données (et les classes CSS) restent celles du contrat JSON.
+const V = { pour: "pour", contre: "contre", abstention: "abstention" };
+const chip = (vote, text) => el("span", { class: `vote-chip ${vote}`, text: text ?? V[vote] });
 
 // Infobulle unique : souris et clavier, texte inséré avec textContent.
 const tip = $("#tip");
@@ -880,7 +888,7 @@ function layoutHemicycle() {
   seats.append("text").attr("class", "seat-num").attr("text-anchor", "middle").attr("y", 5).style("fill", css("--ink-2")).text(id => id);
   seats.each(function (id) { bindTip(this, () => {
     const r = H.src.byRound[H.round].get(id);
-    return [PEOPLE[id][2], r ? `${H.src.live ? "" : `Tour ${H.round} : `}${r.vote}, conviction ${r.conviction_score}/10` : H.src.live ? "pas encore de vote" : "pas de réponse à ce tour"];
+    return [PEOPLE[id][2], r ? `${H.src.live ? "" : `Tour ${H.round} : `}${V[r.vote]}, conviction ${r.conviction_score}/10` : H.src.live ? "pas encore de vote" : "pas de réponse à ce tour"];
   }); });
   svg.append("text").attr("class", "bowl-note").attr("text-anchor", "middle").attr("id", "bowl-note");
 }
@@ -928,7 +936,7 @@ function highlightEdges(id) {
 function setTally(i) {
   const v = {};
   for (const r of H.src.byRound[i].values()) v[r.vote] = (v[r.vote] || 0) + 1;
-  const part = k => el("span", { class: k }, el("i"), `${v[k] || 0} ${k}${k === "abstention" && v[k] > 1 ? "s" : ""}`);
+  const part = k => el("span", { class: k }, el("i"), `${v[k] || 0} ${V[k]}${k === "abstention" && v[k] > 1 ? "s" : ""}`);
   $("#tally").replaceChildren(part("pour"), part("contre"), part("abstention"), el("span", { class: "of", text: H.src.live ? `${H.src.byRound[i].size} sur 12 ont voté` : `au tour ${HR()[i].round_num}` }));
   document.querySelectorAll("#round-seg button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.r === i)));
 }
@@ -964,10 +972,10 @@ function readout(id, i) {
   if (!r) { box.replaceChildren(el("p", { text: `n° ${id} ${PEOPLE[id][0]} : réponse manquante au tour ${HR()[i].round_num}.` })); return; }
   const top = i > 0 && HR()[i].metrics.most_influential_agent === id;
   box.replaceChildren(
-    el("div", { class: "who" }, `n° ${id} ${PEOPLE[id][0]}`, chip(r.vote, `${r.vote} ${r.conviction_score}/10`),
+    el("div", { class: "who" }, `n° ${id} ${PEOPLE[id][0]}`, chip(r.vote, `${V[r.vote]} ${r.conviction_score}/10`),
       el("span", { class: "meta", text: `tour ${HR()[i].round_num}` + (top ? ", le plus cité de la séance jusqu'ici" : "") +
         ((r.target_agents || []).length ? `, réagit à ${r.target_agents.map(t => PEOPLE[t][0]).join(" et ")}` : "") })),
-    el("p", { text: r.position }));
+    el("p", { lang: "fr", text: r.position }));
 }
 async function play() {
   const token = ++H.token;
@@ -1018,9 +1026,9 @@ function liveNote() {
 }
 // Une prise de parole : nom, vote, à qui elle répond, texte (et arguments).
 function speech(r, full) {
-  return [el("div", { class: "who" }, `n° ${r.agent_id} ${PEOPLE[r.agent_id][0]}`, chip(r.vote, `${r.vote} ${r.conviction_score}/10`),
+  return [el("div", { class: "who" }, `n° ${r.agent_id} ${PEOPLE[r.agent_id][0]}`, chip(r.vote, `${V[r.vote]} ${r.conviction_score}/10`),
       r.target_agents.length ? el("span", { class: "meta", text: `réagit à ${r.target_agents.map(t => PEOPLE[t][0]).join(" et ")}` }) : null),
-    el("p", { text: r.position }),
+    el("p", { lang: "fr", text: r.position }),
     ...(full && r.arguments.length ? [el("ul", {}, r.arguments.map(annotate))] : [])];
 }
 function setLiveUi(on, running) {
@@ -1217,7 +1225,7 @@ function drawGraph(i) {
   g.append("text").attr("class", "node-label").attr("text-anchor", "middle").attr("y", id => rad(id) + 16).text(label);
   g.each(function (id) { bindTip(this, () => {
     const c = cent[id] || {}, r = S.byRound[i].get(id);
-    return [`n° ${id} ${PEOPLE[id][0]}`, r ? `${r.vote}, conviction ${r.conviction_score}/10` : "réponse manquante à ce tour", `cité ${c.in_citations || 0} fois, PageRank ${fr(c.pagerank || 0)}`];
+    return [`n° ${id} ${PEOPLE[id][0]}`, r ? `${V[r.vote]}, conviction ${r.conviction_score}/10` : "réponse manquante à ce tour", `cité ${c.in_citations || 0} fois, PageRank ${fr(c.pagerank || 0)}`];
   }); });
   emphasize(G.sel);
   renderPanel();
@@ -1233,7 +1241,7 @@ function emphasize(id) {
 function selectNode(id) { G.sel = id; emphasize(id); renderPanel(); }
 // « l'agent 12 » dans un argument : le nom du commissaire en infobulle, le texte reste celui du modèle.
 function annotate(text) {
-  const out = el("li");
+  const out = el("li", { lang: "fr" });
   let last = 0;
   for (const m of text.matchAll(/agents? ((?:\d{1,2})(?:(?:, | et | ou )\d{1,2})*)/g)) {
     out.append(text.slice(last, m.index));
@@ -1271,7 +1279,7 @@ function renderPanel() {
       el("dt", { text: "Cité par" }), el("dd", { text: names(sources) }),
       el("dt", { text: "Réagit à" }), el("dd", { text: names(targets) }),
       el("dt", { text: "Groupe (Louvain)" }), el("dd", { text: group.filter(x => x !== id).map(x => PEOPLE[x][0]).join(", ") || "seul" })),
-    el("blockquote", { text: r ? r.position : "Réponse manquante à ce tour : le modèle n'a pas respecté le contrat JSON, même après une relance." }),
+    el("blockquote", { lang: r ? "fr" : null, text: r ? r.position : "Réponse manquante à ce tour : le modèle n'a pas respecté le contrat JSON, même après une relance." }),
     (r?.arguments || []).length ? el("details", { class: "fold", open: G.more ? "" : null, ontoggle: e => { G.more = e.target.open; } },
       el("summary", { text: (r.rag_citations || []).length ? "Arguments et documents cités" : "Arguments" }),
       el("ul", {}, r.arguments.map(annotate)), citations(r)) : "");
@@ -1284,7 +1292,7 @@ function renderGraphTable() {
     el("thead", {}, el("tr", {}, ["Rang", "Commissaire", "Vote", "Cité", "PageRank", "Groupe"].map((h, k) => el("th", { class: k === 0 || k >= 3 ? "num" : null, text: h })))),
     el("tbody", {}, rows.map(([id, c], k) => el("tr", {},
       el("td", { class: "num", text: k + 1 }), el("td", { text: `n° ${id} ${PEOPLE[id][0]}` }),
-      el("td", { text: S.byRound[i].get(+id)?.vote ?? "manquant" }), el("td", { class: "num", text: c.in_citations }),
+      el("td", { text: V[S.byRound[i].get(+id)?.vote] ?? "manquant" }), el("td", { class: "num", text: c.in_citations }),
       el("td", { class: "num", text: fr(c.pagerank, 3) }), el("td", { class: "num", text: groupOf(+id) }))))));
 }
 
@@ -1311,9 +1319,9 @@ function initRounds() {
         const r = S.byRound[k].get(id);
         if (!r) return el("td", {}, el("div", { class: "cell", text: "—" }));
         const cell = el("div", { class: `cell ${r.vote}${r.position_changed ? " changed" : ""}`, tabindex: 0, role: "img",
-          "aria-label": `${PEOPLE[id][0]}, tour ${m.round_num} : ${r.vote}, conviction ${r.conviction_score} sur 10${r.position_changed ? ", position modifiée" : ""}`,
+          "aria-label": `${PEOPLE[id][0]}, tour ${m.round_num} : ${V[r.vote]}, conviction ${r.conviction_score} sur 10${r.position_changed ? ", position modifiée" : ""}`,
           text: r.conviction_score });
-        bindTip(cell, () => [`${PEOPLE[id][0]}, tour ${m.round_num}`, `${r.vote}, conviction ${r.conviction_score}/10`,
+        bindTip(cell, () => [`${PEOPLE[id][0]}, tour ${m.round_num}`, `${V[r.vote]}, conviction ${r.conviction_score}/10`,
           ...(r.position_changed && r.change_reason ? [r.change_reason] : [])]);
         return el("td", {}, cell);
       })));
@@ -1452,6 +1460,7 @@ const SOC_MODELS = [["gemini-3.1-pro", "Gemini 3.1 Pro"], ["mistral-large", "mis
   ["qwen3-235b", "Qwen3 235B"], ["gpt-oss-120b", "gpt-oss-120b"], ["gemini-3.5-flash", "Gemini 3.5 flash"]];
 const SOC_NETS = [["inconnus", "inconnus (témoin)"], ["foyer_anonyme", "foyer, lien caché"], ["foyer", "foyer, lien écrit"]];
 const LETTER = { P: "pour", C: "contre", A: "abstention" };   // « - » : réponse manquante
+const profil = x => x;   // « femme, 20 ans, Eure » : réécrit dans la version anglaise
 const LIENS = { conjoint: "conjoint ou conjointe", enfant: "enfant", parent: "parent", frere_soeur: "frère ou sœur", colocataire: "colocataire", gendre_bru: "gendre ou belle-fille", foyer: "même foyer" };
 async function initSociety() {
   SOC.data = await (await fetch("resultats_societe.json")).json();
@@ -1484,12 +1493,12 @@ async function initSociety() {
   const byId = new Map(citoyens.map(c => [c.id, c]));
   svg.append("g").selectAll("circle").data(citoyens).join("circle").attr("class", "cit").attr("r", rad)
     .attr("cx", c => SOC.pos.get(c.id)[0]).attr("cy", c => SOC.pos.get(c.id)[1]).attr("tabindex", 0).attr("role", "img")
-    .attr("aria-label", c => `Citoyen ${c.id}, ${c.repere}`)
+    .attr("aria-label", c => `Citoyen ${c.id}, ${profil(c.repere)}`)
     .each(function (c) { bindTip(this, () => {
       const v = runOf()?.votes[String(c.id)] || "";
       const kin = (SOC.kin.get(c.id) || []).map(([b, l]) => `${LIENS[l] || l} : n° ${b}`);
-      return [`n° ${c.id}, ${c.repere}`, `${c.logement === "propriétaire" ? "propriétaire" : "autre logement"}, ${c.age}`,
-        `votes par tour : ${[...v].map(x => LETTER[x] || "sans réponse").join(", ")}`, kin.length ? kin.join(" ; ") : "seul de son foyer dans le panel"];
+      return [`n° ${c.id}, ${profil(c.repere)}`, `${c.logement === "propriétaire" ? "propriétaire" : "autre logement"}, ${profil(c.age)}`,
+        `votes par tour : ${[...v].map(x => V[LETTER[x]] || "sans réponse").join(", ")}`, kin.length ? kin.join(" ; ") : "seul de son foyer dans le panel"];
     }); })
     .on("pointerenter focus", (e, c) => { SOC.hl = c.id; paintSociety(); })
     .on("pointerleave blur", () => { SOC.hl = null; paintSociety(); });
