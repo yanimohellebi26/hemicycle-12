@@ -11,8 +11,8 @@ networkx==3.6.1
 # Dépendances des précédentes
 annotated-doc==0.0.4
 annotated-types==0.7.0
-anyio==4.14.1
-certifi==2026.6.17
+anyio==4.14.2
+certifi==2026.11.20
 h11==0.16.0
 httpcore==1.0.9
 idna==3.18
