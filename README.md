@@ -41,8 +41,8 @@ renvoie un événement JSON par ligne. Le 23 décembre 2026, deux séances d'ess
 45 s chacune et coûté 0,054 $ et 0,045 $, avec 12 réponses valides sur 12.
 
 La clé reste côté serveur et le choix est fermé, sans texte libre. Chaque adresse IP a droit à
-4 séances par heure et le site à 30 par jour (`LIVE_PER_HOUR`, `LIVE_PER_DAY`) ; ces compteurs
-vivent en mémoire, par instance, donc ils freinent l'abus sans garantir un plafond exact. Une
+3 séances par heure et le site à 20 par jour, soit environ 1 $ (`LIVE_PER_HOUR`, `LIVE_PER_DAY`) ;
+ces compteurs vivent en mémoire : ce plafond vaut par instance, pas pour tout le site. Une
 séance est coupée à 75 s. Sans clé, la page n'ouvre pas le direct ; à la limite ou en cas de
 panne, elle dit pourquoi et rejoue la séance enregistrée.
 
@@ -200,7 +200,7 @@ uv sync
 # 2. Clés API
 cp .env.example .env         # renseigner les clés API des providers
 
-# 3. Infrastructure optionnelle (PostgreSQL + Redis + Qdrant)
+# 3. Infrastructure optionnelle (PostgreSQL + Qdrant)
 docker compose up -d
 
 # 4. Vérifications et tests
@@ -225,12 +225,12 @@ par exemple `.venv/bin/python scripts/serve.py` ou `.venv/bin/uvicorn src.api.ap
 ### Tests
 
 ```bash
-uv run pytest                      # 273 tests, moins d'une minute, sans clé API
+uv run pytest                      # 281 tests, moins d'une minute, sans clé API
 docker compose up -d postgres      # facultatif : active les 8 tests de persistance
 ```
 
 Sans PostgreSQL joignable, les 8 tests de `tests/test_persistence.py` sont ignorés
-(`skipped`) et les 265 autres doivent passer. Le corpus RAG (`data/corpus/`) est
+(`skipped`) et les 273 autres doivent passer. Le corpus RAG (`data/corpus/`) est
 versionné ; les autres données (`data/insee`, médias) ne le sont pas.
 
 ### Corpus documentaire (RAG)

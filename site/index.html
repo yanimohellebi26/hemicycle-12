@@ -419,6 +419,10 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 18px; }
   .vm .cell { width: 48px; }
   .vm th.row { white-space: normal; font-size: 14px; }
   .bias-grid { grid-template-columns: minmax(0, 1fr); }
+  /* 36 px au moins pour toucher un lien du doigt */
+  .brand { min-height: 36px; }
+  details.table-view summary, footer nav a { padding: 7px 0; }
+  .steps .code a { display: inline-block; padding: 8px 0; }
 }
 .langue { order: 1; display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; color: var(--ink-2); text-underline-offset: 3px; }
 .langue:hover { color: var(--ink); }
@@ -485,7 +489,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 18px; }
         <div><dt>12 agents</dt><dd>sur 7 fournisseurs via LiteLLM, un modèle de repli chacun</dd></div>
         <div><dt id="kf-valid">36 sur 36</dt><dd>réponses valides dans la séance enregistrée affichée</dd></div>
         <div><dt>105 passes</dt><dd>de recherche, une vingtaine de modèles comparés aux Français</dd></div>
-        <div><dt>273 tests</dt><dd>pytest sans clé d'API, intégration continue</dd></div>
+        <div><dt>281 tests</dt><dd>pytest sans clé d'API, intégration continue</dd></div>
       </dl>
     </div>
   </div>
@@ -699,7 +703,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 18px; }
     <details class="fold phone" open><summary>Pile, tests et licences</summary>
     <dl class="stack">
       <div><dt>Pile</dt><dd>Python 3.12, asyncio, LiteLLM, Pydantic, FastAPI, SQLAlchemy asynchrone, PostgreSQL, Qdrant, NetworkX, NumPy, D3.js.</dd></div>
-      <div><dt>Tests et intégration continue</dt><dd>273 tests pytest, tous sans clé d'API (routeur simulé) ; GitHub Actions avec ruff, PostgreSQL et un environnement figé par <code>uv.lock</code>.</dd></div>
+      <div><dt>Tests et intégration continue</dt><dd>281 tests pytest, tous sans clé d'API (routeur simulé) ; GitHub Actions avec ruff, PostgreSQL et un environnement figé par <code>uv.lock</code>.</dd></div>
       <div><dt>Ce site</dt><dd>Des pages statiques et une fonction Python, reconstruites par Vercel à chaque push sur <code>main</code>. Deux séances sont rejouées depuis leur enregistrement. La séance en direct appelle Gemini côté serveur, avec le même orchestrateur, le même contrat JSON et les mêmes mesures ; les lancements sont limités par visiteur et par jour.</dd></div>
       <div><dt>Licences</dt><dd>Code sous licence MIT. Données INSEE et DREES sous Licence Ouverte 2.0. Polices Spectral et Source Sans 3 sous licence SIL OFL.</dd></div>
     </dl>
