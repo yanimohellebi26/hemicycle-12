@@ -7,7 +7,6 @@ from __future__ import annotations
 
 from functools import lru_cache
 
-from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -34,29 +33,17 @@ class Settings(BaseSettings):
     vertex_project: str | None = None
     vertex_location: str = "global"
 
-    # --- Local model endpoint (blank while API-only) ---
-    local_llm_base_url: str | None = None
-    local_llm_api_key: str | None = None
-
     # --- Infrastructure ---
     postgres_host: str = "localhost"
     postgres_port: int = 5432
     postgres_db: str = "hemicycle_12"
     postgres_user: str = "hemicycle"
     postgres_password: str = "change_me"
-    redis_url: str = "redis://localhost:6379/0"
     qdrant_url: str = "http://localhost:6333"
 
-    # --- Experiment controls (spec §2.2) ---
-    debate_temperature: float = 0.7
-    debate_max_tokens: int = 500
     # Opt-in 3rd RAG layer (Cohere rerank). Off by default so Config C never
     # spends Cohere credit unless explicitly enabled and a key is present.
     rag_rerank: bool = False
-    random_seed: int = 42
-
-    # --- Cost guardrails ---
-    max_cost_eur_per_run: float = Field(default=5.0, gt=0)
 
     @property
     def postgres_dsn(self) -> str:
