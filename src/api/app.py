@@ -202,18 +202,24 @@ def create_app(service: DebateService) -> FastAPI:
             await websocket.close()
             return
 
-        # Replay current state, then stream subsequent rounds.
-        if record.state is not None:
-            await websocket.send_json(
-                {"type": "state", "state": record.state.model_dump(mode="json")}
-            )
+        # Subscribe first, so that no round is lost while the current state is sent.
         queue = service.subscribe(debate_id)
+        state, status, error = record.state, record.status, record.error
         try:
-            while True:
+            if state is not None:
+                await websocket.send_json({"type": "state", "state": state.model_dump(mode="json")})
+            if status is DebateStatus.FAILED:
+                await websocket.send_json({"type": "error", "debate_id": debate_id, "error": error})
+            elif status is not DebateStatus.RUNNING:
+                await websocket.send_json(
+                    {"type": "complete", "debate_id": debate_id, "status": status}
+                )
+            while status is DebateStatus.RUNNING:
                 message = await queue.get()
                 await websocket.send_json(message)
                 if message.get("type") in ("complete", "error"):
                     break
+            await websocket.close()
         except WebSocketDisconnect:
             pass
         finally:

@@ -24,6 +24,11 @@ from src.settings import get_settings
 
 logger = structlog.get_logger(__name__)
 
+NO_ANSWER = (
+    "Aucun commissaire n'a donné de réponse valide au tour {n} : "
+    "vérifier les clés API et le journal du serveur."
+)
+
 
 @dataclass
 class DebateRecord:
@@ -139,6 +144,8 @@ class DebateService:
         async def on_round(state: DebateState) -> None:
             record.state = state
             last = state.rounds[-1]
+            if not last.responses:
+                raise RuntimeError(NO_ANSWER.format(n=last.round_num + 1))
             metrics = compute_metrics(state)
             await self._persist(state, DebateStatus.RUNNING, metrics=metrics)
             await self._broadcast(

@@ -13,7 +13,7 @@ __all__ = ["DebateStatus", "StartDebateRequest", "StartDebateResponse"]
 
 
 class StartDebateRequest(BaseModel):
-    topic_id: str = "S1"
+    topic_id: str = "L1"
     configuration: Configuration | None = Field(
         default=None, description="A, B, C or D; null = A or B, from the models seated."
     )

@@ -7,7 +7,8 @@ from fastapi.testclient import TestClient
 from src.api import DebateService, create_app
 from src.api.schemas import DebateStatus
 from src.models.debate import SystemConfig
-from src.router.base import CompletionResult
+from src.router.base import CompletionResult, RouterError
+from starlette.websockets import WebSocketDisconnect
 
 
 def _agents(n: int = 2) -> list[SystemConfig]:
@@ -78,6 +79,22 @@ async def test_service_broadcasts_round_and_complete():
     assert "complete" in types
 
 
+async def test_debate_without_any_answer_is_failed():
+    def down(agent, prompt, idx):
+        raise RouterError("fournisseur en panne")
+
+    svc = DebateService(FakeRouter(down), _agents(2))
+    debate_id = await svc.start_debate(topic_id="L1", max_rounds=2)
+    queue = svc.subscribe(debate_id)
+    await svc.get(debate_id).task
+
+    record = svc.get(debate_id)
+    assert record.status is DebateStatus.FAILED
+    assert "Aucun commissaire" in record.error
+    assert record.state.current_round == 1  # le tour suivant n'est pas joué
+    assert [queue.get_nowait()["type"] for _ in range(queue.qsize())] == ["error"]
+
+
 async def test_service_rejects_unknown_agent():
     svc = DebateService(FakeRouter(_vote_content("pour")), _agents(2))
     with pytest.raises(KeyError):
@@ -104,6 +121,24 @@ def test_rest_start_and_fetch_debate():
     fetched = client.get(f"/debates/{debate_id}")
     assert fetched.status_code == 200
     assert fetched.json()["debate_id"] == debate_id
+
+
+def test_rest_default_body_starts_a_debate():
+    client = TestClient(
+        create_app(DebateService(FakeRouter(_vote_content("pour")), _agents(2)))
+    )
+    assert client.post("/debates", json={}).status_code == 200
+
+
+@pytest.mark.parametrize(("status", "last"), [("completed", "complete"), ("failed", "error")])
+def test_websocket_closes_when_the_debate_is_already_over(status, last):
+    client, debate_id = _completed_client_and_id()
+    client.app.state.service.get(debate_id).status = DebateStatus(status)
+    with client.websocket_connect(f"/ws/debates/{debate_id}") as ws:
+        assert ws.receive_json()["type"] == "state"
+        assert ws.receive_json()["type"] == last
+        with pytest.raises(WebSocketDisconnect):
+            ws.receive_json()
 
 
 def test_rest_bad_agent_returns_400():
